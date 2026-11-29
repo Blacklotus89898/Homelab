@@ -64,17 +64,24 @@ kubectl -n sealed-secrets get secret -l sealedsecrets.bitnami.com/sealed-secrets
 
 ## Phase 1: Proxmox host ⚠️
 
-Current host: Proxmox VE 8.4, node name `my`, Ryzen 9 5950X, 62.7 GiB RAM, one 2 TB SMR disk as
-storage `hard_drive` (≈94% full, the main hardware risk).
+Current host: Proxmox VE 8.4, node name `my`, Ryzen 9 5950X, 62.7 GiB RAM. Disks: NVMe (root +
+`local-lvm`), a 2 TB SMR disk as storage `hard_drive` (VM/CT disks, still the main hardware risk),
+and since 2026-11-28 a 4.5 TB Seagate Expansion USB disk mounted at `/mnt/pve/media` holding the
+media share (`smb_data`).
 
 1. **BIOS:** *Restore on AC Power Loss = Power On* (otherwise a power cut leaves the host off).
    Enable SVM/virtualisation.
 2. Install Proxmox VE 8.x from ISO. Node name `my`, static IP **192.168.0.115**, gateway = the
    router, DNS = the router until Pi-hole is back.
 3. Storage: add the data disk as directory storage **`hard_drive`** (VM disks are qcow2 on it).
+   Media disk: ext4 label `media`, fstab by UUID at `/mnt/pve/media` with
+   `nofail,x-systemd.device-timeout=30s`. Run `chattr +i /mnt/pve/media` on the empty mount point
+   *before* mounting, so nothing can write to the root fs when the USB disk is absent. The share
+   lives at `/mnt/pve/media/smb_data`: CT 112 (smb) and CT 114 (jellyfin) bind-mount it as `mp0`
+   at `/mnt/share`, and qbittorrent (CT 113) reaches it over CIFS through CT 112.
 4. Bridges: `vmbr0` on the LAN NIC (all guests use it).
 5. **VirtIOFS directory mapping** `smb_storage` (Datacenter → Directory Mappings) pointing at the
-   media/cache directory. The worker mounts it at `/mnt/smb_storage` (kavita, audiobookshelf,
+   `/mnt/pve/media/smb_data`. The worker mounts it at `/mnt/smb_storage` (kavita, audiobookshelf,
    Petal's DinD cache). The VM side needs `expose-acl=1` (xattr) or DinD/buildkit multi-stage
    copies fail (`docs/solutions/virtiofs-xattr-dind-buildkit.md`).
 6. Optional, for Claude's read-only audits: user `claude@pve` with role `ClaudeOps` and a 30-day
