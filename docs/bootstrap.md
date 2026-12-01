@@ -78,7 +78,8 @@ media share (`smb_data`).
    `nofail,x-systemd.device-timeout=30s`. Run `chattr +i /mnt/pve/media` on the empty mount point
    *before* mounting, so nothing can write to the root fs when the USB disk is absent. The share
    lives at `/mnt/pve/media/smb_data`: CT 112 (smb) and CT 114 (jellyfin) bind-mount it as `mp0`
-   at `/mnt/share`, and qbittorrent (CT 113) reaches it over CIFS through CT 112.
+   at `/mnt/share`, and qbittorrent (CT 113) reaches it over CIFS through CT 112. Immich (CT 134) keeps its photos on
+   the same disk: `mp0` `/mnt/pve/media/immich/upload` at `/opt/immich/upload`.
 4. Bridges: `vmbr0` on the LAN NIC (all guests use it).
 5. **VirtIOFS directory mapping** `smb_storage` (Datacenter → Directory Mappings) pointing at the
    `/mnt/pve/media/smb_data`. The worker mounts it at `/mnt/smb_storage` (kavita, audiobookshelf,
