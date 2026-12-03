@@ -1,0 +1,77 @@
+# Opens a PR when Tulip has published a newer image than the one deployed here.
+# Pull, not push: Tulip is public, so no cross-repo token is needed. The source
+# of truth is Tulip's last successful image build on main (docs-only commits
+# build no image). It never merges; closing a bump PR skips that image.
+name: Bump Tulip image
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # to start Validate PR (GITHUB_TOKEN PRs do not trigger it)
+
+concurrency:
+  group: bump-tulip
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  APP_REPO: Blacklotus89898/Tulip
+  MANIFEST: services/tulip/deployment.yaml
+  IMAGE: ghcr.io/blacklotus89898/tulip
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Open a bump PR if a newer image exists
+        run: |
+          set -euo pipefail
+          # event=push matters: a fork PR from a branch named main also matches branch=main
+          new=$(gh api "repos/$APP_REPO/actions/workflows/build-image.yaml/runs?branch=main&event=push&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty')
+          cur=$(sed -nE "s#^\s*image: $IMAGE:([0-9a-f]{40})\s*\$#\1#p" "$MANIFEST")
+          [[ "$new" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::no successful image build found"; exit 1; }
+          [[ "$cur" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::no pinned SHA in $MANIFEST"; exit 1; }
+          if [ "$new" = "$cur" ]; then echo "up to date: $cur"; exit 0; fi
+
+          # only move forward, never back over a newer manual pin
+          status=$(gh api "repos/$APP_REPO/compare/$cur...$new" --jq .status)
+          if [ "$status" != ahead ]; then echo "$new is '$status' of $cur, nothing to do"; exit 0; fi
+
+          short=${new:0:7}
+          branch="bump/tulip-$short"
+          if [ "$(gh pr list --head "$branch" --state all --json number --jq length)" != 0 ]; then
+            echo "PR for $short already exists"; exit 0
+          fi
+
+          {
+            echo "Tulip \`${cur:0:7}\` -> \`$short\`: https://github.com/$APP_REPO/compare/$cur...$new"
+            echo
+            echo '```'
+            gh api "repos/$APP_REPO/compare/$cur...$new" --jq '.commits[].commit.message | split("\n")[0]'
+            echo '```'
+            echo
+            echo "Merging restarts Tulip. Opened by \`.github/workflows/bump-tulip.yaml\`."
+          } > "$RUNNER_TEMP/body.md"
+
+          sed -i "s#$IMAGE:$cur#$IMAGE:$new#" "$MANIFEST"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "chore(tulip): bump image to $short"
+          git push --force origin "$branch" # a leftover branch with no PR is safe to replace
+          gh pr create --base main --head "$branch" \
+            --title "chore(tulip): bump image to $short" --body-file "$RUNNER_TEMP/body.md"
+          gh workflow run validate-pr.yaml --ref "$branch"
+
+          # close older bump PRs that this one replaces
+          for n in $(gh pr list --state open --json number,headRefName \
+              --jq ".[] | select((.headRefName | startswith(\"bump/tulip-\")) and .headRefName != \"$branch\") | .number"); do
+            gh pr close "$n" --comment "Replaced by the bump to $short." --delete-branch
+          done
