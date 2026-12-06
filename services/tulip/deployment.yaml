@@ -61,12 +61,17 @@ spec:
           env:
             - name: TRADING_MODE
               value: paper
-            - name: TWS_USERID_PAPER
+            # Single-mode names. Upstream reads TWS_USERID_PAPER /
+            # TWS_PASSWORD_PAPER_FILE ONLY in dual mode (TRADING_MODE=both);
+            # with TRADING_MODE=paper they are ignored, IBC gets empty
+            # credentials and never clicks "Paper Log In" (2026-12-06).
+            # The secret's keys keep the _PAPER names: it holds the paper login.
+            - name: TWS_USERID
               valueFrom:
                 secretKeyRef:
                   name: tulip-ibkr-paper
                   key: TWS_USERID_PAPER
-            - name: TWS_PASSWORD_PAPER_FILE
+            - name: TWS_PASSWORD_FILE
               value: /run/secrets/ibkr/TWS_PASSWORD_PAPER
             - name: READ_ONLY_API
               value: "no"
@@ -241,7 +246,7 @@ spec:
           persistentVolumeClaim:
             claimName: tulip-data
         # Only the password, as a file. The username comes in as an env var
-        # because upstream reads TWS_USERID_PAPER only from the environment.
+        # because upstream reads TWS_USERID only from the environment.
         - name: ibkr-paper
           secret:
             secretName: tulip-ibkr-paper
