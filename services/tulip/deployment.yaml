@@ -83,6 +83,15 @@ spec:
             # container's real usage after the first week.
             - name: JAVA_HEAP_SIZE
               value: "512"
+            # Read-only root: move every runtime write to the /tmp emptyDir.
+            # Tested 2026-12-06 on upstream 10.50.1i with --read-only: with
+            # these two, IBC writes config.ini, jts.ini and session state
+            # under /tmp and reaches the login. (One harmless error remains:
+            # IBC can't rename a launcher inside the install dir.)
+            - name: IBC_INI
+              value: /tmp/config.ini
+            - name: TWS_SETTINGS_PATH
+              value: /tmp/tws_settings
           resources:
             requests:
               cpu: 100m
@@ -104,8 +113,9 @@ spec:
             runAsUser: 1000
             runAsGroup: 1000
             allowPrivilegeEscalation: false
-            # IBC and the Gateway write under $HOME at runtime (jts.ini, logs).
-            readOnlyRootFilesystem: false
+            # If a real login ever fails on a write, the fallback is false here
+            # (Trivy KSV-0014) — not a hostPath or a wider mount.
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
             seccompProfile:
@@ -114,6 +124,8 @@ spec:
             - name: ibkr-paper
               mountPath: /run/secrets/ibkr
               readOnly: true
+            - name: ibgateway-tmp
+              mountPath: /tmp
       containers:
         - name: tulip
           image: ghcr.io/blacklotus89898/tulip:2e4c1c1b8240ab16c45ed68585f05a47ff35194b
@@ -242,3 +254,9 @@ spec:
             items:
               - key: TWS_PASSWORD_PAPER
                 path: TWS_PASSWORD_PAPER
+        # Gateway runtime state (config, settings, X11 socket, JVM perf data).
+        # Thrown away on pod restart, which is fine: the Gateway logs in fresh.
+        # Capped: the worker disk is ~82% full.
+        - name: ibgateway-tmp
+          emptyDir:
+            sizeLimit: 256Mi
