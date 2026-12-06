@@ -92,6 +92,59 @@ re-seal (step 5) — Tulip notices the new sealed value and re-bootstraps.
 refresh elsewhere spends it and breaks Tulip's chain. Agents never read
 `tulip-questrade` (Homelab `CLAUDE.md`).
 
+## IBKR Gateway (US desk, paper)
+
+The US desk trades an **IBKR paper account** through an IB Gateway sidecar in
+Tulip's pod (Tulip ADR 0006). The image is built privately in
+[tulip-ibgateway](https://github.com/Blacklotus89898/tulip-ibgateway) and
+pinned by digest. Tulip reaches it on `127.0.0.1:4002` inside the pod; a
+NetworkPolicy admits only port 8080 into the pod, and nothing routes to the
+Gateway. The sidecar is inert until `TULIP_US_MODE=broker-paper`.
+
+**Two secrets, both sealed by you. Agents never read them.** Both must exist
+before the deployment syncs: without them the sidecar can't start, and Tulip's
+container (which starts after it) waits too.
+
+1. **Image pull token** (`tulip-ghcr-pull`). GitHub → Settings → Developer
+   settings → **Tokens (classic)** → scope **`read:packages` only**, with an
+   expiry. (GHCR doesn't take fine-grained tokens for pulls.)
+   ```bash
+   read -s -p "GHCR read:packages token: " GT; echo
+   kubectl create secret docker-registry tulip-ghcr-pull -n tulip \
+     --docker-server=ghcr.io --docker-username=Blacklotus89898 --docker-password="$GT" \
+     --dry-run=client -o yaml | kubeseal --controller-name sealed-secrets-controller \
+     --controller-namespace sealed-secrets --format yaml > services/tulip/sealed-ghcr-pull.yaml
+   unset GT
+   ```
+2. **Paper login** (`tulip-ibkr-paper`). The **paper** account's own username
+   and password, never the live login.
+   ```bash
+   read -p "IBKR PAPER username: " IU
+   read -s -p "IBKR PAPER password: " IP; echo
+   kubectl create secret generic tulip-ibkr-paper -n tulip \
+     --from-literal=TWS_USERID_PAPER="$IU" --from-literal=TWS_PASSWORD_PAPER="$IP" \
+     --dry-run=client -o yaml | kubeseal --controller-name sealed-secrets-controller \
+     --controller-namespace sealed-secrets --format yaml > services/tulip/sealed-ibkr-paper.yaml
+   unset IU IP
+   ```
+3. Commit both files to the Gateway PR's branch and push.
+
+**One Gateway at a time.** IBKR allows one session per username: stop any
+laptop Gateway (`docker rm -f ibgw`) before the cluster one starts, or they
+log each other out.
+
+**Rotation.**
+- *Pull token:* create a new one before the old expires, re-seal step 1,
+  then delete the old token in GitHub. Symptom of expiry: the next restart of
+  the pod shows `ImagePullBackOff` on `ibgateway` (a running pod keeps going).
+- *Paper password:* after changing it in IBKR's portal, re-seal step 2 and
+  restart the pod (`TulipGatewayDisconnected` fires during market hours until
+  you do).
+
+**Health:** `tulip_broker_connected{desk="us"}` and the
+`TulipGatewayDisconnected` alert (US market hours only). The Gateway restarts
+itself daily at 23:30 New York time.
+
 ## Claude Code
 
 ```bash

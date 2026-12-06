@@ -37,6 +37,95 @@ spec:
         runAsUser: 65532
         runAsGroup: 65532
         fsGroup: 65532
+      # Private Gateway image (github.com/Blacklotus89898/tulip-ibgateway).
+      # Sealed by the operator (TechDocs → IBKR Gateway). Agents never read it.
+      imagePullSecrets:
+        - name: tulip-ghcr-pull
+      # IB Gateway for the US desk's IBKR PAPER account (Tulip ADR 0006, step 6).
+      # A native sidecar (restartPolicy: Always): it starts before Tulip and
+      # shares the pod's 127.0.0.1, where Tulip reaches the API on 4002. Without
+      # a readinessProbe it never gates the pod's readiness, so a Gateway restart
+      # or a pending login can't take the TSX desk's UI down.
+      # Inert until TULIP_US_MODE=broker-paper (plan step 7); until then the US
+      # desk keeps its synthetic fills and never connects.
+      # Exposure: the API listens on 127.0.0.1:4002 only. Upstream also starts
+      # socat on 0.0.0.0:4004 → 127.0.0.1:4002; networkpolicy.yaml admits only
+      # 8080 into this pod, so 4004 is unreachable from outside it. VNC is off
+      # (no VNC_SERVER_PASSWORD). No Service/NodePort/route points at it.
+      # The paper login (tulip-ibkr-paper) is mounted into THIS container only:
+      # Tulip's container has no path to it. Agents never read it.
+      initContainers:
+        - name: ibgateway
+          image: ghcr.io/blacklotus89898/tulip-ibgateway@sha256:5a34cb67e8812019ce2b7f16032e928ab6ccdcdb738579f827f337bf47f186eb
+          restartPolicy: Always
+          env:
+            - name: TRADING_MODE
+              value: paper
+            - name: TWS_USERID_PAPER
+              valueFrom:
+                secretKeyRef:
+                  name: tulip-ibkr-paper
+                  key: TWS_USERID_PAPER
+            - name: TWS_PASSWORD_PAPER_FILE
+              value: /run/secrets/ibkr/TWS_PASSWORD_PAPER
+            - name: READ_ONLY_API
+              value: "no"
+            - name: TWS_ACCEPT_INCOMING
+              value: reject
+            - name: TIME_ZONE
+              value: America/New_York
+            # daily restart, well after Tulip's end-of-day reconcile (ADR 0006 A5)
+            - name: AUTO_RESTART_TIME
+              value: "11:30 PM"
+            - name: TWOFA_TIMEOUT_ACTION
+              value: restart
+            # MB. Starting point (upstream default 768); tune from the
+            # container's real usage after the first week.
+            - name: JAVA_HEAP_SIZE
+              value: "512"
+            # Read-only root: move every runtime write to the /tmp emptyDir.
+            # Tested 2026-12-06 on upstream 10.50.1i with --read-only: with
+            # these two, IBC writes config.ini, jts.ini and session state
+            # under /tmp and reaches the login. (One harmless error remains:
+            # IBC can't rename a launcher inside the install dir.)
+            - name: IBC_INI
+              value: /tmp/config.ini
+            - name: TWS_SETTINGS_PATH
+              value: /tmp/tws_settings
+          resources:
+            requests:
+              cpu: 100m
+              memory: 640Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          # The process, not the port: during login, 2FA or the daily restart
+          # the API is down for minutes, and that must not restart the container.
+          livenessProbe:
+            exec:
+              command: ["pgrep", "-f", "java"]   # pgrep: in the pinned ubuntu base
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            failureThreshold: 3
+          securityContext:
+            # The image's own user (ibgateway, uid 1000). fsGroup 65532 is a
+            # supplementary group, which lets it read the 0440 secret files.
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            # If a real login ever fails on a write, the fallback is false here
+            # (Trivy KSV-0014) — not a hostPath or a wider mount.
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: ibkr-paper
+              mountPath: /run/secrets/ibkr
+              readOnly: true
+            - name: ibgateway-tmp
+              mountPath: /tmp
       containers:
         - name: tulip
           image: ghcr.io/blacklotus89898/tulip:2e4c1c1b8240ab16c45ed68585f05a47ff35194b
@@ -156,3 +245,18 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: tulip-data
+        # Only the password, as a file. The username comes in as an env var
+        # because upstream reads TWS_USERID_PAPER only from the environment.
+        - name: ibkr-paper
+          secret:
+            secretName: tulip-ibkr-paper
+            defaultMode: 0440
+            items:
+              - key: TWS_PASSWORD_PAPER
+                path: TWS_PASSWORD_PAPER
+        # Gateway runtime state (config, settings, X11 socket, JVM perf data).
+        # Thrown away on pod restart, which is fine: the Gateway logs in fresh.
+        # Capped: the worker disk is ~82% full.
+        - name: ibgateway-tmp
+          emptyDir:
+            sizeLimit: 256Mi

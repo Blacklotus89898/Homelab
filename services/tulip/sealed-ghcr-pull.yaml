@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: tulip-ghcr-pull
+  namespace: tulip
+spec:
+  encryptedData:
+    .dockerconfigjson: AgBF5MjCcPOwbbGDaVgjsmwFmkD/ZHkUZl2mLq6Y25hdI9So3ZuzoGNjmXXuZKGn247lds9JjnqbOcGcv981vAUzzWu1xghWy5cr5sVl5aN73akj3BwNO2m2ir7qRnnf5PVgfgfMA5EL/8JqJAQ+DVT13B0LYAkWyWIqE8htyQxDF68vlxzsxTU0yfRz0CMFkkJR0xkyEHz2lzF2pKB34MWjFi907w+vHKQGq5o7jwLEb0y63Bz0o/KXYbqNK+29sLwfw5Sv7H/4jlqSGF7IKbjWdBd4zSwFDnSNoH5lCduo1dBTd9j2NNtgqYPR9Fi+UdmXS1LzItupBLlC1T6oSgd6/pChNaKWeqZsOJN4+OIXTM1k3gtu+13R/7xjRfdIpH922jzU1uyZtl+RPP8rkVm6PFosm0Vl3GMjQyHcsSCMat02C8pAOEmwRW872dpT3rHDZo6re+eC8i4EnEuDu8hKK9RM0zdWc2YpTj+bdxioJstGxb7pw9Bo/XWf7+sTWU8x42hSapI0b/au3Dr1vUevaGLMK8C+RoBglomoGGyfr1tFtAF/3pc8ZPfDDgHN+jQCqTEMkzhKh7dJIvGjljNFwQISo+Y4fHIZbdh7KDAo7ULp9yZNFVTL9/eFSygQCcS+ayVgpLtREhuvEOB9WPJxRXwfcyXlwHM/4k83hZW6Xrag2aV8keh8ofk/gQo4Dk3y2hlBZo3FK5DvigxcnhP81F/8mC6znfoiOiGzo5pBr6xsoBAj640sM7oCvQ+e9c8q/xIF13a9tXdwVgKMub8fa+E1K2pTlef2RBVyQlNQbaTHblYaQUKyvi6qLg8AsCxmIXEZLBRPiJgOPP+WUYBOEFiXx5irju9abwkLn76nvGy+GMIZ8VVxet+Hz5C2pPXIP4N6MCtMvnkGveuJ0tbDt5E99lrCKgV+WV6Yrsa9i3rtjRvTuyFZAWCC5Cq/YqQ=
+  template:
+    metadata:
+      name: tulip-ghcr-pull
+      namespace: tulip
+    type: kubernetes.io/dockerconfigjson
