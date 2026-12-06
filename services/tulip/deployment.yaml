@@ -79,10 +79,9 @@ spec:
               value: "11:30 PM"
             - name: TWOFA_TIMEOUT_ACTION
               value: restart
-            # MB. Starting point (upstream default 768); tune from the
-            # container's real usage after the first week.
-            - name: JAVA_HEAP_SIZE
-              value: "512"
+            # No JAVA_HEAP_SIZE: upstream applies it with sed -i on a file in
+            # the install dir, which fails on the read-only root (crash on
+            # 2026-12-06). Upstream's default heap is 768m; limits fit it.
             # Read-only root: move every runtime write to the /tmp emptyDir.
             # Tested 2026-12-06 on upstream 10.50.1i with --read-only: with
             # these two, IBC writes config.ini, jts.ini and session state
@@ -95,10 +94,10 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 640Mi
+              memory: 768Mi
             limits:
               cpu: "1"
-              memory: 1Gi
+              memory: 1536Mi
           # The process, not the port: during login, 2FA or the daily restart
           # the API is down for minutes, and that must not restart the container.
           livenessProbe:
