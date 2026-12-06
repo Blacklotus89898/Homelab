@@ -39,7 +39,7 @@ spec:
         fsGroup: 65532
       containers:
         - name: tulip
-          image: ghcr.io/blacklotus89898/tulip:980bd5d42786d7165d9e33bb523a3f633b53657f
+          image: ghcr.io/blacklotus89898/tulip:2e4c1c1b8240ab16c45ed68585f05a47ff35194b
           imagePullPolicy: IfNotPresent
           # paper until the Questrade token redeems (2026-10-24: login returned
           # HTTP 500 server-side). Co-pilot (ADR 0003) = "-mode", "copilot";
