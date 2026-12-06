@@ -2,6 +2,10 @@
 # Pull, not push: Tulip is public, so no cross-repo token is needed. The source
 # of truth is Tulip's last successful image build on main (docs-only commits
 # build no image). It never merges; closing a bump PR skips that image.
+#
+# A PR opened with GITHUB_TOKEN waits for a manual "Approve and run". With the
+# optional BUMP_PR_TOKEN secret (fine-grained token, this repo only: Pull
+# requests read/write, Contents read) the PR's checks start by themselves.
 name: Bump Tulip image
 
 on:
@@ -30,6 +34,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Open a bump PR if a newer image exists
+        env:
+          PR_TOKEN: ${{ secrets.BUMP_PR_TOKEN }}
         run: |
           set -euo pipefail
           # event=push matters: a fork PR from a branch named main also matches branch=main
@@ -66,9 +72,10 @@ jobs:
           git checkout -b "$branch"
           git commit -am "chore(tulip): bump image to $short"
           git push --force origin "$branch" # a leftover branch with no PR is safe to replace
-          gh pr create --base main --head "$branch" \
+          GH_TOKEN="${PR_TOKEN:-$GH_TOKEN}" gh pr create --base main --head "$branch" \
             --title "chore(tulip): bump image to $short" --body-file "$RUNNER_TEMP/body.md"
-          gh workflow run validate-pr.yaml --ref "$branch"
+          # without the token, run the checks once so a failure shows early
+          [ -n "$PR_TOKEN" ] || gh workflow run validate-pr.yaml --ref "$branch"
 
           # close older bump PRs that this one replaces
           for n in $(gh pr list --state open --json number,headRefName \
