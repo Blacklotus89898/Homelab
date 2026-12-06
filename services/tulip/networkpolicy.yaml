@@ -1,0 +1,23 @@
+# Only Tulip's HTTP port may reach the tulip pod (Tulip ADR 0006, step 6).
+# Why: the IB Gateway sidecar's upstream image always starts socat on
+# 0.0.0.0:4004, forwarding to the Gateway API on 127.0.0.1:4002. Without this
+# policy, anything in the cluster could reach the API on the pod IP and send
+# orders to the paper account. Tulip itself talks to 127.0.0.1:4002 inside the
+# pod, which a NetworkPolicy never filters.
+# 8080 stays open to every source: the NodePort (30995), vmagent's scrape and
+# MCP clients all use it. Egress is untouched (the Gateway must reach IBKR).
+# Enforced by k3s's built-in network-policy controller (kube-router).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tulip-ingress-http-only
+  namespace: tulip
+spec:
+  podSelector:
+    matchLabels:
+      app: tulip
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080

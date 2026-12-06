@@ -69,3 +69,18 @@ spec:
             summary: "Tulip can't read the Questrade account — it proposes nothing"
             description: "Refresh token expired (unused ~7 days), revoked, spent elsewhere, or the rotated token couldn't be persisted. Generate a new manual-authorization token in Questrade's API Centre and re-seal tulip-questrade (TechDocs → Co-pilot). journal_list kind=broker.auth_failed has the reason."
             runbook_url: "kb://runbooks/tulip-alerts.md"
+        # US desk in broker-paper mode only (the gauge exists only when Tulip
+        # has an IBKR broker; ADR 0006). Checked 15:00–20:00 UTC Mon–Fri, inside
+        # NYSE hours in both EST and EDT, so the 23:30 ET daily Gateway restart,
+        # a login wait at night or a weekend can't fire it. Paper money → warning.
+        - alert: TulipGatewayDisconnected
+          expr: |
+            (tulip_broker_connected{desk="us"} == 0)
+              and on() (day_of_week() >= 1 and day_of_week() <= 5 and hour() >= 15 and hour() < 20)
+          for: 20m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Tulip's US desk has no IB Gateway session during market hours"
+            description: "The ibgateway sidecar is down, waiting for a login/2FA approval, or the paper password changed. Tulip submits nothing while disconnected. kubectl -n tulip logs deploy/tulip -c ibgateway (never print env or secrets); if the password changed, re-seal tulip-ibkr-paper (TechDocs → IBKR Gateway)."
+            runbook_url: "kb://runbooks/tulip-alerts.md"

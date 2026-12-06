@@ -89,6 +89,7 @@ you *could* reach around that gate, so these are hard rules:
 - Paper training (Tulip ADR 0005): `TULIP_AUTOEXECUTE=paper` is the operator's setting — it auto-fills only the loop's own rules suggestions in the paper book. Never enable it beyond paper mode, never extend it to MCP/brain proposals, and never use `propose` expecting it to fill.
 - Through MCP you may read (incl. `broker_account`, `rebalance_preview`, `scorecard`), `propose` (a justification is required), `review_suggestion`, `decline`, `kill_switch_arm` and `cycle_run`. That is the whole surface.
 - **Questrade (co-pilot, Tulip ADR 0003):** never read the `tulip-questrade` secret, the rotated token under Tulip's `/data`, or use any Questrade token outside Tulip — refresh tokens are single-use, so one stray refresh silently breaks Tulip's chain. Never ask the user to paste a token; they seal it themselves. Tulip is read-only on Questrade; the user places every order.
+- **IBKR (US desk, Tulip ADR 0006):** never read the `tulip-ibkr-paper` secret (paper login) or `tulip-ghcr-pull` (image pull token), never print the `ibgateway` container's environment, and never reach the Gateway API (4002/4004) from outside Tulip. The user seals both secrets. `broker-paper` is an IBKR *paper* account; never point the Gateway at a live login.
 
 ## Knowledge base — use it in every session
 
