@@ -18,6 +18,7 @@ metadata:
     homelab.io/image-pinned: "true"
     homelab.io/has-slo: "true"
     homelab.io/recovery: git
+    petal.io/repo: tulip # Petal runs Tulip's .petal/pipelines (ci, backtest) from Backstage
   tags:
     - self-hosted
 spec:

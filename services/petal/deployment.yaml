@@ -38,7 +38,7 @@ spec:
       annotations:
         # Petal reads repos-configmap.yaml only at startup. Bump this with any
         # change to that ConfigMap so the restart goes through git, not kubectl.
-        petal.io/config-rev: "2026-11-03-notify-success"
+        petal.io/config-rev: "2026-12-06-tulip-ci"
     spec:
       containers:
         - name: dind
