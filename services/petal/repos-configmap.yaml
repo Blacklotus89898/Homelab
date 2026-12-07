@@ -50,3 +50,9 @@ data:
         repo: tulip
         pipeline: backtest
         cron: "41 6 2 * *" # 06:41 UTC on the 2nd: month-end bars are in
+      # Nightly Tulip CI on main (vet/build/test), the Petal mirror of its GHA
+      # CI — compared against GHA before any GHA job is retired. Unprivileged.
+      - id: tulip-ci-nightly
+        repo: tulip
+        pipeline: ci
+        cron: "29 4 * * *" # 04:29 UTC, clear of homelab validate at 03:17
