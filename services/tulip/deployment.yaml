@@ -84,11 +84,17 @@ spec:
               value: "11:30 PM"
             - name: TWOFA_TIMEOUT_ACTION
               value: restart
-            # Stock paths and upstream's default 768m heap: the layout the
-            # laptop spike logged in with. Do NOT move TWS_SETTINGS_PATH out of
-            # ~/Jts: the Gateway then loses its install dir and never learns
-            # its server (launcher.log: "install dir: 'null'", endpoint
-            # null:0; stuck at the login on 2026-12-06).
+            # Read-only root: every runtime write goes to the /tmp emptyDir.
+            # Tested 2026-12-06 (upstream 10.50.1i, --read-only, dummy login):
+            # IBC writes config.ini and jts.ini under /tmp and gets through
+            # "Paper Log In" to "Connecting to server". launcher.log's
+            # "install dir: 'null'" / "null:0" lines are normal, not errors.
+            # No JAVA_HEAP_SIZE: upstream applies it with sed -i inside the
+            # install dir, which crashes on a read-only root; default 768m.
+            - name: IBC_INI
+              value: /tmp/config.ini
+            - name: TWS_SETTINGS_PATH
+              value: /tmp/tws_settings
           resources:
             requests:
               cpu: 100m
@@ -110,12 +116,9 @@ spec:
             runAsUser: 1000
             runAsGroup: 1000
             allowPrivilegeEscalation: false
-            # Writable root, accepted (Trivy KSV-0014): IBC and the Gateway
-            # write config, settings and their launcher under ~/Jts and ~/ibc,
-            # next to the install. Read-only was tried on 2026-12-06 and broke
-            # the login (see above). Writes stay inside this container's own
-            # layer: no hostPath, no shared volume, gone on restart.
-            readOnlyRootFilesystem: false
+            # Fallback if a real login ever fails on a write: false here (Trivy
+            # KSV-0014) — never a hostPath or a wider mount.
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
             seccompProfile:
@@ -254,9 +257,13 @@ spec:
             items:
               - key: TWS_PASSWORD_PAPER
                 path: TWS_PASSWORD_PAPER
-        # Gateway scratch space (Xvfb socket, JVM perf data, pid file).
+        # Gateway runtime state: IBC config, Gateway settings and session
+        # data, Xvfb socket, JVM perf data, pid file.
         # Thrown away on pod restart, which is fine: the Gateway logs in fresh.
-        # Capped: the worker disk is ~82% full.
+        # Capped: the worker disk is ~80% full. Going over the cap evicts the
+        # whole pod (Tulip too), and the Gateway's daily logs accumulate here
+        # until the pod restarts, so leave headroom; watch it the first week
+        # (kubectl -n tulip exec deploy/tulip -c ibgateway -- du -sh /tmp).
         - name: ibgateway-tmp
           emptyDir:
-            sizeLimit: 256Mi
+            sizeLimit: 512Mi
