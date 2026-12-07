@@ -1,5 +1,13 @@
 # Homelab
 
+[![Validate PR](https://github.com/Blacklotus89898/Homelab/actions/workflows/validate-pr.yaml/badge.svg?branch=main)](https://github.com/Blacklotus89898/Homelab/actions/workflows/validate-pr.yaml)
+[![release](https://img.shields.io/github/v/release/Blacklotus89898/Homelab)](https://github.com/Blacklotus89898/Homelab/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![last commit](https://img.shields.io/github/last-commit/Blacklotus89898/Homelab)](https://github.com/Blacklotus89898/Homelab/commits/main)
+[![k3s v1.34](https://img.shields.io/badge/k3s-v1.34-FFC61C?logo=k3s)](https://k3s.io)
+[![GitOps: ArgoCD](https://img.shields.io/badge/GitOps-ArgoCD-EF7B4D?logo=argo)](bootstrap/root-app.yaml)
+[![mesh: Istio ambient](https://img.shields.io/badge/mesh-Istio%20ambient-466BB0?logo=istio)](docs/adr/)
+
 GitOps-managed homelab on k3s: ArgoCD app-of-apps, Istio ambient mesh with a Gateway API front
 door (`*.lab.home`), VictoriaMetrics + Grafana, OpenObserve, OTel, [Backstage](backstage/) as the
 developer portal and [Petal](https://github.com/Blacklotus89898/Petal) as the pipeline
@@ -47,6 +55,16 @@ flowchart LR
 Where docs live: platform decisions in [`docs/adr/`](docs/adr/README.md); a sibling's own
 decisions in that repo's `docs/adr/` (numbering is per repo); runbooks and incident knowledge in
 DaVinci `docs/`; per-service operating notes in `services/*/docs/` (TechDocs).
+
+## Screenshots
+
+[Petal](https://github.com/Blacklotus89898/Petal) runs this repo's nightly validation and the
+sibling repos' pipelines; [Warden](https://github.com/Blacklotus89898/Warden) maps the platform
+and investigates alerts.
+
+![Petal console: pipeline cards with pass/fail history and the run table](https://raw.githubusercontent.com/Blacklotus89898/Petal/main/docs/images/petal-console.png)
+
+![Warden status map: front doors, nodes and namespaces (demo data)](https://raw.githubusercontent.com/Blacklotus89898/Warden/main/docs/images/map.png)
 
 ## Documentation
 
