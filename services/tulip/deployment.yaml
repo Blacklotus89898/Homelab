@@ -95,14 +95,26 @@ spec:
             limits:
               cpu: "1"
               memory: 1536Mi
-          # The process, not the port: during login, 2FA or the daily restart
-          # the API is down for minutes, and that must not restart the container.
+          # Alive = Java runs AND the Gateway holds its link to IBKR: an
+          # ESTABLISHED TCP connection to a remote port 4001 (0FA1). On
+          # 2026-12-08 the link dropped at 00:17 ET and never came back for
+          # 10 hours while java kept running, so pgrep alone never noticed.
+          # Reads /proc only: never the API (AGENTS.md). 15 minutes of
+          # tolerance covers login, the daily 23:30 ET restart (~1 min) and
+          # short IBKR resets; a restart is this sidecar only, not Tulip.
           livenessProbe:
             exec:
-              command: ["pgrep", "-f", "java"]   # pgrep: in the pinned ubuntu base
-            initialDelaySeconds: 60
+              command:
+                - sh
+                - -c
+                - >-
+                  pgrep -f java >/dev/null &&
+                  grep -qE '^ *[0-9]+: [0-9A-F]+:[0-9A-F]{4} [0-9A-F]+:0FA1 01 '
+                  /proc/net/tcp /proc/net/tcp6
+            initialDelaySeconds: 180
             periodSeconds: 60
-            failureThreshold: 3
+            timeoutSeconds: 5
+            failureThreshold: 15
           securityContext:
             # The image's own user (ibgateway, uid 1000). fsGroup 65532 is a
             # supplementary group, which lets it read the 0440 secret files.
