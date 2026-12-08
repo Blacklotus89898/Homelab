@@ -1,0 +1,12 @@
+# Accepted Trivy findings. Each entry: one check, the narrowest path, and why.
+# Used by the "Trivy IaC scan" job (.github/workflows/validate-pr.yaml).
+misconfigurations:
+  - id: KSV-0014
+    paths:
+      - "services/tulip/deployment.yaml"
+    # Only the ibgateway sidecar: Tulip's own container is read-only.
+    statement: >-
+      IB Gateway sidecar needs a writable root: it writes all over its home,
+      and its install sits inside that home (measured 2026-12-07; read-only
+      broke the login, #99/#102). Reason and containment in the comment at
+      readOnlyRootFilesystem in services/tulip/deployment.yaml.
