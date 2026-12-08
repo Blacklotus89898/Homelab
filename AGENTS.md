@@ -75,7 +75,7 @@ TechDocs builds, NodePort conflict check, Trivy.
 
 ## Conventions
 
-- Conventional commits (`docs:`, `feat:`, `fix:`, `chore:`); release-please manages versions — never hand-tag.
+- Conventional commits (`docs:`, `feat:`, `fix:`, `chore:`); the weekly `auto-release.yml` derives versions from them — never hand-tag.
 - Secrets: SealedSecrets only (`kubeseal`). `.env` is gitignored. Nothing secret-shaped in manifests or
   commit messages — this repo is public; flag it to the user instead.
 - `todo.md` holds open work (gitignored). Solutions belong in the knowledge base, not the todo.

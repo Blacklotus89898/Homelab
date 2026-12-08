@@ -137,7 +137,7 @@ flowchart TB
   subgraph gh["GitHub Actions (GH-hosted runners)"]
     BB["build-backstage.yaml<br/>backstage/** changed"] -->|"buildx + trivy"| GHCRB["ghcr.io/blacklotus89898/backstage<br/>latest + sha (public)"]
     BP["build-petal.yaml (Petal repo)<br/>go test → buildx + trivy"] --> GHCRP["ghcr.io/blacklotus89898/petal<br/>latest + sha"]
-    RP["release.yml<br/>release-please"] --> REL["Release PR → changelog"]
+    RP["auto-release.yml<br/>weekly, from commits"] --> REL["tag vX.Y.Z → GitHub Release"]
   end
 
   subgraph petalflow["Petal triggers (Petal repo)"]

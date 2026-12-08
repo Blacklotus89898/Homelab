@@ -389,20 +389,10 @@ git commit -m "chore: rotate heartbeat PAT" && git push
 
 ## Releases and changelog
 
-This repo uses [release-please](https://github.com/googleapis/release-please) for automated changelog generation and GitHub Releases.
-
-**Commit convention** — use these prefixes for commits that should appear in the changelog:
-
-| Prefix | Changelog section | Version bump |
-|---|---|---|
-| `feat: …` | Features | minor |
-| `fix: …` | Bug Fixes | patch |
-| `chore: …` | Chores | none (changelog only) |
-| `docs: …` | Documentation | none (changelog only) |
-| `ci: …` | CI / CD | none (changelog only) |
-| `feat!: …` or `BREAKING CHANGE:` | Breaking Changes | major |
-
-When commits land on `main`, the `release.yml` workflow opens a "Release PR" that bundles them into the next version with an updated `CHANGELOG.md`. Merge the PR to cut the release and create the GitHub Release.
+Releases are automatic: every Monday `.github/workflows/auto-release.yml` tags the next
+`vX.Y.Z` from the conventional commits since the last tag (`feat:` → minor, breaking → major,
+anything else → patch) and publishes a GitHub Release with grouped notes. Weeks with no
+commits are skipped; run it from the Actions tab to release sooner. Never hand-tag.
 
 ---
 
