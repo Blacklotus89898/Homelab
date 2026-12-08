@@ -17,6 +17,7 @@ a row graduates to an ADR when it shapes how the platform is built, not just wha
 | [0009](0009-front-door-istio-gateway-api.md) | Front door = Istio Gateway API on `*.lab.home` with a local CA | Accepted, live (gateway on 80/443) | 2026-10-21 |
 | [0010](0010-retire-jenkins-and-arc.md) | Retire Jenkins and ARC; CI = GitHub Actions + Petal (reactivation runbooks kept) | Accepted | 2026-10-23 |
 | [0011](0011-warden-sre-agent.md) | Warden: incident-investigation agent — read-only SA, fixed tool catalogue, journal + ntfy only; phased (PRs, then gated actions) | Accepted (phase 1a) | 2026-10-27 |
+| [0012](0012-isolated-security-lab.md) | An isolated security lab behind a firewall VM on Proxmox | Proposed | 2026-12-06 |
 
 ## Open decisions (no ADR yet — each needs a choice before work starts)
 
