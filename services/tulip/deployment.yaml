@@ -46,8 +46,7 @@ spec:
       # shares the pod's 127.0.0.1, where Tulip reaches the API on 4002. Without
       # a readinessProbe it never gates the pod's readiness, so a Gateway restart
       # or a pending login can't take the TSX desk's UI down.
-      # Inert until TULIP_US_MODE=broker-paper (plan step 7); until then the US
-      # desk keeps its synthetic fills and never connects.
+      # Used since 2026-12-08: TULIP_US_MODE=broker-paper (plan step 7).
       # Exposure: the API listens on 127.0.0.1:4002 only. Upstream also starts
       # socat on 0.0.0.0:4004 → 127.0.0.1:4002; networkpolicy.yaml admits only
       # 8080 into this pod, so 4004 is unreachable from outside it. VNC is off
@@ -212,12 +211,20 @@ spec:
               value: "8"
             # US desk (Tulip ADR 0006, operator decision 2026-11-15): IVV, EFA,
             # safe IEF; trend-filter-200; IVV benchmark; NYSE calendar; its own
-            # journal at /data/tulip-us.db and pages under /us/. Synthetic paper
-            # fills until the IBKR broker exists; paper training starts its
-            # 12-month record. US Thorn caps default to 10k / 0.55 / IEF=1 / 8
+            # pages under /us/. US Thorn caps default to 10k / 0.55 / IEF=1 / 8
             # (TULIP_US_THORN_* to override). Remove TULIP_US to turn it off.
             - name: TULIP_US
               value: "on"
+            # broker-paper (Tulip ADR 0006 step 7, operator 2026-12-08): orders
+            # go to the IBKR PAPER account through the ibgateway sidecar, with
+            # a fresh journal /data/tulip-us-ibkr.db (the synthetic record in
+            # tulip-us.db stays, unused). Tulip refuses any non-paper (non-DU)
+            # account. Back to synthetic fills: remove TULIP_US_MODE.
+            - name: TULIP_US_MODE
+              value: broker-paper
+            # Paper training (ADR 0005 + amendment 2026-12-08): the rules' own
+            # suggestions go to the paper account without approval. Remove to
+            # require approvals again.
             - name: TULIP_US_AUTOEXECUTE
               value: paper
             - name: TULIP_NTFY_URL

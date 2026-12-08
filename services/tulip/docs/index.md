@@ -99,7 +99,9 @@ Tulip's pod (Tulip ADR 0006). The image is built privately in
 [tulip-ibgateway](https://github.com/Blacklotus89898/tulip-ibgateway) and
 pinned by digest. Tulip reaches it on `127.0.0.1:4002` inside the pod; a
 NetworkPolicy admits only port 8080 into the pod, and nothing routes to the
-Gateway. The sidecar is inert until `TULIP_US_MODE=broker-paper`.
+Gateway. Since 2026-12-08 the US desk runs `TULIP_US_MODE=broker-paper` with
+paper training (`TULIP_US_AUTOEXECUTE=paper`): it trades the paper account in
+the first 5 trading days of each month, journal `/data/tulip-us-ibkr.db`.
 
 **Two secrets, both sealed by you. Agents never read them.** Both must exist
 before the deployment syncs: without them the sidecar can't start, and Tulip's
