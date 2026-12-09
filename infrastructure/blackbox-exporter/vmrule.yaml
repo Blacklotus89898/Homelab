@@ -27,6 +27,16 @@ spec:
           expr: 1 - avg by (instance) (avg_over_time(probe_success[6h]))
     - name: slo-front-door-alerts
       rules:
+        - alert: TLSCertExpiringSoon
+          # cert-manager renews well before this; firing means renewal failed.
+          expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 14
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "TLS cert for {{ $labels.instance }} expires in {{ $value | humanize }} days"
+            description: "kubectl get certificate -A; check the cert-manager logs for the failed renewal."
+            runbook_url: "kb://runbooks/tls-certificate-expiry.md"
         - alert: SloFrontDoorDown
           # max, not min: "no successful probe in 2m". min_over_time == 0 was true
           # on ANY single failed probe — paged critical on every 30s deploy blip

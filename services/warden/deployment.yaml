@@ -53,6 +53,10 @@ spec:
               value: warden
             - name: WARDEN_VM_URL
               value: http://vmsingle-vmstack.monitoring.svc:8428
+            # Credentials calendar (/console/credentials) + days-left metric:
+            # names and dates only, from credentials.yaml (ADR 0011 amendment 2026-12-09).
+            - name: WARDEN_CREDENTIALS_FILE
+              value: /etc/warden/credentials.json
             - name: WARDEN_KB_ROOTS
               value: davinci=/kb/davinci/repo/docs,homelab=/kb/homelab/repo/docs
             # Status map (/map): front-door hosts whose first label is neither a
@@ -122,6 +126,9 @@ spec:
             - name: kb
               mountPath: /kb
               readOnly: true
+            - name: credentials
+              mountPath: /etc/warden
+              readOnly: true
         - name: kb-davinci
           image: registry.k8s.io/git-sync/git-sync:v4.1.0
           args:
@@ -177,6 +184,9 @@ spec:
             - name: tmp
               mountPath: /tmp
       volumes:
+        - name: credentials
+          configMap:
+            name: warden-credentials
         - name: data
           persistentVolumeClaim:
             claimName: warden-data
