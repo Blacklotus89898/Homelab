@@ -148,7 +148,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: tulip
-          image: ghcr.io/blacklotus89898/tulip:7d8c3bac3e802b9c88186939fdf51477d83c436b
+          image: ghcr.io/blacklotus89898/tulip:7cae063ef1f0eec0d07aa38d3f6fa447706d6c52
           imagePullPolicy: IfNotPresent
           # paper until the Questrade token redeems (2026-10-24: login returned
           # HTTP 500 server-side). Co-pilot (ADR 0003) = "-mode", "copilot";
