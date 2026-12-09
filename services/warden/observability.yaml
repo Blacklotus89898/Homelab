@@ -24,6 +24,23 @@ spec:
   groups:
     - name: warden
       rules:
+        # Credentials (credentials.yaml): one page a day per credential from
+        # 14 days before its due date (route in apps/victoria-metrics/values.yaml).
+        - alert: CredentialDueSoon
+          expr: warden_credential_days_left <= 14
+          labels:
+            severity: warning
+          annotations:
+            summary: "Credential {{ $labels.name }}: {{ $labels.due_kind }} {{ $labels.due }} ({{ $value }} days left)"
+            description: "Rotate or confirm it, then move its date in Homelab services/warden/credentials.yaml. Calendar: https://warden.lab.home/console/credentials"
+        - alert: CredentialInventoryBroken
+          expr: warden_credential_inventory_ok == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Warden can't read the credentials inventory"
+            description: "services/warden/credentials.yaml has a bad date, a duplicate or an unknown field; due-date pages are off until it is fixed."
         - alert: WardenNotifyFailing
           expr: increase(warden_journal_events_total{kind="notify.error"}[1h]) > 2
           labels:

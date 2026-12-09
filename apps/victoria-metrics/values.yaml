@@ -98,7 +98,12 @@ alertmanager:
           continue: true
           matchers:
             - severity =~ "warning|critical"
-            - alertname !~ "Watchdog|KubeMemoryOvercommit|KubeCPUOvercommit"
+            - alertname !~ "Watchdog|KubeMemoryOvercommit|KubeCPUOvercommit|CredentialDueSoon|CredentialInventoryBroken|TLSCertExpiringSoon"
+        # Due-date reminders: once a day, not every 4h (nothing for Warden to investigate).
+        - receiver: ntfy
+          repeat_interval: 24h
+          matchers:
+            - alertname =~ "CredentialDueSoon|CredentialInventoryBroken|TLSCertExpiringSoon"
         - receiver: blackhole
           matchers:
             - alertname = "Watchdog" # always-firing heartbeat; would page every 4h

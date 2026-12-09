@@ -180,3 +180,14 @@ browser. Warden's evidence should be one keystroke away there too.
   work (they open the browser, which has its cookie); only "investigate now"
   from the terminal needs the app password.
 
+## Amendment — 2026-12-09: credentials calendar
+
+Warden reads a credentials inventory from a mounted file
+(`services/warden/credentials.yaml`, a ConfigMap in git). It holds names, where
+each credential is stored, the services it affects, and dates; never a value,
+and Warden refuses unknown fields. Warden still reads no Secrets or ConfigMaps
+through the Kubernetes API, so the boundary is unchanged. The calendar is at
+`/console/credentials` (behind authentik). `warden_credential_days_left` drives
+`CredentialDueSoon`, which goes to ntfy once a day from 14 days before a due
+date and is excluded from Warden's own investigations. `TLSCertExpiringSoon`
+(blackbox) covers certificates.
