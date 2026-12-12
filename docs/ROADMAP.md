@@ -12,7 +12,7 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
 - Node disk ops: journal vacuum on debian (sudoers); image prune via the privileged-pod trick (`get_tool "prune unreferenced container images"`).
 - Proxmox host: `ssh root@proxmox.home` — **password auth only, held by the user** (ask them; no standing key installed by policy 2026-09-29); the only standing API credential is tether's scoped token, see decision log 2026-11-24). Run remote commands via `plink -m <file>` (PS 5.1 shreds multiline argv).
 
-## Status (updated 2026-10-23)
+## Status (updated 2026-12-12)
 
 - [x] **Phase 0 — clear the backlog** ✅ DONE 2026-09-28/29 (commits 4705da3, 160c6d7, 9bfb1f9, cc8c3ef)
   - [x] cert-manager sync Unknown → removed schema-invalid `revisionHistoryLimit` (runbooks/cert-manager-sync-unknown.md)
@@ -45,7 +45,7 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
     - First-run admin + monitor list + native ntfy provider wiring = UI tasks (suggested list in KB). Known gap "whole alert path is in-cluster, cluster-down pages nobody" → **closed 2026-10-15** — beats landing on schedule (see Phase 2 dead-man item).
     - Gotcha solved: ArgoCD ignoreDifferences does NOT honor `*` wildcards — STS stuck OutOfSync until pointers matched openobserve's numeric-index style. KB: solutions/uptime-kuma.md.
   - [x] ~~Velero backups + restore drill~~ ✅ DECLINED by user 2026-09-29 ("no backup") — DR posture = this git repo is the source of truth; PV contents accepted as non-recoverable. Do not re-propose without user asking. (For the record, disk survey that informed it: debian root 11.1G free, worker root 12.0G, /mnt/smb_storage 116.4G on the 94%-full Proxmox disk.)
-  - [ ] Renovate on Homelab repo (auto-PR chart/image bumps; kills the `:latest` incident class) — **config pushed 2026-09-29** (`.github/renovate.json5`, hosted GitHub App, weekly, PRs-not-automerge; petal + arc excluded by rule); remaining `:latest` pins pushed same day (kavita 0.9.1, linkding 1.46.2, audiobookshelf digest-only — running image predates all version tags, pod-cleanup → official `registry.k8s.io/kubectl:v1.34.5` replacing bitnami float). **Pending: user installs the Renovate app** → https://github.com/apps/renovate → first PR run completes this item.
+  - [x] Renovate on Homelab repo (auto-PR chart/image bumps; kills the `:latest` incident class) — **config pushed 2026-09-29** (`.github/renovate.json5`, hosted GitHub App, weekly, PRs-not-automerge; petal + arc excluded by rule); remaining `:latest` pins pushed same day (kavita 0.9.1, linkding 1.46.2, audiobookshelf digest-only — running image predates all version tags, pod-cleanup → official `registry.k8s.io/kubectl:v1.34.5` replacing bitnami float). ✅ App installed; weekly PRs run (#39–#53; Dependency Dashboard #8). Triage of the open bot PRs: #117.
 - [x] **Phase 2 — delivery hardening** ✅ (all items done — dates/commits on the item lines)
   - [x] PR CI: yamllint + kubeconform + Kyverno policy check; branch protection ✅ DONE 2026-09-30 (commits 08361c3, b4a8eb7, d150752)
     - `Validate PR` = 8 jobs, all-green on push/PR/dispatch: yamllint (relaxed `.yamllint`), kubeconform v0.8.0 pinned, kyverno CLI v1.19.1 `apply` over an ArgoCD-shaped render (kustomize dirs rendered, bare dirs flat; gateway-api excluded), + existing Helm/TechDocs/NodePort/Trivy. KB: solutions/ci-validation.md (incl. anonymous check-run-annotations diagnostics, krew-index trick, watch-by-workflow-name).
@@ -116,20 +116,28 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
     - [ ] Floaters: decide juice-shop, portainer-agent, paperless (6 PVCs ≈ 22Gi) — adopt or delete
     - [ ] Branch protection is admin-bypassed on every push ("Bypassed rule violations… 8 of 8 required status checks") — enforce for admins or document the bypass as policy
     - [ ] Re-run `tools/uptime-kuma/provision.py` (user creds) — 13 monitors still on `:30328`
-    - [ ] Backstage via the gateway (`https://backstage.lab.home`; GitHub OAuth callback is the user step)
-    - [ ] authentik SSO for ArgoCD + Backstage, plus a real Backstage permission policy (today: sign-in limited to `catalog/users.yaml`; the scoped `automation` token can run ANY template, incl. `homelab-service` which publishes to GitHub)
+    - [x] Backstage via the gateway ✅ 2026-11-26 (`https://backstage.lab.home`, #80; closes #66)
+    - [ ] authentik SSO for ArgoCD + Backstage (#67; sub-issue #2 guest sign-in), plus a real Backstage permission policy (today: sign-in limited to `catalog/users.yaml`; the scoped `automation` token can run ANY template, incl. `homelab-service` which publishes to GitHub)
   - P2
     - [x] Consolidate CI: ARC + Jenkins retired 2026-10-23 (ADR 0010; commits 6f07dd7 → 307903e) — GitHub Actions + Petal; reactivation runbooks in `docs/runbooks/`. Petal multi-repo (Petal ADR 0004, proposed) is what takes over Jenkins' old job
     - [ ] OpenObserve → VictoriaLogs (one metrics+logs vendor, removes a 20Gi PVC and the plaintext creds)
-    - [ ] ADR 0009 next phases: STRICT mTLS per namespace, default-deny AuthorizationPolicies, waypoint for L7
+    - [ ] ADR 0009 next phases: STRICT mTLS per namespace, default-deny AuthorizationPolicies, waypoint for L7 (#69)
+    - [ ] Request tracer: follow a failed request across services (#115; blocked by #69's waypoint step) — tracing pipeline here, a `traces` step in Warden via an ADR 0011 amendment
+    - [ ] Decide ADR 0012 isolated security lab (Proposed 2026-12-06; #116)
+    - [ ] Triage the open dependency PRs across repos (#117)
     - [ ] Worker disk 76% after the retirement + image prune (10-24) — each Backstage release adds a large image; watch the trend
     - [ ] Proxmox (user): k3s VMs `onboot=0`, CT rootfs near full (jellyfin 99.8%, npm 96.6%), VLAN firewall drift, SMR `hard_drive` 94% holding both k3s VM disks
+  - Tulip (IBKR paper desk, Tulip ADR 0006)
+    - [x] Steps 0–6 ✅ 2026-12-01 → 12-07 (Tulip #14–#19; Homelab #95–#98, #102, #104)
+    - [ ] Step 7 live 2026-12-08 (#109): first week watched by hand until ~12-15 (Tulip #34)
   - Warden (ADR 0011 — read-only incident-investigation agent)
     - [x] Phase 1a ✅ 2026-10-28: alert → evidence bundle → journal + ntfy `warden`, no model (Warden f601223; Homelab 6a6ca76)
     - [x] `/services` view: golden signals + Uptime Kuma per service (2026-11-24, ADR 0011 amendment)
     - [ ] ~~Phase 1b: model credential decision~~ **on hold 2026-11-24**: the operator investigates and approves; no model step for now
-    - [ ] Terminal client (ADR 0011 amendment 2026-11-25): k9s plugin (Warden `contrib/k9s/`), then a tether platform view; needs authentik header auth on `warden-console` + an app password
-    - [ ] Phase 2+: eval set from the journal; Proxmox read-only (PVEAuditor token) deferred
+    - [x] Terminal client part 1 ✅ 2026-11-26: k9s plugin (Warden `contrib/k9s/`), authentik header auth on `warden-console` + app password (#77, #78)
+    - [ ] Terminal client part 2: tether platform view (tether #17)
+    - [x] Credentials inventory, calendar and due-date alerts ✅ 2026-12-09 (#114)
+    - [ ] Phase 2+: eval set from the journal (Warden #7); Proxmox read-only (PVEAuditor token) deferred
 
 ## Watchlist (known, accepted — don't re-escalate in audits)
 
@@ -224,3 +232,8 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
 | 2026-11-26 | **Pi-hole fully capturable** — `hosts/pihole/capture.sh` (settings, adlists, allow/deny lists, groups/clients, versions, LXC config); wildcard stays single-IP | Live check: all 35 `dns.hosts` match git; settings and lists were the gap. Secrets (pwhash, app_pwhash, totp_secret) redacted on the Proxmox host plus a hash-pattern guard; Teleporter stays out (carries the hash). No Istio interference: ztunnel DNS proxy has no ServiceEntries to answer, only `home`/`lan` forward to Pi-hole. No second wildcard IP: `debian` is cordoned, so .112 can't serve once the worker is down |
 | 2026-11-29 | **Media share (`smb_data`, 1.67 TB) moved to a new 4.5 TB USB disk** at `/mnt/pve/media` (ext4, fstab `nofail`, immutable empty mount point). CT 112/114 `mp0` and the `smb_storage` dir mapping repointed; worker VM 104 restarted | `hard_drive` was at 91–94%, user added a disk. Cutover notes: CT 112 is HA-managed (`pct start/shutdown` return before the work is done; wait on `ha-manager status`); CT 113 won't start until CT 112's CIFS share is up; the worker took about 30 min to settle (root disk on SMR). Old copy deleted 2026-12-01 (`hard_drive` 91% → 17%). Immich (CT 134) photos moved to the same disk too: `mp0` `/mnt/pve/media/immich/upload` → `/opt/immich/upload` (its NVMe rootfs was 96% full), with a one-off backup at `hard_drive/immich-upload-backup-2026-11-29` |
 | 2026-12-06 | **Tulip CI on Petal** (Tulip #22; Homelab #100) — Tulip `.petal/pipelines/ci.yaml` (vet, build, test, Go-version guard; no secrets, no docker), `decl-tulip-ci-nightly` (04:29 UTC) and `petal.io/repo: tulip` on the catalog component so Backstage `petal:run` can start it | first step of moving CI from GitHub Actions to Petal, run side by side before any GHA job is retired. Per-push triggers not possible yet: `/api/triggers/github` has no `repo` field and no runner can reach Petal on the LAN. First run run_f6cdfe501478f6a4 green but 9m20s vs ~26s on GHA (suspects: dind storage on SMB, no Go module/build cache) |
+| 2026-12-06 | **ADR 0012 isolated security lab proposed** (#94) — lab bridge `vmbr4` with no host IP behind an OPNsense VM; Kali + targets on one NIC each; private ranges blocked | Kali VM 106 sits on the LAN, `vmbr3` and a VLAN, so nothing run from it is contained. Decision pending (#116) |
+| 2026-12-07 | **Weekly automatic releases replace release-please** (#105) — versions derived from conventional commits | fewer release PRs to babysit |
+| 2026-12-08 | **Tulip US desk trades the IBKR paper account** (Tulip ADR 0006 step 7; #95–#98, #102, #104, #107, #109) — IB Gateway sidecar, `TULIP_US_MODE=broker-paper`, auto-execute on paper (ADR 0005 amendment) | step 7 of `docs/plans/ibkr-desk.md`; first week watched by hand (Tulip #34). Live trading needs its own ADR |
+| 2026-12-09 | **Warden credentials inventory + calendar + due-date alerts** (ADR 0011; #114) | aligned with the operator's credentials register; expiries page before they lapse |
+| 2026-12-12 | **Board/roadmap reconciliation** — closed #66 (done in #80), closed stale PRs #41 (Jenkins retired) and #1; new issues #116, #117, Tulip #34, tether #17; `blocked` label (#58, #71, #72); #58 blocked by #57, #115 blocked by #69, #2 under #67 | the board and this file had drifted since 11-26 |
