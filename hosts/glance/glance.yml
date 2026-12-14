@@ -461,6 +461,9 @@ pages:
             feeds:
               - url: https://www.cbc.ca/webfeed/rss/rss-canada-montreal
                 title: CBC Montréal
+                # CBC's CDN (Akamai) resets HTTP/2 for Glance's own User-Agent.
+                headers:
+                  User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0
               - url: https://globalnews.ca/montreal/feed/
                 title: Global News Montréal
               - url: https://www.lapresse.ca/actualites/grand-montreal/rss
@@ -737,7 +740,7 @@ pages:
                 title: Politico Economy
               - url: https://rss.politico.com/morningmoney.xml
                 title: Politico Morning Money
-              - url: http://247wallst.com/feed
+              - url: https://247wallst.com/feed/
                 title: 24/7 Wall St
               - url: https://www.cbsnews.com/latest/rss/moneywatch
                 title: CBS MoneyWatch
@@ -759,10 +762,6 @@ pages:
                 title: Kiplinger
               - url: https://www.etf.com/home.feed
                 title: ETF.com
-              - url: https://247wallst.com/investing/feed
-                title: 24/7 WS Investing
-              - url: https://247wallst.com/economy/feed
-                title: 24/7 WS Economy
 
           - type: rss
             title: Canadian Finance
@@ -773,8 +772,8 @@ pages:
                 title: Storeys (CA Real Estate)
               - url: https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/report-on-business/
                 title: Globe & Mail Business
-              - url: https://financialpost.com/feed
-                title: Financial Post
+              - url: https://www.bnnbloomberg.ca/arc/outboundfeeds/rss/category/investing/?outputType=xml
+                title: BNN Bloomberg Investing
 
           - type: rss
             title: Macro & Geopolitics
