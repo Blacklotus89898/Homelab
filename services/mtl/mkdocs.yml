@@ -1,0 +1,5 @@
+site_name: mtl
+site_description: "Montréal metro status, live STM buses, city events, BIXI and a bus + metro map"
+docs_dir: docs
+plugins:
+  - techdocs-core

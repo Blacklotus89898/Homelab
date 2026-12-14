@@ -1,0 +1,81 @@
+# mtl: Montréal metro status, live STM buses, city events, route shapes, BIXI
+# and a bus + metro map (source: github.com/Blacklotus89898/MTL-Events).
+# Upgrade: the repo's CI pushes :<sha> on main, then bump the image below in a PR.
+# Stateless, so RollingUpdate. No auth: public transit data, LAN only (ADR 0013).
+# The STM key comes from the SealedSecret mtl-stm and is sent only as a request
+# header; mtl never logs it. Without it, metro and buses stay available:false.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mtl
+  namespace: mtl
+  labels:
+    app: mtl
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: mtl
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: mtl
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mtl
+          image: ghcr.io/blacklotus89898/mtl:62a62eed9aef8ab41b2d5fc31adc50931b6f95f9
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: America/Toronto
+            - name: STM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mtl-stm
+                  key: STM_API_KEY
+          ports:
+            - name: http # the Service, VMServiceScrape and HTTPRoute refer to it
+              containerPort: 8080
+              protocol: TCP
+          # The daily static-GTFS load (74 MB zip on /tmp, streamed) peaked at
+          # 63 MB RSS locally; 512Mi leaves room.
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # /tmp below is the only writable path
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        # GTFS zip lands here for a few seconds a day. On disk, not Memory,
+        # so it does not count against the 512Mi limit.
+        - name: tmp
+          emptyDir:
+            sizeLimit: 200Mi
