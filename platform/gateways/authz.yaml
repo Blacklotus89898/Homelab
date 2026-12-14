@@ -31,10 +31,10 @@ spec:
 # Outside the policy: authentik's callback paths (routed to authentik,
 # grove-authentik-outpost in routes.yaml), /health (probes, LAN SLO) and
 # /metrics (vmagent scrapes in-cluster; the route serves it, but it holds
-# counts only). Grove reads the user from X-Authentik-Username on /api/*: on
-# an allowed request ext_authz copies authentik's x-authentik-* headers
-# upstream and overwrites any client-sent copy (headersToUpstreamOnAllow,
-# apps/istio/values.yaml). Direct pod access is closed by
+# counts only), and /api/glance/* (the Glance dashboard; Grove itself demands
+# a bearer token there, secret grove-glance-token). Grove verifies authentik's
+# signed X-Authentik-Jwt on every other /api/* path and fails closed, so this
+# policy is defence in depth. Direct pod access is closed by
 # services/grove/networkpolicy.yaml.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
@@ -53,4 +53,4 @@ spec:
         - operation:
             hosts: ["grove.lab.home", "grove.lab.home:*"]
             paths: ["/*"]
-            notPaths: ["/outpost.goauthentik.io/*", "/health", "/metrics"]
+            notPaths: ["/outpost.goauthentik.io/*", "/health", "/metrics", "/api/glance/*"]
