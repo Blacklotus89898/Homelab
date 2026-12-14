@@ -1,0 +1,39 @@
+# Only the gateway and the monitoring stack may reach the grove pod.
+# Why: Grove trusts X-Authentik-Username on /api/*. Through the gateway that
+# header is authentik's (the grove-login CUSTOM policy in
+# platform/gateways/authz.yaml runs ext_authz on every path but /health,
+# /metrics and the outpost callback, and headersToUpstreamOnAllow: x-authentik-*
+# in apps/istio/values.yaml overwrites any client-sent copy). A pod calling
+# grove-svc directly skips the gateway and could send any username, so direct
+# in-cluster access is closed here.
+#   - istio-system, pods istio: gateway: the ingress gateway (same selector as
+#     the AuthorizationPolicies in platform/gateways/authz.yaml).
+#   - monitoring: vmagent scrapes /metrics, blackbox-exporter runs the
+#     front-doors SLO probe on /health (observability.yaml), uptime-kuma.
+# Kubelet probes come from the node itself; kube-router (k3s's built-in
+# network-policy controller, as for tulip) accepts traffic whose source is the
+# pod's own node. Egress is untouched.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: grove-ingress-gateway-and-monitoring
+  namespace: grove
+spec:
+  podSelector:
+    matchLabels:
+      app: grove
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+          podSelector:
+            matchLabels:
+              istio: gateway
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8080
