@@ -17,6 +17,7 @@ Daily habit tracker (Grove): today's checklist, streaks and history, installable
 |---|---|---|
 | `/health` | open on the LAN | `{"ok":true}`; probes and both SLO probes |
 | `/metrics` | open on the LAN | Prometheus text, counts only; vmagent scrapes in-cluster |
+| `/api/glance/today`, `/api/glance/week` | open on the LAN | Grove demands `Authorization: Bearer` (grove-glance-token); 401 without |
 | `/outpost.goauthentik.io/*` | routed to authentik | login callback (`grove-authentik-outpost`, `platform/gateways/routes.yaml`) |
 | everything else (SPA, `/api/*`) | authentik login | `grove-login` in `platform/gateways/authz.yaml` |
 
