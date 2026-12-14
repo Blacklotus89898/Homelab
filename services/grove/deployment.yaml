@@ -2,10 +2,13 @@
 # Upgrade: the service repo's CI pushes :<sha>, then bump the image below in a PR.
 # Recreate: the volume has one writer, so two pods must never overlap.
 # No args on purpose: the image CMD (-db /data/grove.db) plus the flag default
-# -addr :8080 are right. NEVER add -dev: it bypasses auth (no
-# X-Authentik-Username needed).
-# Login is at the gateway (platform/gateways/authz.yaml, grove-login); only the
-# gateway, vmagent and blackbox-exporter may reach the pod (networkpolicy.yaml).
+# -addr :8080 are right. NEVER add -dev: it bypasses auth (Grove refuses to
+# start with -dev while GROVE_AUTH_* is set).
+# Login is at the gateway (platform/gateways/authz.yaml, grove-login), and Grove
+# itself verifies authentik's signed X-Authentik-Jwt on /api/* (fails closed).
+# /api/glance/* uses a bearer token instead (secret grove-glance-token).
+# Only the gateway, vmagent and blackbox-exporter may reach the pod
+# (networkpolicy.yaml).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -37,13 +40,26 @@ spec:
           type: RuntimeDefault
       containers:
         - name: grove
-          image: ghcr.io/blacklotus89898/grove:ed17d89cc26ce2ea059499a61d45de2098faad22
+          image: ghcr.io/blacklotus89898/grove:8a5a525b7a15a88c7e921359e747be3c1501ef3a
           imagePullPolicy: IfNotPresent
           env:
             # Process TZ (log timestamps). Day boundaries don't use it: Grove fixes
             # America/Toronto with embedded tzdata (Grove internal/day).
             - name: TZ
               value: America/Toronto
+            # JWT check against the `grove` proxy provider (dedicated RS256 key
+            # "grove-signing"). The audience is that provider's client ID
+            # (public): a token minted for another authentik app fails it.
+            - name: GROVE_AUTH_JWKS_URL
+              value: http://authentik.default.svc:9000/application/o/grove/jwks/
+            - name: GROVE_AUTH_AUDIENCE
+              value: 41cLBoY35FgyKaCmI2uyxvv5NEUkvegksDN1iqCe
+            # Bearer for /api/glance/* (Glance LXC holds the same value).
+            - name: GROVE_GLANCE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: grove-glance-token
+                  key: token
           ports:
             - name: http # the Service, VMServiceScrape and HTTPRoute refer to it
               containerPort: 8080

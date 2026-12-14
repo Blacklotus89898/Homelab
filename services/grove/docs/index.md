@@ -20,15 +20,19 @@ Daily habit tracker (Grove): today's checklist, streaks and history, installable
 | `/outpost.goauthentik.io/*` | routed to authentik | login callback (`grove-authentik-outpost`, `platform/gateways/routes.yaml`) |
 | everything else (SPA, `/api/*`) | authentik login | `grove-login` in `platform/gateways/authz.yaml` |
 
-**Never set `-dev`.** It makes Grove skip the `X-Authentik-Username` check, so
-anyone who can reach the pod is a signed-in user. The deployment passes no
-args on purpose: the image CMD (`-db /data/grove.db`) plus the flag default
-`-addr :8080` are the production settings.
+**Never set `-dev`.** It skips Grove's own auth check. Grove refuses to start
+with `-dev` while `GROVE_AUTH_JWKS_URL` or `GROVE_AUTH_AUDIENCE` is set. The
+deployment passes no args on purpose: the image CMD (`-db /data/grove.db`)
+plus the flag default `-addr :8080` are the production settings.
 
-### Why Grove may trust `X-Authentik-Username`
+### Two layers: gateway login and Grove's own JWT check
 
-Grove takes the user from that header on `/api/*` and answers 401 without it.
-The header can only come from authentik because:
+Grove verifies authentik's signed `X-Authentik-Jwt` on every `/api/*` request
+(RS256 key `grove-signing` on the `grove` provider, JWKS
+`http://authentik.default.svc:9000/application/o/grove/jwks/`, audience = the
+provider's client ID). No valid token → 401, including when authentik is down
+or the env vars are missing (fails closed). `X-Authentik-Username` is never
+read. The gateway layer below is defence in depth:
 
 1. **The gateway overwrites it.** `grove-login` (`action: CUSTOM`, provider
    `authentik`) covers every path on `grove.lab.home` except `/health`,
@@ -66,21 +70,32 @@ Remaining direct callers: vmagent and blackbox-exporter. Their requests
 modules. Any pod can ask blackbox-exporter to probe a target, but its modules
 send no `X-Authentik-*` header, so that relay can't forge a user.
 
-### Known risk: Grove trusts header presence only
+### Resolved risk: header presence only (fixed 2026-12-13)
 
-Grove treats any non-empty `X-Authentik-Username` as a signed-in user. It does
-not verify that authentik sent it. So if `grove-login` is ever missing (the
-gateways app stuck on an unrelated bad resource, a rebuild syncing apps out of
-order, a rename), the grove route still serves, and
-`curl -sk -H 'X-Authentik-Username: x' https://grove.lab.home/api/today`
-returns data to anyone on the LAN. The route and the policy are in different
-Argo apps, and nothing gates one on the other.
+Grove phase 1 trusted any non-empty `X-Authentik-Username`. On the first
+deploy the route synced ~2 min before `grove-login` and a forged header got
+200. Grove now verifies the JWT itself, so a missing `grove-login` yields 401,
+not data. Still re-run the forged-header check after changing
+`platform/gateways/authz.yaml`.
 
-Planned fix (Grove phase 2): verify authentik's signed `X-Authentik-Jwt`
-against the `grove` provider's JWKS, with the provider's client ID as the
-audience, as Warden does (ADR 0011 amendment 2026-11-24 (2)). Grove then
-fails closed without the gateway. Until then, after any change to
-`platform/gateways/authz.yaml`, re-run the forged-header check below.
+### Glance token (`/api/glance/*`)
+
+`/api/glance/today` and `/api/glance/week` take `Authorization: Bearer <token>`
+instead of the JWT (Glance can't do the authentik login). The token is the
+SealedSecret `grove-glance-token` (key `token`, `sealed-glance-token.yaml`);
+the Glance LXC holds the same value as `GROVE_GLANCE_TOKEN`. Unset → 503;
+wrong → 401; the token opens nothing else. To rotate:
+
+```bash
+T=$(openssl rand -hex 32); printf %s "$T" > ~/.grove-glance-token
+kubectl create secret generic grove-glance-token -n grove --from-literal=token="$T" \
+  --dry-run=client -o yaml \
+| kubeseal --controller-name sealed-secrets-controller \
+    --controller-namespace sealed-secrets --format yaml \
+> services/grove/sealed-glance-token.yaml; unset T
+```
+
+then update the Glance LXC env and restart both.
 
 ## Before merge (operator, once)
 
@@ -111,6 +126,10 @@ docs say to leave off everywhere else, so `grove.lab.home` can't be added to it.
 3. Outposts → **authentik Embedded Outpost** → edit → add `grove` to the
    selected applications. (`authentik_host` is already
    `https://auth.lab.home` from Warden's setup.)
+4. System → Certificates → Generate `grove-signing` (RSA), then set it as the
+   `grove` provider's **Signing Key**. Without it authentik signs HS256 and
+   Grove rejects every sign-in. Check: `curl -sk
+   https://auth.lab.home/application/o/grove/jwks/` lists one RS256 key.
 
 **Checks:** `curl -sk https://grove.lab.home/health` returns `{"ok":true}`;
 `https://grove.lab.home` in a browser redirects to `auth.lab.home` and lands
