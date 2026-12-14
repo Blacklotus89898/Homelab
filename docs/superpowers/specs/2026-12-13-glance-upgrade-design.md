@@ -84,7 +84,7 @@ GTFS-RT). Small HTTP app, one container, no database (in-memory cache).
 | Endpoint | Source | Refresh | Shape |
 |---|---|---|---|
 | `GET /api/metro` | STM i3 `/pub/od/i3/v2/messages/etatservice` (key) | 2 min | 4 lines: id, name, color, `ok`/`disrupted`, message (plain text) |
-| `GET /api/buses?routes=24,80` | STM GTFS-RT `/pub/od/gtfs-rt/ic/v2/vehiclePositions` (key) | 30 s | vehicles: route, lat, lon, bearing, updated |
+| `GET /api/buses` (optional `?routes=24,80`) | STM GTFS-RT `/pub/od/gtfs-rt/ic/v2/vehiclePositions` (key) | 30 s | vehicles: route, lat, lon, bearing, updated |
 | `GET /api/events?days=14` | Données Québec `vmtl-evenements` (CKAN `datastore_search_sql`; same dataset Martlet ADR 0077 reads) | 1 h | title, start, end, place, lat/lon, url; sorted by start; downtown first |
 | `GET /map` | page | — | OSM tiles + MapLibre; metro lines coloured by status; live bus dots; route filter |
 | `GET /health`, `/metrics` | — | — | as other services |
@@ -98,7 +98,7 @@ GTFS-RT). Small HTTP app, one container, no database (in-memory cache).
 - **Auth:** none on the JSON and map (non-personal public transit data), LAN
   only via the gateway; no route outside. The STM key is a sealed secret
   `mtl-stm` → env `STM_API_KEY`; never logged, never sent to the browser.
-- The default bus routes shown come from config (env list), editable later.
+- **All bus routes** are available: `/api/buses` returns every vehicle by default; the map shows all routes with a route filter (multi-select, empty = all).
 
 ### 3. Glance
 
@@ -160,10 +160,10 @@ Claude's calls (user may override):
   `etatservice` and GTFS-RT `vehiclePositions` (Martlet uses one key for both).
   Polling is one in-process loop per feed, one replica, so restarts don't multiply
   load. Map colours lines from `/api/metro` status; geometry from static GTFS.
-- **Static GTFS:** downloaded at start-up and daily, parsed into memory (only
-  metro shapes + the configured bus routes' shapes kept), zip discarded; no
+- **Static GTFS:** downloaded at start-up and daily, parsed into memory (metro
+  shapes + all bus route shapes, simplified to ~10 m tolerance), zip discarded; no
   volume. Readiness does not wait for it: the map renders buses without route
-  lines until it arrives. Memory limit 256Mi.
+  lines until it arrives. Memory limit 512Mi.
 - **Egress:** the NetworkPolicy is ingress-only, like Grove's; egress stays open.
 - **Map tiles:** MapLibre with OpenFreeMap vector tiles
   (`https://tiles.openfreemap.org/styles/positron` light / `dark` style), free,
@@ -174,7 +174,7 @@ Claude's calls (user may override):
   `hosts/glance/README` (or the notes at the bottom of `glance.yml`).
 - **Events:** "downtown first" = sorted by start date, ties broken by distance
   from Place-des-Arts; events with no coordinates are listed, not mapped.
-- **Bus routes default:** 24, 80, 144, 165, 747 until the user picks theirs (env).
+- **Bus routes:** all routes (user, 2026-12-13); no default subset.
 - **Metrics:** follow Grove's pattern (`VMServiceScrape`, `mtl_*` names).
 
 ## Left to the builder
