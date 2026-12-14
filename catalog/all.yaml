@@ -16,3 +16,4 @@ spec:
     - ./components/audiobookshelf.yaml
     - ./components/kavita.yaml
     - ./components/jenkins.yaml
+    - ./components/mtl.yaml

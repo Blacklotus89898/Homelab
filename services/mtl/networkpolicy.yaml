@@ -1,0 +1,41 @@
+# Only the gateway, vmagent and blackbox-exporter may reach the mtl pod.
+# mtl has no auth (public transit data, ADR 0013), so this is defence in depth:
+# everything else in the cluster goes through https://mtl.lab.home like a browser.
+# Same selectors as services/grove/networkpolicy.yaml (see the reasoning there).
+# Kubelet probes come from the node and are always accepted by kube-router.
+# Egress is untouched: the pod calls api.stm.info, www.stm.info,
+# www.donneesquebec.ca and gbfs.velobixi.com.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mtl-ingress-gateway-and-monitoring
+  namespace: mtl
+spec:
+  podSelector:
+    matchLabels:
+      app: mtl
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+          podSelector:
+            matchLabels:
+              istio: gateway
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app: blackbox-exporter
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vmagent
+              app.kubernetes.io/instance: vmstack
+      ports:
+        - protocol: TCP
+          port: 8080

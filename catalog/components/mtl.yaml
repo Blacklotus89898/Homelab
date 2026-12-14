@@ -1,0 +1,24 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: mtl
+  description: "Montréal metro status, live STM buses, city events, BIXI and a bus + metro map" # dump = JSON-quoted: free text may contain ": "
+  links:
+    - url: https://mtl.lab.home
+      title: mtl
+    - url: https://github.com/Blacklotus89898/MTL-Events
+      title: Source
+  annotations:
+    argocd/app-name: mtl
+    backstage.io/kubernetes-namespace: mtl
+    backstage.io/kubernetes-label-selector: 'app=mtl'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/mtl
+    github.com/project-slug: Blacklotus89898/MTL-Events
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab

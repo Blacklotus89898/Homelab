@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mtl-svc
+  namespace: mtl
+  labels:
+    app: mtl
+spec:
+  type: ClusterIP
+  selector:
+    app: mtl
+  ports:
+    - name: http # the VMServiceScrape and HTTPRoute refer to it
+      port: 8080
+      targetPort: http
+      protocol: TCP

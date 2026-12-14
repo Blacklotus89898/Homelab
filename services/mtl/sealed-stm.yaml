@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: mtl-stm
+  namespace: mtl
+spec:
+  encryptedData:
+    STM_API_KEY: AgAZ9xufP7KuFVdeImYyYMTXR+FvBPzAbIDY0Tcwo/X9EmhAa2nL7Zz4Gj/wzVhSsPy+HOP4da3+Df+yahBviIkzcaBLykJomRWuDljmC/8AkgFU6g7fSlhVj4Pb2E7IjKpc1HhxjNlpPJtxwC4Kk2b0PSj7DKTZrBk4dMQ/+mUVNKHnyw6Gayes/hv4FPeFofjYz1+RVGUynVtUsfwrEh1pJh6UYcq3r90mofMREWL3oqkmOfk/9qOLIuiO5I+sDhyrRV8pyJjHFAg+s3WS9jrQmXMLuJqktcxU7Y/kVPPRwVW1uhZ+tNkGVFITxHqyZiDZQk8fzHxZP0u7O6jKayokEMe4Qr49oEqHGKLy7FltQ//rEYT6TqnHufF8mkvwdKbrBu4h6kZp6bCLJaB+TPoPxl+2oLnEf8xhmcIapIeKYee6xo2MSGA+pBBTUIg7yCje4KeIqWHCigaXHg/eiTv1/1c7gCAIE0eq/KWPWKXVAIo7Z66j6Y9J6Rn7+GidoPRzWG8eg/B7Jwa3cQgejAeFckxcliOW9rtKk87c34FQK02FhFuvCn4u8rLd8QcEw071GXJZDPpEtBw8jKDdkN/I0VzbeHr0mXQewDFOwqRU74fOUyqJARlvihUKlcrbvomnoQW4x2iEQcZTfBWMPnBTGr99XbnFGI5wxRibjz8CFMYE/YYKCt1xHeTSZG2nSU+6dH5E7TEPpC2IiDKyPd5ZyG3f/ehSoEUbpdbUEQzweVMD
+  template:
+    metadata:
+      name: mtl-stm
+      namespace: mtl
