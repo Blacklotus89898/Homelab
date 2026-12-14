@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: grove-glance-token
+  namespace: grove
+spec:
+  encryptedData:
+    token: AgBZ31zqH8ukZSycaufRbVi3MWCooncbzRRVDBeZQ83nh87pPfb6yX1hXWj6gVw4yX1wu1KUzyGfNhrCWm4gtYpNaa4Qah7dDuui3UaVAObMKF5Y0uIb9DFqa0eVQ1hoPTg1jN2jo7D7aaxiFX9zDaKecXfPJWgjdeMUQgyuO2SG4YPX/WhDNfL4oO2ezJMcHviOaFmSl4DSVjUNfRJqXsVRl8NHNMRVWFdT55K8J+t4SDAXGifiNeW+bRyfEDnBAHl73Y5Cu7vrTRzW/HRvnWHhGJhYT2AY8Dwra/xIvbkFyrZYsdvS5lr6q38Eaq4gTMlJDzW6IqlJ5LHjSLGfU+Qi/Ap/MtnrE/kzDeFa89JPQFWHd13lbS7Z6NKnHjabYhOdgi3CIfpTHIe2Ira5REuVI+el87coXMSC7CP/ZWp0QnjFsJ/6Hgf0M9z3U+PNnGyAzG3GKxt/gb3DJfhDjUvm72M4Qu2Y6iwZ5wImtoU2brVwPMo8R0QqF9Am9m+BBjUq5+T/WYWrgJp9o+4W7xQ0mYgqERI/+5cGIrF810ZqtS02d+PToI6EmK8wm6+RNpXW9hUV3oHrmKjmxCALAww77dvsXZSlWOecJ79PVT5bAjF7xOaiyOCksROblw1+IYSvpZwILTmtKYtXfWcxx57lAqusnEgokyMVhPKAwBSQMz4BmifY3FQSlw+wM82y8wapRnq+uBpQ0ncSftizlkZ7w2lMxaZfc8l+Z3tEl7TU8S7QlxsjieXh0XVrKj4bq2pbntAhLWeQG0QIXyMTNX66
+  template:
+    metadata:
+      name: grove-glance-token
+      namespace: grove
