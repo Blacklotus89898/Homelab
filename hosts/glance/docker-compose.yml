@@ -5,6 +5,7 @@ services:
     dns:
       - 192.168.0.53
     restart: unless-stopped
+    env_file: .env # GROVE_GLANCE_TOKEN (and PIHOLE_APP_PASSWORD); never committed
     ports:
       - "8080:8080"
     volumes:

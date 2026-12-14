@@ -1,12 +1,16 @@
 # =============================================================================
-# Glance Dashboard — Homelab edition (reviewed 2026-11-12: +Sprout, Tulip, Warden, OpenCost)
+# Glance Dashboard — Homelab edition
+# Reorganized 2026-12-13 (Homelab ADR 0013): Home = today at a glance; new Grove
+# and Montréal pages; Homelab page for repos/releases; Markets + News & Finance
+# merged into Finance; Intelligence + Dev & Repos merged into Tech. Duplicate
+# widgets and feeds removed; nothing else dropped.
 #
 # Every homelab URL below was probed from the LAN before writing this file.
-# Two one-time prerequisites (see the notes at the bottom of this file):
-#   1. Pi-hole v6 app password -> env var PIHOLE_APP_PASSWORD for the DNS widget
-#   2. Trust the homelab CA inside this LXC so *.lab.home monitors verify TLS
-# k3s services are reached through the Istio gateway (*.lab.home), directly
-# on 443 (traefik disabled 2026-10-22), e.g. https://grafana.lab.home
+# Prerequisites (see the notes at the bottom of this file):
+#   1. /root/glance/.env with GROVE_GLANCE_TOKEN (docker-compose env_file)
+#   2. Trust the homelab CA inside this LXC so *.lab.home verifies TLS
+#   3. (optional) Pi-hole v6 app password for the DNS widget
+# k3s services are reached through the Istio gateway (*.lab.home) on 443.
 # =============================================================================
 
 server:
@@ -22,6 +26,8 @@ branding:
 
 pages:
 
+  # ---------------------------------------------------------------------------
+  # Home: today at a glance — time, weather, habits, lab health, links
   # ---------------------------------------------------------------------------
   - name: Home
     head-widgets:
@@ -41,9 +47,6 @@ pages:
             url: https://github.com/search?q={QUERY}
 
     columns:
-      # -----------------------------------------------------------------------
-      # Column 1: Personal & Time
-      # -----------------------------------------------------------------------
       - size: small
         widgets:
           - type: clock
@@ -70,33 +73,27 @@ pages:
             title: Tasks
             id: main
 
-      # -----------------------------------------------------------------------
-      # Column 2: Homelab — health, links, change feed
-      # -----------------------------------------------------------------------
       - size: full
         widgets:
-          - type: group
-            title: Infrastructure Health
-            widgets:
-              # Pi-hole v6 DNS stats — DISABLED until the app password exists.
-              # Glance refuses to start on ANY unset dollar-brace variable — even in comments (it crash-looped on
-              # 2026-10-21), so this stays commented until PIHOLE_APP_PASSWORD is
-              # in /root/glance/.env (see note 1 at bottom), then uncomment:
-              # - type: dns-stats
-              #   title: Pi-hole DNS
-              #   service: pihole-v6
-              #   url: http://pihole.home
-              #   password: <dollar>{PIHOLE_APP_PASSWORD}   <- write it as dollar + braces when uncommenting
-
-              # type: local = the machine Glance runs on, i.e. this LXC (not the
-              # Proxmox host). Host-level stats live in Grafana / uptime-kuma.
-              - type: server-stats
-                servers:
-                  - type: local
-                    name: Glance LXC
-                    cpu: true
-                    memory: true
-                    load: true
+          # Grove habits for today (bearer token, Grove ADR 0001). Full view on
+          # the Grove page.
+          - type: custom-api
+            title: Grove · today
+            title-url: https://grove.lab.home
+            cache: 5m
+            url: https://grove.lab.home/api/glance/today
+            headers:
+              Authorization: Bearer ${GROVE_GLANCE_TOKEN}
+            template: |
+              <div class="flex justify-between items-center">
+                <div class="size-h2 color-highlight">{{ .JSON.Int "done" }} / {{ .JSON.Int "total" }}</div>
+                <div class="size-h5 color-subdue">best streak {{ .JSON.Int "best_streak" }} d</div>
+              </div>
+              <ul class="list list-gap-2 collapsible-container margin-top-10" data-collapse-after="6">
+              {{ range .JSON.Array "habits" }}{{ if not (.Bool "done") }}
+                <li class="flex items-center gap-10"><span>○</span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></li>
+              {{ end }}{{ end }}
+              </ul>
 
           - type: monitor
             title: Platform (k3s, via Istio gateway)
@@ -120,7 +117,6 @@ pages:
               - title: ntfy
                 url: https://ntfy.lab.home/v1/health
                 icon: di:ntfy
-              # Added 2026-11-12, each verified 200 from the LAN first.
               - title: Tulip
                 url: https://tulip.lab.home/ # → /charts; never link /approve or /killswitch
                 check-url: https://tulip.lab.home/health
@@ -132,6 +128,10 @@ pages:
               - title: Sprout
                 url: https://sprout.lab.home/health
                 icon: si:duolingo
+              - title: Grove
+                url: https://grove.lab.home/
+                check-url: https://grove.lab.home/health
+                icon: si:treehouse
               - title: OpenCost
                 url: https://opencost.lab.home/
                 icon: si:kubernetes
@@ -182,48 +182,33 @@ pages:
                 url: https://martlet-brown.vercel.app # McGill hackathon app (DongtaiHuang/Martlet)
                 icon: si:vercel
 
-          - type: repository
-            repository: Blacklotus89898/Homelab
-            pull-requests-limit: 5
-            issues-limit: 5
-            commits-limit: 5
-
-          # Versions of what actually runs here (was: generic list incl. offline Ollama)
-          - type: releases
-            title: Stack Updates
-            show-source-icon: true
-            cache: 6h
-            collapse-after: 8
-            repositories:
-              - k3s-io/k3s
-              - argoproj/argo-cd
-              - istio/istio
-              - VictoriaMetrics/VictoriaMetrics
-              - backstage/backstage
-              - louislam/uptime-kuma
-              - goauthentik/authentik
-              - cert-manager/cert-manager
-              - jellyfin/jellyfin
-              - immich-app/immich
-              - dani-garcia/vaultwarden
-              - nextcloud/server
-              - pi-hole/FTL
-              - NginxProxyManager/nginx-proxy-manager
-              - sissbruecker/linkding
-              - Kareadita/Kavita
-              - advplyr/audiobookshelf
-              - qbittorrent/qBittorrent
-              - Stirling-Tools/Stirling-PDF
-              - glanceapp/glance
-
-      # -----------------------------------------------------------------------
-      # Column 3: Bookmarks (grouped by layer) + community
-      # -----------------------------------------------------------------------
       - size: small
         widgets:
+          # JokeAPI, safe-mode only; one joke a day.
+          - type: custom-api
+            title: Joke of the day
+            cache: 24h
+            url: https://v2.jokeapi.dev/joke/Any?safe-mode
+            template: |
+              {{ if eq (.JSON.String "type") "single" }}
+                <p>{{ .JSON.String "joke" }}</p>
+              {{ else }}
+                <p>{{ .JSON.String "setup" }}</p>
+                <p class="color-highlight margin-top-10">{{ .JSON.String "delivery" }}</p>
+              {{ end }}
+
           - type: bookmarks
-            title: Homelab
+            title: Links
             groups:
+              - title: Daily
+                color: 140 60 55
+                links:
+                  - title: Grove
+                    url: https://grove.lab.home/
+                  - title: Martlet
+                    url: https://martlet-brown.vercel.app/
+                  - title: STM service status
+                    url: https://www.stm.info/en/info/service-updates/metro
               - title: Platform (k3s)
                 color: 25 95 65
                 links:
@@ -324,11 +309,240 @@ pages:
                   - title: WireGuard
                     url: http://wg.home:10086/
                     icon: di:wireguard
-              - title: Code
-                color: 0 0 70
-                links:
+
+  # ---------------------------------------------------------------------------
+  # Grove: habits and the life tree (Grove ADR 0001; endpoints /api/glance/*)
+  # ---------------------------------------------------------------------------
+  - name: Grove
+    columns:
+      - size: small
+        widgets:
+          - type: custom-api
+            title: Today
+            title-url: https://grove.lab.home
+            cache: 5m
+            url: https://grove.lab.home/api/glance/today
+            headers:
+              Authorization: Bearer ${GROVE_GLANCE_TOKEN}
+            template: |
+              <div class="flex justify-between items-center">
+                <div class="size-h2 color-highlight">{{ .JSON.Int "done" }} / {{ .JSON.Int "total" }}</div>
+                <div class="size-h5 color-subdue">best streak {{ .JSON.Int "best_streak" }} d</div>
+              </div>
+              <ul class="list list-gap-2 margin-top-10">
+              {{ range .JSON.Array "habits" }}
+                <li class="flex items-center gap-10"><span>{{ if .Bool "done" }}●{{ else }}○{{ end }}</span><span{{ if .Bool "done" }} class="color-subdue"{{ end }}>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></li>
+              {{ end }}
+              </ul>
+
+      - size: full
+        widgets:
+          # tree_svg is built by Grove from numbers and #rrggbb colours only
+          # (Grove internal/tree/svg.go), so it is safe to render unescaped.
+          - type: custom-api
+            title: Life tree
+            title-url: https://grove.lab.home
+            cache: 15m
+            url: https://grove.lab.home/api/glance/week
+            headers:
+              Authorization: Bearer ${GROVE_GLANCE_TOKEN}
+            template: |
+              <div style="max-width:520px;margin:0 auto">{{ .JSON.String "tree_svg" | safeHTML }}</div>
+
+      - size: small
+        widgets:
+          - type: custom-api
+            title: This week
+            title-url: https://grove.lab.home
+            cache: 15m
+            url: https://grove.lab.home/api/glance/week
+            headers:
+              Authorization: Bearer ${GROVE_GLANCE_TOKEN}
+            template: |
+              <div class="size-h6 color-subdue">{{ .JSON.String "from" }} → {{ .JSON.String "to" }}</div>
+              <ul class="list list-gap-10 margin-top-10">
+              {{ range .JSON.Array "categories" }}
+                <li>
+                  <div class="flex justify-between"><span>{{ .String "name" }}</span><span class="color-highlight">{{ printf "%.0f" (mul (.Float "consistency") 100) }}%</span></div>
+                  <div style="height:4px;border-radius:2px;background:var(--color-separator);margin-top:4px"><div style="height:4px;border-radius:2px;width:{{ printf "%.0f" (mul (.Float "consistency") 100) }}%;background:var(--color-primary)"></div></div>
+                </li>
+              {{ end }}
+              </ul>
+
+  # ---------------------------------------------------------------------------
+  # Montréal: places (Martlet), city news. Metro status, live buses, events and
+  # the transit map arrive with the mtl service (Homelab ADR 0013).
+  # ---------------------------------------------------------------------------
+  - name: Montréal
+    columns:
+      - size: small
+        widgets:
+          - type: weather
+            location: Montreal, Canada
+            units: metric
+            hour-format: 12h
+
+          - type: bookmarks
+            title: Getting around
+            groups:
+              - links:
+                  - title: STM metro status
+                    url: https://www.stm.info/en/info/service-updates/metro
+                  - title: STM trip planner
+                    url: https://www.stm.info/en
+                  - title: BIXI map
+                    url: https://bixi.com/en/map/
+                  - title: Martlet
+                    url: https://martlet-brown.vercel.app/
+
+      - size: full
+        widgets:
+          # Martlet's public Explore page (places). No X-Frame-Options as of
+          # 2026-12-13; if it starts sending one, replace with a link.
+          - type: iframe
+            title: Places (Martlet Explore)
+            source: https://martlet-brown.vercel.app/explore
+            height: 640
+
+          - type: rss
+            title: Montréal news
+            style: horizontal-cards
+            cache: 30m
+            limit: 20
+            feeds:
+              - url: https://www.cbc.ca/webfeed/rss/rss-canada-montreal
+                title: CBC Montréal
+              - url: https://globalnews.ca/montreal/feed/
+                title: Global News Montréal
+              - url: https://www.lapresse.ca/actualites/grand-montreal/rss
+                title: La Presse — Grand Montréal
+
+      - size: small
+        widgets:
+          - type: rss
+            title: What's on (MTL Blog)
+            cache: 1h
+            limit: 15
+            collapse-after: 6
+            feeds:
+              - url: https://www.mtlblog.com/feeds/feed.rss
+                title: MTL Blog
+
+  # ---------------------------------------------------------------------------
+  # Homelab: repos, what runs here, community
+  # ---------------------------------------------------------------------------
+  - name: Homelab
+    columns:
+      - size: full
+        widgets:
+          - type: group
+            title: Infrastructure Health
+            widgets:
+              # Pi-hole v6 DNS stats — DISABLED until the app password exists.
+              # Glance refuses to start on ANY unset dollar-brace variable — even in comments (it crash-looped on
+              # 2026-10-21), so this stays commented until PIHOLE_APP_PASSWORD is
+              # in /root/glance/.env (see note 3 at bottom), then uncomment:
+              # - type: dns-stats
+              #   title: Pi-hole DNS
+              #   service: pihole-v6
+              #   url: http://pihole.home
+              #   password: <dollar>{PIHOLE_APP_PASSWORD}   <- write it as dollar + braces when uncommenting
+
+              # type: local = the machine Glance runs on, i.e. this LXC (not the
+              # Proxmox host). Host-level stats live in Grafana / uptime-kuma.
+              - type: server-stats
+                servers:
+                  - type: local
+                    name: Glance LXC
+                    cpu: true
+                    memory: true
+                    load: true
+
+          - type: repository
+            repository: Blacklotus89898/Homelab
+            pull-requests-limit: 5
+            issues-limit: 5
+            commits-limit: 5
+
+          # Versions of what actually runs here
+          - type: releases
+            title: Stack Updates
+            show-source-icon: true
+            cache: 6h
+            collapse-after: 8
+            repositories:
+              - k3s-io/k3s
+              - argoproj/argo-cd
+              - istio/istio
+              - VictoriaMetrics/VictoriaMetrics
+              - backstage/backstage
+              - louislam/uptime-kuma
+              - goauthentik/authentik
+              - cert-manager/cert-manager
+              - jellyfin/jellyfin
+              - immich-app/immich
+              - dani-garcia/vaultwarden
+              - nextcloud/server
+              - pi-hole/FTL
+              - NginxProxyManager/nginx-proxy-manager
+              - sissbruecker/linkding
+              - Kareadita/Kavita
+              - advplyr/audiobookshelf
+              - qbittorrent/qBittorrent
+              - Stirling-Tools/Stirling-PDF
+              - glanceapp/glance
+
+          - type: rss
+            title: r/homelab + r/selfhosted
+            cache: 2h # one multi-subreddit feed = one request; Reddit rate-limits anonymous RSS hard (JSON API is 403)
+            limit: 15
+            collapse-after: 6
+            feeds:
+              - url: https://www.reddit.com/r/homelab+selfhosted/.rss
+                title: r/homelab+selfhosted
+
+      - size: small
+        widgets:
+          # Your own projects (Grove is private: the widget needs a token, so link only)
+          - type: repository
+            repository: Blacklotus89898/Petal
+            pull-requests-limit: 5
+            issues-limit: 5
+            commits-limit: 5
+
+          - type: repository
+            repository: Blacklotus89898/DaVinci
+            pull-requests-limit: 5
+            issues-limit: 5
+            commits-limit: 5
+
+          - type: repository
+            repository: Blacklotus89898/Tulip
+            pull-requests-limit: 5
+            issues-limit: 5
+            commits-limit: 5
+
+          - type: repository
+            repository: Blacklotus89898/Warden
+            pull-requests-limit: 5
+            issues-limit: 5
+            commits-limit: 5
+
+          - type: repository
+            repository: Blacklotus89898/Sprout
+            pull-requests-limit: 5
+            issues-limit: 5
+            commits-limit: 5
+
+          - type: bookmarks
+            title: Code
+            groups:
+              - links:
                   - title: Homelab repo
                     url: https://github.com/Blacklotus89898/Homelab
+                    icon: si:github
+                  - title: Grove repo
+                    url: https://github.com/Blacklotus89898/Grove
                     icon: si:github
                   - title: Martlet repo
                     url: https://github.com/DongtaiHuang/Martlet
@@ -349,106 +563,10 @@ pages:
                     url: https://github.com/Blacklotus89898/Sprout
                     icon: si:github
 
-          - type: rss
-            title: r/homelab + r/selfhosted
-            cache: 2h # one multi-subreddit feed = one request; Reddit rate-limits anonymous RSS hard (JSON API is 403)
-            limit: 15
-            collapse-after: 6
-            feeds:
-              - url: https://www.reddit.com/r/homelab+selfhosted/.rss
-                title: r/homelab+selfhosted
-
-
   # ---------------------------------------------------------------------------
-  - name: Markets
-    columns:
-      - size: full
-        widgets:
-          - type: markets
-            title: Markets
-            markets:
-              - symbol: BTC-USD
-                name: Bitcoin
-              - symbol: ETH-USD
-                name: Ethereum
-              - symbol: NVDA
-                name: NVIDIA
-              - symbol: ^GSPC
-                name: S&P 500
-              - symbol: ^GSPTSE # was "TSX" — not a Yahoo symbol; this is the S&P/TSX Composite
-                name: TSX Composite
-              - symbol: LMT
-                name: Lockheed
-              - symbol: RTX
-                name: Raytheon
-
+  # Finance: markets + news (was Markets and News & Finance)
   # ---------------------------------------------------------------------------
-  - name: Intelligence & Feeds
-    columns:
-      - size: full
-        widgets:
-          - type: group
-            title: News & Discussions
-            widgets:
-              - type: hacker-news
-                limit: 15
-                collapse-after: 5
-
-
-          - type: videos
-            title: Tech YouTube
-            channels:
-              - UC9x0AN7BWHpCDHSm9NiJFJQ # Network Chuck
-              - UCUyeluBRhGPCW4rPe_UvBZQ # ThePrimeTime
-              - UCsBjURrPoezykLs9EqgamOA # Fireship (fixed: old ID had a stray trailing "B" -> 404)
-              - UCbfYPyITQ-7l4upoX8nvctg # Two Minute Papers
-              - UCZgt6AzoyjslHTC9dz0UoTw # ByteByteGo
-              - UCR-DXc1voovS8nhAvccRZhg # Jeff Geerling
-              - UCXuqSBlHAE6Xw-yeJA0Tunw # Linus Tech Tips
-
-          # Removed: iframe http://agent.home/auth — the agent/Ollama host
-          # (192.168.0.103) is offline; re-add when it is back.
-
-      - size: small
-        widgets:
-          - type: rss
-            title: Dev & Tech Blogs
-            limit: 20
-            collapse-after: 5
-            feeds:
-              - url: https://selfh.st/rss/
-                title: selfh.st
-              - url: https://ciechanow.ski/atom.xml
-                title: Bartosz Ciechanowski
-              - url: https://www.joshwcomeau.com/rss.xml
-                title: Josh Comeau
-              - url: https://aws.amazon.com/blogs/aws/feed/
-                title: AWS Blog
-              - url: https://github.blog/changelog/feed/
-                title: GitHub Changelog
-              - url: https://kubernetes.io/feed.xml
-                title: Kubernetes Blog
-              - url: https://istio.io/latest/blog/feed.xml
-                title: Istio Blog
-              - url: https://danluu.com/atom.xml
-                title: Dan Luu
-
-          - type: rss
-            title: Finance & Markets
-            limit: 15
-            collapse-after: 5
-            feeds:
-              - url: https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10001147
-                title: CNBC Business
-              - url: https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258
-                title: CNBC Economy
-              - url: https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069
-                title: CNBC Investing
-              - url: http://feeds.marketwatch.com/marketwatch/topstories
-                title: MarketWatch
-
-  # ---------------------------------------------------------------------------
-  - name: News & Finance
+  - name: Finance
     columns:
       - size: small
         widgets:
@@ -461,7 +579,7 @@ pages:
                 name: Dow Jones
               - symbol: ^IXIC
                 name: NASDAQ
-              - symbol: ^GSPTSE
+              - symbol: ^GSPTSE # S&P/TSX Composite
                 name: TSX Composite
               - symbol: ^TNX
                 name: 10Y Treasury
@@ -475,10 +593,22 @@ pages:
                 name: Ethereum
               - symbol: USDCAD=X
                 name: USD/CAD
+
+          - type: markets
+            title: Stocks
+            markets:
               - symbol: NVDA
                 name: NVIDIA
               - symbol: MSFT
                 name: Microsoft
+              - symbol: GOOGL
+                name: Google
+              - symbol: AAPL
+                name: Apple
+              - symbol: META
+                name: Meta
+              - symbol: AMD
+                name: AMD
               - symbol: PLTR
                 name: Palantir
               - symbol: LMT
@@ -495,7 +625,6 @@ pages:
               - url: https://www.reddit.com/r/stocks+investing+wallstreetbets/.rss
                 title: r/stocks+investing+wallstreetbets
 
-
       - size: full
         widgets:
           - type: rss
@@ -503,6 +632,8 @@ pages:
             limit: 20
             collapse-after: 6
             feeds:
+              - url: https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10001147
+                title: CNBC Business
               - url: https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258
                 title: CNBC Economy
               - url: https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839069
@@ -519,22 +650,6 @@ pages:
                 title: CNN Money Markets
               - url: https://www.investors.com/category/news/economy/feed
                 title: Investor's Business Daily
-
-          - type: rss
-            title: Tech & AI Business News
-            limit: 20
-            collapse-after: 6
-            feeds:
-              - url: https://techcrunch.com/feed/
-                title: TechCrunch
-              - url: https://feeds.arstechnica.com/arstechnica/index
-                title: Ars Technica
-              - url: https://www.theverge.com/rss/index.xml
-                title: The Verge
-              - url: https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10001147
-                title: CNBC Tech
-              - url: https://blog.bytebytego.com/feed
-                title: ByteByteGo
 
           - type: rss
             title: Business & Macro
@@ -605,7 +720,9 @@ pages:
                 title: CNBC Earnings
 
   # ---------------------------------------------------------------------------
-  - name: Dev & Repos
+  # Tech: trending, video, blogs (was Intelligence & Feeds and Dev & Repos)
+  # ---------------------------------------------------------------------------
+  - name: Tech
     columns:
       - size: small
         widgets:
@@ -613,36 +730,14 @@ pages:
             title: Work Tasks
             id: work
 
-          # Your own projects (was: home-assistant / paperless — not yours)
-          - type: repository
-            repository: Blacklotus89898/Petal
-            pull-requests-limit: 5
-            issues-limit: 5
-            commits-limit: 5
-
-          - type: repository
-            repository: Blacklotus89898/DaVinci
-            pull-requests-limit: 5
-            issues-limit: 5
-            commits-limit: 5
-
-          - type: repository
-            repository: Blacklotus89898/Tulip
-            pull-requests-limit: 5
-            issues-limit: 5
-            commits-limit: 5
-
-          - type: repository
-            repository: Blacklotus89898/Warden
-            pull-requests-limit: 5
-            issues-limit: 5
-            commits-limit: 5
-
-          - type: repository
-            repository: Blacklotus89898/Sprout
-            pull-requests-limit: 5
-            issues-limit: 5
-            commits-limit: 5
+          - type: twitch-channels
+            title: Live Now
+            collapse-after: 5
+            channels:
+              - theprimeagen
+              - christitustech
+              - piratesoftware
+              - networkchuck
 
       - size: full
         widgets:
@@ -651,7 +746,7 @@ pages:
             widgets:
               - type: hacker-news
                 title: Hacker News
-                limit: 10
+                limit: 15
                 collapse-after: 5
 
               - type: rss
@@ -663,68 +758,80 @@ pages:
                   - url: https://www.reddit.com/r/programming+kubernetes+devops/.rss
                     title: r/programming+kubernetes+devops
 
+          - type: videos
+            title: Tech YouTube
+            channels:
+              - UC9x0AN7BWHpCDHSm9NiJFJQ # Network Chuck
+              - UCUyeluBRhGPCW4rPe_UvBZQ # ThePrimeTime
+              - UCsBjURrPoezykLs9EqgamOA # Fireship
+              - UCbfYPyITQ-7l4upoX8nvctg # Two Minute Papers
+              - UCZgt6AzoyjslHTC9dz0UoTw # ByteByteGo
+              - UCR-DXc1voovS8nhAvccRZhg # Jeff Geerling
+              - UCXuqSBlHAE6Xw-yeJA0Tunw # Linus Tech Tips
 
           - type: rss
-            title: Engineering Feeds
+            title: Tech & AI Business News
+            limit: 20
+            collapse-after: 6
+            feeds:
+              - url: https://techcrunch.com/feed/
+                title: TechCrunch
+              - url: https://feeds.arstechnica.com/arstechnica/index
+                title: Ars Technica
+              - url: https://www.theverge.com/rss/index.xml
+                title: The Verge
+              - url: https://blog.bytebytego.com/feed
+                title: ByteByteGo
+
+          # Removed earlier: iframe http://agent.home/auth — the agent/Ollama
+          # host (192.168.0.103) is offline; re-add when it is back.
+
+      - size: small
+        widgets:
+          - type: rss
+            title: Engineering & Blogs
             limit: 25
             collapse-after: 8
             feeds:
               - url: https://www.reddit.com/r/ExperiencedDevs/.rss
                 title: r/ExperiencedDevs
-              - url: https://aws.amazon.com/blogs/aws/feed/
-                title: AWS
-              - url: https://github.blog/changelog/feed/
-                title: GitHub Changelog
+              - url: https://selfh.st/rss/
+                title: selfh.st
+              - url: https://kubernetes.io/feed.xml
+                title: Kubernetes Blog
+              - url: https://istio.io/latest/blog/feed.xml
+                title: Istio Blog
               - url: https://www.cncf.io/feed/
                 title: CNCF
-              - url: https://www.joshwcomeau.com/rss.xml
-                title: Josh Comeau
+              - url: https://aws.amazon.com/blogs/aws/feed/
+                title: AWS Blog
+              - url: https://github.blog/changelog/feed/
+                title: GitHub Changelog
+              - url: https://danluu.com/atom.xml
+                title: Dan Luu
               - url: https://ciechanow.ski/atom.xml
                 title: Bartosz Ciechanowski
+              - url: https://www.joshwcomeau.com/rss.xml
+                title: Josh Comeau
               - url: https://samwho.dev/rss.xml
                 title: Sam Who
-
-      - size: small
-        widgets:
-          - type: markets
-            title: Tech Stocks
-            markets:
-              - symbol: NVDA
-                name: NVIDIA
-              - symbol: MSFT
-                name: Microsoft
-              - symbol: GOOGL
-                name: Google
-              - symbol: AAPL
-                name: Apple
-              - symbol: META
-                name: Meta
-              - symbol: AMD
-                name: AMD
-              - symbol: PLTR
-                name: Palantir
-
-          - type: twitch-channels
-            title: Live Now
-            collapse-after: 5
-            channels:
-              - theprimeagen
-              - christitustech
-              - piratesoftware
-              - networkchuck
 
 # =============================================================================
 # One-time setup notes
 #
-# 1. Pi-hole DNS widget (v6): Pi-hole UI -> Settings -> Web interface / API ->
-#    "Configure app password" -> put it in /root/glance/.env as
-#    PIHOLE_APP_PASSWORD=<value>, add `env_file: .env` to the glance service in
-#    docker-compose.yml, `docker compose up -d`, then uncomment the dns-stats
-#    widget. Glance fails to START on an unset variable — never uncomment first.
+# 1. Grove token: /root/glance/.env holds GROVE_GLANCE_TOKEN=<value> (same value
+#    as the grove-glance-token SealedSecret; the operator keeps a copy in
+#    ~/.grove-glance-token). docker-compose.yml loads it via `env_file: .env`.
+#    Glance fails to START on an unset variable, so create .env BEFORE copying
+#    this file. Rotation: Homelab services/grove/docs/index.md.
 #    NOTE: Glance expands dollar-brace syntax in the RAW file, comments included —
 #    never write that syntax anywhere in this file unless the variable is set.
 #
 # 2. Glance runs in Docker here, so the homelab CA is mounted INTO the container
 #    (docker-compose.yml: ./lab-root-ca.crt:/etc/ssl/certs/homelab-root-ca.crt:ro)
-#    — the *.lab.home monitors then verify TLS for real.
+#    — the *.lab.home monitors and the Grove widgets then verify TLS for real.
+#
+# 3. Pi-hole DNS widget (v6): Pi-hole UI -> Settings -> Web interface / API ->
+#    "Configure app password" -> add PIHOLE_APP_PASSWORD=<value> to the same
+#    .env, `docker compose up -d`, then uncomment the dns-stats widget.
 # =============================================================================
