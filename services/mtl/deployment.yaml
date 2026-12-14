@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mtl
-          image: ghcr.io/blacklotus89898/mtl:23b70659c7a571997c24bbebd64d2804705754be
+          image: ghcr.io/blacklotus89898/mtl:d66710f90e6c1a75f19f58ae3c9e8600666e32e9
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
