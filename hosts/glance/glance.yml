@@ -66,6 +66,26 @@ pages:
             hour-format: 12h
             hide-location: true
 
+          # STM metro status from mtl (status: normal / disrupted / unknown).
+          - type: custom-api
+            title: Metro
+            title-url: https://mtl.lab.home/map
+            cache: 2m
+            url: https://mtl.lab.home/api/metro
+            template: &metro-tpl |
+              {{ if .JSON.Bool "available" }}
+              <ul class="list list-gap-8">
+              {{ range .JSON.Array "lines" }}
+                <li class="flex items-center gap-10">
+                  <span style="width:10px;height:10px;border-radius:50%;background:{{ .String "color" }}"></span>
+                  <span>{{ .String "name" }}</span>
+                  <span style="margin-left:auto" class="{{ if eq (.String "status") "normal" }}color-positive{{ else if eq (.String "status") "disrupted" }}color-negative{{ else }}color-subdue{{ end }}">{{ .String "status" }}</span>
+                </li>
+                {{ if .String "message" }}<li class="size-h6 color-subdue">{{ .String "message" }}</li>{{ end }}
+              {{ end }}
+              </ul>
+              {{ else }}<p class="color-subdue">Metro feed unavailable</p>{{ end }}
+
           - type: calendar
             first-day-of-week: monday
 
@@ -132,6 +152,10 @@ pages:
                 url: https://grove.lab.home/
                 check-url: https://grove.lab.home/health
                 icon: si:treehouse
+              - title: mtl
+                url: https://mtl.lab.home/map
+                check-url: https://mtl.lab.home/health
+                icon: si:googlemaps
               - title: OpenCost
                 url: https://opencost.lab.home/
                 icon: si:kubernetes
@@ -209,6 +233,8 @@ pages:
                     url: https://martlet-brown.vercel.app/
                   - title: STM service status
                     url: https://www.stm.info/en/info/service-updates/metro
+                  - title: mtl map
+                    url: https://mtl.lab.home/map
               - title: Platform (k3s)
                 color: 25 95 65
                 links:
@@ -382,10 +408,20 @@ pages:
             units: metric
             hour-format: 12h
 
+          # STM metro status from mtl (status: normal / disrupted / unknown).
+          - type: custom-api
+            title: Metro
+            title-url: https://mtl.lab.home/map
+            cache: 2m
+            url: https://mtl.lab.home/api/metro
+            template: *metro-tpl
+
           - type: bookmarks
             title: Getting around
             groups:
               - links:
+                  - title: mtl map (buses, metro, BIXI)
+                    url: https://mtl.lab.home/map
                   - title: STM metro status
                     url: https://www.stm.info/en/info/service-updates/metro
                   - title: STM trip planner
@@ -397,6 +433,12 @@ pages:
 
       - size: full
         widgets:
+          # mtl map: live buses, metro + bus routes (picker, legend), BIXI.
+          - type: iframe
+            title: Buses, metro, BIXI
+            source: https://mtl.lab.home/map
+            height: 560
+
           # Martlet's public Explore page (places). No X-Frame-Options as of
           # 2026-12-13; if it starts sending one, replace with a link.
           - type: iframe
@@ -419,6 +461,28 @@ pages:
 
       - size: small
         widgets:
+          # City events (Données Québec) from mtl, next 14 days.
+          - type: custom-api
+            title: Events · 14 days
+            title-url: https://montreal.ca/evenements
+            cache: 1h
+            url: https://mtl.lab.home/api/events?days=14
+            template: |
+              {{ if .JSON.Bool "available" }}
+              <ul class="list list-gap-10 collapsible-container" data-collapse-after="8">
+              {{ range .JSON.Array "events" }}
+                <li>
+                  <a class="size-h4 color-highlight block text-truncate" href="{{ .String "url" }}" target="_blank" rel="noreferrer">{{ .String "title" }}</a>
+                  <ul class="list-horizontal-text size-h6 color-subdue">
+                    <li>{{ .String "start" }}{{ if ne (.String "end") (.String "start") }} → {{ .String "end" }}{{ end }}</li>
+                    <li>{{ .String "borough" }}</li>
+                    {{ if .String "cost" }}<li>{{ .String "cost" }}</li>{{ end }}
+                  </ul>
+                </li>
+              {{ end }}
+              </ul>
+              {{ else }}<p class="color-subdue">Events feed unavailable</p>{{ end }}
+
           - type: rss
             title: What's on (MTL Blog)
             cache: 1h
