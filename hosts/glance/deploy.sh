@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Push hosts/glance to the Glance LXC (CT 116, glance.home). Password SSH, so run
+# it from your own terminal: two password prompts. Rollback is printed at the end.
+set -euo pipefail
+cd "$(dirname "$0")"
+H=root@glance.home
+TOKEN_FILE=${GROVE_GLANCE_TOKEN_FILE:-$HOME/.grove-glance-token}
+[ -s "$TOKEN_FILE" ] || { echo "missing $TOKEN_FILE"; exit 1; }
+
+# 1. Token into /root/glance/.env (mode 600) BEFORE the config that uses it.
+printf 'GROVE_GLANCE_TOKEN=%s\n' "$(cat "$TOKEN_FILE")" | ssh "$H" \
+  'umask 077; cd /root/glance; touch .env; sed -i "/^GROVE_GLANCE_TOKEN=/d" .env; cat >> .env; echo ".env ok ($(wc -l < .env) lines)"'
+
+# 2. Config + compose, keep a backup, validate, restart.
+tar -cf - glance.yml docker-compose.yml | ssh "$H" '
+  set -e; cd /root/glance; rm -rf .staging; mkdir .staging; tar -xf - -C .staging
+  cp config/glance.yml config/glance.yml.bak; cp docker-compose.yml docker-compose.yml.bak
+  mv .staging/glance.yml config/glance.yml; mv .staging/docker-compose.yml docker-compose.yml
+  docker compose run --rm glance config:validate 2>&1 | tail -5   # always exits 0: read it
+  docker compose up -d; sleep 5; docker logs --tail 15 glance'
+echo "Rollback: ssh $H 'cd /root/glance && mv config/glance.yml.bak config/glance.yml && mv docker-compose.yml.bak docker-compose.yml && docker compose up -d'"
