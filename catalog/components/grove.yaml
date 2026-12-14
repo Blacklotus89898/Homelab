@@ -1,0 +1,24 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: grove
+  description: "Daily habit tracker (Grove): today's checklist, streaks and history, installable as an iPhone PWA" # dump = JSON-quoted: free text may contain ": "
+  links:
+    - url: https://grove.lab.home
+      title: grove
+    - url: https://github.com/Blacklotus89898/Grove
+      title: Source
+  annotations:
+    argocd/app-name: grove
+    backstage.io/kubernetes-namespace: grove
+    backstage.io/kubernetes-label-selector: 'app=grove'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/grove
+    github.com/project-slug: Blacklotus89898/Grove
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab

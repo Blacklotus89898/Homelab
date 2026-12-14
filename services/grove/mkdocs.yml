@@ -1,0 +1,5 @@
+site_name: grove
+site_description: "Daily habit tracker (Grove): today's checklist, streaks and history, installable as an iPhone PWA"
+docs_dir: docs
+plugins:
+  - techdocs-core
