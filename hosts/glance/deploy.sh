@@ -12,8 +12,8 @@ printf 'GROVE_GLANCE_TOKEN=%s\n' "$(cat "$TOKEN_FILE")" | ssh "$H" \
   'umask 077; cd /root/glance; touch .env; sed -i "/^GROVE_GLANCE_TOKEN=/d" .env; cat >> .env; echo ".env ok ($(wc -l < .env) lines)"'
 
 # 2. Config + compose, keep a backup, validate, restart.
-tar -cf - glance.yml docker-compose.yml | ssh "$H" '
-  set -e; cd /root/glance; rm -rf .staging; mkdir .staging; tar -xf - -C .staging
+tar --owner=0 --group=0 -cf - glance.yml docker-compose.yml | ssh "$H" '
+  set -e; cd /root/glance; rm -rf .staging; mkdir .staging; tar --no-same-owner -xf - -C .staging
   cp config/glance.yml config/glance.yml.bak; cp docker-compose.yml docker-compose.yml.bak
   mv .staging/glance.yml config/glance.yml; mv .staging/docker-compose.yml docker-compose.yml
   docker compose run --rm glance config:validate 2>&1 | tail -5   # always exits 0: read it
