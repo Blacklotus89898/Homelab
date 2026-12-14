@@ -1,15 +1,22 @@
-# Only the gateway and the monitoring stack may reach the grove pod.
+# Only the gateway, vmagent and blackbox-exporter may reach the grove pod.
 # Why: Grove trusts X-Authentik-Username on /api/*. Through the gateway that
 # header is authentik's (the grove-login CUSTOM policy in
 # platform/gateways/authz.yaml runs ext_authz on every path but /health,
 # /metrics and the outpost callback, and headersToUpstreamOnAllow: x-authentik-*
 # in apps/istio/values.yaml overwrites any client-sent copy). A pod calling
 # grove-svc directly skips the gateway and could send any username, so direct
-# in-cluster access is closed here.
-#   - istio-system, pods istio: gateway: the ingress gateway (same selector as
-#     the AuthorizationPolicies in platform/gateways/authz.yaml).
-#   - monitoring: vmagent scrapes /metrics, blackbox-exporter runs the
-#     front-doors SLO probe on /health (observability.yaml), uptime-kuma.
+# in-cluster access is closed here, pod by pod:
+#   - istio-system, istio: gateway: the ingress gateway (same selector as the
+#     AuthorizationPolicies in platform/gateways/authz.yaml).
+#   - monitoring, app: blackbox-exporter: the front-doors SLO probe on /health
+#     (observability.yaml; labels in infrastructure/blackbox-exporter).
+#   - monitoring, app.kubernetes.io/name: vmagent + instance: vmstack: scrapes
+#     /metrics. The VM operator sets these (VMAgent.SelectorLabels: name
+#     "vmagent", instance = CR name); the CR is "vmstack" (fullnameOverride in
+#     apps/victoria-metrics/values.yaml, Service vmagent-vmstack).
+# NOT the whole monitoring namespace: uptime-kuma there is a user-configurable
+# HTTP client (custom headers) reachable from the LAN, and Grafana is too.
+# uptime-kuma monitors Grove through https://grove.lab.home/health instead.
 # Kubelet probes come from the node itself; kube-router (k3s's built-in
 # network-policy controller, as for tulip) inserts an ACCEPT for traffic whose
 # source is the pod's own node before any policy rule ("from local node",
@@ -36,6 +43,16 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app: blackbox-exporter
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vmagent
+              app.kubernetes.io/instance: vmstack
       ports:
         - protocol: TCP
           port: 8080

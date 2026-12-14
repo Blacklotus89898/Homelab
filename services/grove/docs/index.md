@@ -22,8 +22,8 @@ Daily habit tracker (Grove): today's checklist, streaks and history, installable
 
 **Never set `-dev`.** It makes Grove skip the `X-Authentik-Username` check, so
 anyone who can reach the pod is a signed-in user. The deployment passes no
-args on purpose: the image defaults (`-addr :8080 -db /data/grove.db`) are
-the production ones.
+args on purpose: the image CMD (`-db /data/grove.db`) plus the flag default
+`-addr :8080` are the production settings.
 
 ### Why Grove may trust `X-Authentik-Username`
 
@@ -46,19 +46,41 @@ The header can only come from authentik because:
    overridden", unlike `allowed_upstream_headers_to_append`,
    <https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/ext_authz/v3/ext_authz.proto>).
 2. **Nothing else can reach the pod.** `services/grove/networkpolicy.yaml`
-   admits only the ingress gateway (`istio-system`, `istio: gateway`) and
-   the `monitoring` namespace (vmagent, blackbox-exporter, uptime-kuma) on
-   8080. A pod in another namespace calling `grove-svc` directly, where it
-   could set any header, is dropped.
+   admits on 8080 only the ingress gateway (`istio-system`,
+   `istio: gateway`), blackbox-exporter (`monitoring`,
+   `app: blackbox-exporter`) and vmagent (`monitoring`,
+   `app.kubernetes.io/name: vmagent`, `app.kubernetes.io/instance: vmstack`).
+   Any other pod calling `grove-svc` directly, where it could set any header,
+   is dropped. That includes uptime-kuma and Grafana: both sit in
+   `monitoring`, but they are user-configurable HTTP clients reachable from
+   the LAN. **uptime-kuma must monitor Grove at
+   `https://grove.lab.home/health`** (the gateway path, `tools/uptime-kuma/monitors.yaml`
+   "Front door" group), never `grove-svc` directly.
 
 Do not strip the header with an HTTPRoute `RequestHeaderModifier`: route
 filters run after ext_authz has set it, so that would remove authentik's own
 value and break every `/api` call.
 
-Residual trust: pods in `monitoring` can still call Grove directly with a
-forged header. Warden avoids this class entirely by verifying authentik's
-signed `X-Authentik-Jwt` (ADR 0011 amendment 2026-11-24 (2)); Grove could do
-the same later.
+Remaining direct callers: vmagent and blackbox-exporter. Their requests
+(and so their headers) come from config in git: VM CRs and the blackbox
+modules. Any pod can ask blackbox-exporter to probe a target, but its modules
+send no `X-Authentik-*` header, so that relay can't forge a user.
+
+### Known risk: Grove trusts header presence only
+
+Grove treats any non-empty `X-Authentik-Username` as a signed-in user. It does
+not verify that authentik sent it. So if `grove-login` is ever missing (the
+gateways app stuck on an unrelated bad resource, a rebuild syncing apps out of
+order, a rename), the grove route still serves, and
+`curl -sk -H 'X-Authentik-Username: x' https://grove.lab.home/api/today`
+returns data to anyone on the LAN. The route and the policy are in different
+Argo apps, and nothing gates one on the other.
+
+Planned fix (Grove phase 2): verify authentik's signed `X-Authentik-Jwt`
+against the `grove` provider's JWKS, with the provider's client ID as the
+audience, as Warden does (ADR 0011 amendment 2026-11-24 (2)). Grove then
+fails closed without the gateway. Until then, after any change to
+`platform/gateways/authz.yaml`, re-run the forged-header check below.
 
 ## Before merge (operator, once)
 
@@ -80,7 +102,10 @@ docs say to leave off everywhere else, so `grove.lab.home` can't be added to it.
    `grove`, **Forward auth (single application)**, external host
    `https://grove.lab.home`. **Token validity (session duration): 30 days**
    (`days=30`), so the phone stays signed in. Leave **Intercept header
-   authentication** off.
+   authentication** off. Leave **Unauthenticated Paths** empty: on a
+   matching path authentik allows the request without setting
+   `X-Authentik-Username`, so a client-sent one would reach `/api`. `/health`
+   and `/metrics` are excluded at the gateway instead.
 2. Applications → Create: `grove` (slug too), provider `grove`. Bindings:
    your user only.
 3. Outposts → **authentik Embedded Outpost** → edit → add `grove` to the
@@ -93,6 +118,16 @@ on Today after sign-in; without a session,
 `curl -sk -o /dev/null -w '%{http_code}' https://grove.lab.home/api/today` is
 a redirect (302), never 200, and stays a redirect with a forged
 `-H 'X-Authentik-Username: x'`.
+
+**Direct-pod check** (after merge; expect a timeout, never a response):
+
+```bash
+kubectl run -n default np-test --rm -it --image=curlimages/curl --restart=Never -- \
+  curl -m5 -H 'X-Authentik-Username: x' http://grove-svc.grove:8080/api/today
+```
+
+Also confirm the pod is Ready (kubelet probes pass the policy) and that
+vmagent's `grove` target and the `grove-front-door` probe are up.
 
 ## Image visibility (once)
 
