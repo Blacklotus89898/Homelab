@@ -38,7 +38,13 @@ The header can only come from authentik because:
    to Envoy's ext_authz `allowed_upstream_headers`: on an allowed request,
    authentik's `X-Authentik-*` headers are added to the request and
    **overwrite** a client-sent header of the same name. A request authentik
-   does not allow never reaches Grove (login redirect).
+   does not allow never reaches Grove (login redirect). Sources: Istio
+   MeshConfig `headersToUpstreamOnAllow` ("added or overridden in the
+   original request",
+   <https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/>);
+   Envoy ext_authz `allowed_upstream_headers` ("Existing headers will be
+   overridden", unlike `allowed_upstream_headers_to_append`,
+   <https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/ext_authz/v3/ext_authz.proto>).
 2. **Nothing else can reach the pod.** `services/grove/networkpolicy.yaml`
    admits only the ingress gateway (`istio-system`, `istio: gateway`) and
    the `monitoring` namespace (vmagent, blackbox-exporter, uptime-kuma) on
@@ -54,7 +60,16 @@ forged header. Warden avoids this class entirely by verifying authentik's
 signed `X-Authentik-Jwt` (ADR 0011 amendment 2026-11-24 (2)); Grove could do
 the same later.
 
-## Authentik setup (operator, once)
+## Before merge (operator, once)
+
+Do both before merging the onboarding PR. Otherwise the pod sits in
+`ImagePullBackOff` (private package), or `grove-login` sends every request
+to authentik for a host with no provider, so the app can't be reached.
+
+1. Make the GHCR package public ([Image visibility](#image-visibility-once)).
+2. Create Grove's authentik provider ([Authentik setup](#authentik-setup-once)).
+
+## Authentik setup (once)
 
 Grove needs its **own** proxy provider. Warden's `warden-console` provider is
 *Forward auth (single application)* with one external host

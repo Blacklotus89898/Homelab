@@ -11,8 +11,10 @@
 #   - monitoring: vmagent scrapes /metrics, blackbox-exporter runs the
 #     front-doors SLO probe on /health (observability.yaml), uptime-kuma.
 # Kubelet probes come from the node itself; kube-router (k3s's built-in
-# network-policy controller, as for tulip) accepts traffic whose source is the
-# pod's own node. Egress is untouched.
+# network-policy controller, as for tulip) inserts an ACCEPT for traffic whose
+# source is the pod's own node before any policy rule ("from local node",
+# `-m addrtype --src-type LOCAL`, kube-router pkg/controllers/netpol/pod.go).
+# Egress is untouched.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
