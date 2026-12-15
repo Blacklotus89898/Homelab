@@ -54,3 +54,31 @@ spec:
             hosts: ["grove.lab.home", "grove.lab.home:*"]
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/health", "/metrics", "/api/glance/*"]
+---
+# Login in front of Paste (services/paste). The app has no login check, so this
+# policy is the only one: merge it before the service. Terminals sign in with
+# HTTP Basic (authentik app password).
+# Outside the policy:
+#   /raw/*             opens one paste, and only with its full link (128-bit
+#                      random ID). The app never lists or changes pastes there.
+#   /health, /metrics  uptime probes and scraping: counts only.
+#   /outpost...        authentik's callback (paste-authentik-outpost in routes.yaml).
+# Direct pod access is closed by services/paste/networkpolicy.yaml.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: paste-login
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      istio: gateway
+  action: CUSTOM
+  provider:
+    name: authentik
+  rules:
+    - to:
+        - operation:
+            hosts: ["paste.lab.home", "paste.lab.home:*"]
+            paths: ["/*"]
+            notPaths: ["/outpost.goauthentik.io/*", "/raw/*", "/health", "/metrics"]
