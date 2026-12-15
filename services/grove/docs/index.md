@@ -107,6 +107,23 @@ are in `deployment.yaml`; without the first, Settings shows "not set up".
 Habit names are readable by anyone on the LAN, because ntfy has no login.
 On iPhone, subscribe on the server's `base-url` (`infrastructure/ntfy/configmap.yaml`).
 
+## Sunday recap (ntfy)
+
+A second push, Sundays at 20:00, with how much of the week was done. It has its
+own switch in Settings, off at first, and uses the same topic. It sends counts
+only, no habit names. A tap opens `/recap`.
+
+## Finance tab (Tulip)
+
+Trends → Finance shows Tulip's two paper portfolios, read only. `GROVE_TULIP_URL`
+is Tulip's address; Grove's code asks only for `/charts.json` and
+`/us/charts.json`, with no token, so it cannot approve or stop anything.
+
+Grove asks when someone opens the tab, at most every 10 minutes, and lets every
+request finish: Tulip runs its daily backtests inside the first one. If Tulip is
+down, the tab shows the last copy and says so. Check:
+`kubectl -n grove logs deploy/grove | grep -i tulip` (only failures are logged).
+
 ## Saved copies
 
 Grove keeps the latest 5 copies of its database in `/data/backups`, made before
