@@ -22,7 +22,7 @@ spec:
         app: romm
     spec:
       automountServiceAccountToken: false
-      enableServiceLinks: false # else ROMM_PORT=tcp://... breaks its nginx config
+      enableServiceLinks: false # a Service named romm would set ROMM_PORT=tcp://... and break it
       terminationGracePeriodSeconds: 45 # its cache saves sign-in sessions on a clean stop
       securityContext:
         runAsNonRoot: true
@@ -58,6 +58,14 @@ spec:
             # Uploads and zips are staged here. The default is the worker's small disk.
             - name: ROMM_TMP_PATH
               value: /romm/library/.romm-tmp
+            # A Kubernetes emptyDir on /run is root-owned and world-writable without the
+            # sticky bit. The image's init (s6) exits at once unless told to accept it.
+            - name: S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES
+              value: "1"
+            # The patcher loads the whole game into memory. The default (4 GiB) could
+            # pass the memory limit and kill the pod.
+            - name: ROM_PATCHER_MAX_FILE_SIZE_BYTES
+              value: "134217728" # 128 MiB
             - name: HASHEOUS_API_ENABLED # covers, no account; sends game file hashes
               value: "true"
             # Nightly (03:00 UTC). The file-change watcher can't see files added over SMB.

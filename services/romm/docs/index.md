@@ -38,6 +38,8 @@ it on 2026-12-15. An iOS update can change this. Save often on the phone.
 | `/outpost.goauthentik.io/*` | routed to authentik (login callback) |
 | everything else | authentik login (`romm-login`, `platform/gateways/authz.yaml`), then the RomM account |
 
+Use it in a browser only: RomM's phone and handheld apps can't pass the authentik login.
+
 RomM can reach the internet (covers) but not the home network or other services
 (`networkpolicy.yaml`). Covers come from Hasheous, which receives game file hashes.
 
