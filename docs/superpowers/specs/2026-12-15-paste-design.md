@@ -1,6 +1,6 @@
 # Paste: quick sharing between devices
 
-Status: draft, waiting for approval.
+Status: approved 2026-12-15. Cleanup and the open path revised while planning.
 
 ## Intent
 
@@ -39,15 +39,17 @@ Nextcloud is slow for a snippet. Building our own repeats what A does.
   256 MB per file; 32 MB for password-protected files, which MicroBin decrypts
   in memory.
 - **Cleanup:** MicroBin only deletes expired pastes when certain pages are
-  requested. The in-cluster uptime probe targets `/list`, which triggers it.
+  requested, and that same pass deletes the folder of any upload still in
+  progress. So a nightly CronJob requests `/list`; a frequent probe must not.
+  Expired pastes are unreadable at once, and their files go within a day.
 - **Login:** authentik at the gateway on every path, `/raw/*` included. Only the
-  authentik callback and `/static/*` (gateway uptime probe) are outside it.
+  authentik callback and `/static/logo.png` (gateway uptime probe) are outside it.
   Reason: v2.1.4 paste IDs are 16-bit (65,536 values) and its hash IDs are
   unsalted, so any open path could be scanned in minutes.
 - **Terminal:** header authentication on the `paste` authentik provider, with an
   app password in `~/.netrc`: `curl -n https://paste.lab.home/raw/<id>`.
   The gateway already forwards the header (ADR 0011 amendment 2026-11-25).
-- **Network:** ingress only from the gateway and blackbox-exporter, because
+- **Network:** ingress only from the gateway, blackbox-exporter and the cleanup job, because
   MicroBin has no login of its own here. Egress denied. Telemetry (on by
   default) and update checks off.
 - **Admin page:** the default password is public, so set one by SealedSecret.
@@ -64,7 +66,7 @@ Nextcloud is slow for a snippet. Building our own repeats what A does.
 - Text and a file go laptop to phone and back, over LAN and WireGuard.
 - `curl -n` returns a paste; `/`, `/list`, `/raw/*`, `/upload/*` and `/file/*`
   without login do not.
-- A 1-minute paste with a file is gone from disk after it expires.
+- A 1-minute paste with a file is gone from disk after the cleanup job runs.
 - A 250 MB file uploads; a 300 MB file is refused.
 
 ## Left to the builder
