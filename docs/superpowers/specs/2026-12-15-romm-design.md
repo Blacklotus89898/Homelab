@@ -1,6 +1,6 @@
 # RomM: retro games in the browser
 
-Status: draft, waiting for approval.
+Status: approved 2026-12-15. Changes since then are listed at the end.
 
 ## Intent
 
@@ -46,7 +46,7 @@ for the phone.
   - saves, covers, config and database: `local-path` volumes on the worker
 - **Login:** authentik at the gateway on every path (`romm-login`), like Paste,
   because RomM had several serious holes this year, some usable without login.
-  Only `/api/heartbeat` is open, for uptime probes. RomM also needs its own
+  Only one static icon is open, for the uptime probe. RomM also needs its own
   account: one sign-in per device. Single sign-on can replace it later.
 - **Network:** in: gateway and blackbox-exporter only. Out: DNS, the database and
   the public internet (covers); private addresses are blocked, which limits the
@@ -59,7 +59,7 @@ for the phone.
 
 The worker has 10.3 GB free of 54.8, and alerts start below 15% (8.2 GB). RomM
 and MariaDB images should take roughly 2 GB (estimate), which lands close to
-that line, and Paste may use up to 4 GB. Growing the worker's disk by about
+that line (evictions start much later, at 2%), and Paste may use up to 4 GB. Growing the worker's disk by about
 20 GB first is recommended. It is a Proxmox step, so the user does it.
 
 ## Order
@@ -74,3 +74,14 @@ that line, and Paste may use up to 4 GB. Growing the worker's disk by about
 
 Resource limits, volume sizes, probe timings, exact security context (RomM runs
 as UID 1000 and is checked against a read-only root).
+
+## Changes after approval
+
+- `/api/heartbeat` is not open: it shows the RomM version and configuration.
+  The uptime probe through the gateway reads `/apple-touch-icon.png` instead, and
+  the one inside the cluster still reads the heartbeat.
+- RomM runs as UID 101000, the owner of the media share, so uploads can work
+  without changing the share's permissions. If the local test shows RomM can't
+  run that way, the library becomes read-only and games are added by copying.
+- Phone test: iPhone, iOS 18.1.1, 100 seconds of play with no reload recorded
+  (others crash after 45 to 90). The longer test happens on the real service.
