@@ -55,15 +55,15 @@ spec:
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/health", "/metrics", "/api/glance/*"]
 ---
-# Login in front of all of Paste (MicroBin, services/paste). MicroBin has no
-# login of its own here, so this policy is the only one: merge it before the
-# service. /raw/* stays inside on purpose: MicroBin's paste IDs are 16-bit, so
-# an open path could be scanned in minutes. Terminals sign in with HTTP Basic
-# (authentik app password) instead.
-# Outside the policy: authentik's callback paths (paste-authentik-outpost in
-# routes.yaml) and one static file for the uptime probe. That path is exact, not
-# /static/*, so no path trick can reach a paste through it. Direct pod access is
-# closed by services/paste/networkpolicy.yaml.
+# Login in front of Paste (services/paste). The app has no login check, so this
+# policy is the only one: merge it before the service. Terminals sign in with
+# HTTP Basic (authentik app password).
+# Outside the policy:
+#   /raw/*             opens one paste, and only with its full link (128-bit
+#                      random ID). The app never lists or changes pastes there.
+#   /health, /metrics  uptime probes and scraping: counts only.
+#   /outpost...        authentik's callback (paste-authentik-outpost in routes.yaml).
+# Direct pod access is closed by services/paste/networkpolicy.yaml.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -81,4 +81,4 @@ spec:
         - operation:
             hosts: ["paste.lab.home", "paste.lab.home:*"]
             paths: ["/*"]
-            notPaths: ["/outpost.goauthentik.io/*", "/static/logo.png"]
+            notPaths: ["/outpost.goauthentik.io/*", "/raw/*", "/health", "/metrics"]
