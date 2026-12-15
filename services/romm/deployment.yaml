@@ -1,0 +1,135 @@
+# RomM: retro games in the browser, https://games.lab.home (docs/index.md).
+# Login is at the gateway (platform/gateways/authz.yaml, romm-login).
+# On a first start it exits until the database answers; the restart policy retries.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romm
+  namespace: romm
+  labels:
+    app: romm
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: romm
+  strategy:
+    type: Recreate # one writer on the volume, and migrations run at start
+  template:
+    metadata:
+      labels:
+        app: romm
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false # else ROMM_PORT=tcp://... breaks its nginx config
+      terminationGracePeriodSeconds: 45 # its cache saves sign-in sessions on a clean stop
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101000 # owner of the media share, so uploads work without changing it
+        runAsGroup: 101000
+        fsGroup: 101000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: romm
+          # Full image: the emulators are inside. Keep it current (docs, Upgrade).
+          image: docker.io/rommapp/romm:5.5.2@sha256:2a25d29b01e74189b6d64565a9a71ca4c5bd578a2acf45abdc13477599da7076
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ROMM_BASE_URL
+              value: https://games.lab.home
+            - name: DB_HOST
+              value: romm-db
+            - name: DB_NAME
+              value: romm
+            - name: DB_USER
+              value: romm
+            - name: DB_PASSWD
+              valueFrom:
+                secretKeyRef:
+                  name: romm
+                  key: DB_PASSWD
+            - name: ROMM_AUTH_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: romm
+                  key: ROMM_AUTH_SECRET_KEY
+            # Uploads and zips are staged here. The default is the worker's small disk.
+            - name: ROMM_TMP_PATH
+              value: /romm/library/.romm-tmp
+            - name: HASHEOUS_API_ENABLED # covers, no account; sends game file hashes
+              value: "true"
+            # Nightly (03:00 UTC). The file-change watcher can't see files added over SMB.
+            - name: ENABLE_SCHEDULED_RESCAN
+              value: "true"
+            - name: SCAN_WORKERS
+              value: "1"
+            - name: WEB_SERVER_CONCURRENCY
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources: # about 440 MB idle in the local test
+            requests: {cpu: 50m, memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          startupProbe: # migrations run first: allow 10 minutes
+            httpGet:
+              path: /api/heartbeat
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /romm
+              subPath: romm
+            - name: data
+              mountPath: /redis-data
+              subPath: cache
+            - name: games
+              mountPath: /romm/library
+            - name: tmp
+              mountPath: /tmp
+            - name: run
+              mountPath: /run
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: romm-data
+        - name: games
+          hostPath:
+            # This folder only, never the share's root. Type Directory: if the media
+            # disk is not mounted, the pod waits instead of filling the worker's disk.
+            path: /mnt/smb_storage/games
+            type: Directory
+        - name: tmp
+          emptyDir:
+            sizeLimit: 512Mi
+        - name: run
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: nginx-conf
+          emptyDir:
+            sizeLimit: 8Mi

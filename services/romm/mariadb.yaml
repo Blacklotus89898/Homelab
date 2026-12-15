@@ -1,0 +1,114 @@
+# RomM's database: library index, users, play history. Saves are files in romm-data.
+# The password is applied only when the volume is empty; changing the secret later
+# also needs an ALTER USER.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romm-db
+  namespace: romm
+  labels:
+    app: romm-db
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: romm-db
+  strategy:
+    type: Recreate # one writer on the volume
+  template:
+    metadata:
+      labels:
+        app: romm-db
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999 # mysql
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mariadb
+          image: docker.io/library/mariadb:11.8@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+          imagePullPolicy: IfNotPresent
+          args:
+            - --innodb-buffer-pool-size=64M
+            - --performance-schema=OFF
+          env:
+            - name: MARIADB_DATABASE
+              value: romm
+            - name: MARIADB_USER
+              value: romm
+            - name: MARIADB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: romm
+                  key: DB_PASSWD
+            - name: MARIADB_RANDOM_ROOT_PASSWORD
+              value: "yes"
+          ports:
+            - name: mysql
+              containerPort: 3306
+              protocol: TCP
+          resources: # about 120 MB in the local test
+            requests: {cpu: 20m, memory: 160Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          startupProbe: # first start creates the data files
+            exec:
+              command: [healthcheck.sh, --connect, --innodb_initialized]
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command: [healthcheck.sh, --connect, --innodb_initialized]
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 4
+          readinessProbe:
+            exec:
+              command: [healthcheck.sh, --connect, --innodb_initialized]
+            periodSeconds: 15
+            timeoutSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+            - name: tmp
+              mountPath: /tmp
+            - name: run
+              mountPath: /run/mysqld
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: romm-db
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: run
+          emptyDir:
+            sizeLimit: 8Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: romm-db
+  namespace: romm
+  labels:
+    app: romm-db
+spec:
+  type: ClusterIP
+  selector:
+    app: romm-db
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql
+      protocol: TCP

@@ -161,6 +161,10 @@ pages:
                 url: https://paste.lab.home/
                 check-url: https://paste.lab.home/health
                 icon: mdi:content-paste
+              - title: Games
+                url: https://games.lab.home/
+                check-url: https://games.lab.home/apple-touch-icon.png
+                icon: mdi:gamepad-variant
               - title: OpenCost
                 url: https://opencost.lab.home/
                 icon: si:kubernetes
@@ -236,6 +240,8 @@ pages:
                     url: https://grove.lab.home/
                   - title: Paste
                     url: https://paste.lab.home/
+                  - title: Games
+                    url: https://games.lab.home/
                   - title: Martlet
                     url: https://martlet-brown.vercel.app/
                   - title: STM service status

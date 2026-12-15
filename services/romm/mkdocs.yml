@@ -1,0 +1,5 @@
+site_name: romm
+site_description: "Retro games in the browser"
+docs_dir: docs
+plugins:
+  - techdocs-core

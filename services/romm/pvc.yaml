@@ -1,0 +1,25 @@
+# Both are on the worker's small disk and local-path does NOT enforce the sizes.
+# Games and upload temp files are on the media disk instead (deployment.yaml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-data # saves, states, covers, config, sign-in sessions
+  namespace: romm
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-db
+  namespace: romm
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
