@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: romm-svc
+  namespace: romm
+  labels:
+    app: romm
+spec:
+  type: ClusterIP
+  selector:
+    app: romm
+  ports:
+    - name: http # the HTTPRoute and probes use it
+      port: 8080
+      targetPort: http
+      protocol: TCP

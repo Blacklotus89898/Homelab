@@ -1,0 +1,37 @@
+# Service-direct front door: job front-doors feeds the 99%/30d SLO and burn-rate
+# alerts (infrastructure/blackbox-exporter/vmrule.yaml).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: romm-front-door
+  namespace: romm
+spec:
+  jobName: front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: http_2xx
+  targets:
+    staticConfig:
+      targets:
+        - http://romm-svc.romm.svc.cluster.local:8080/api/heartbeat
+---
+# The real front door: DNS, gateway, lab-CA TLS, then the route (job
+# gateway-front-doors). A static icon: the heartbeat is behind the login.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: romm-gateway-front-door
+  namespace: romm
+spec:
+  jobName: gateway-front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: https_lab
+  targets:
+    staticConfig:
+      targets:
+        - https://games.lab.home/apple-touch-icon.png

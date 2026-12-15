@@ -1,0 +1,7 @@
+# Per-service namespace, owned by this app (golden path).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: romm
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"

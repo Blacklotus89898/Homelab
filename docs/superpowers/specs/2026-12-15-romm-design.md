@@ -80,8 +80,10 @@ as UID 1000 and is checked against a read-only root).
 - `/api/heartbeat` is not open: it shows the RomM version and configuration.
   The uptime probe through the gateway reads `/apple-touch-icon.png` instead, and
   the one inside the cluster still reads the heartbeat.
-- RomM runs as UID 101000, the owner of the media share, so uploads can work
-  without changing the share's permissions. If the local test shows RomM can't
-  run that way, the library becomes read-only and games are added by copying.
+- RomM runs as UID 101000, the owner of the media share, so uploads work without
+  changing the share's permissions (proved locally, with a read-only root).
+- Upload temp files go to `games/.romm-tmp` on the media disk: by default one big
+  upload could fill the worker's disk.
+- RomM's cache is on the data volume, not temporary: it holds the sign-ins.
 - Phone test: iPhone, iOS 18.1.1, 100 seconds of play with no reload recorded
   (others crash after 45 to 90). The longer test happens on the real service.

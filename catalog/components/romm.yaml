@@ -1,0 +1,23 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: romm
+  description: "Retro games in the browser"
+  links:
+    - url: https://games.lab.home
+      title: Games
+    - url: https://docs.romm.app
+      title: RomM docs
+  annotations:
+    argocd/app-name: romm
+    backstage.io/kubernetes-namespace: romm
+    backstage.io/kubernetes-label-selector: 'app in (romm,romm-db)'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/romm
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab
