@@ -82,3 +82,29 @@ spec:
             hosts: ["paste.lab.home", "paste.lab.home:*"]
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/raw/*", "/health", "/metrics"]
+---
+# Login in front of RomM (services/romm, retro games). RomM has its own account,
+# but it had several holes this year that work without one, so everything stays
+# behind authentik, including /api/heartbeat (it shows the version and settings).
+# Outside the policy:
+#   /apple-touch-icon.png  a static icon, for the uptime probe.
+#   /outpost...            authentik's callback (romm-authentik-outpost in routes.yaml).
+# Direct pod access is closed by services/romm/networkpolicy.yaml.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: romm-login
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      istio: gateway
+  action: CUSTOM
+  provider:
+    name: authentik
+  rules:
+    - to:
+        - operation:
+            hosts: ["games.lab.home", "games.lab.home:*"]
+            paths: ["/*"]
+            notPaths: ["/outpost.goauthentik.io/*", "/apple-touch-icon.png"]
