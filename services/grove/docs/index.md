@@ -98,6 +98,22 @@ kubectl create secret generic grove-glance-token -n grove --from-literal=token="
 
 then update the Glance LXC env and restart both.
 
+## Evening reminder (ntfy)
+
+Grove can push one reminder a day to the ntfy topic `grove` when habits are
+still open. It is off until turned on in Settings, where the time is set too.
+`GROVE_NTFY_URL` (server and topic) and `GROVE_PUBLIC_URL` (opened by a tap)
+are in `deployment.yaml`; without the first, Settings shows "not set up".
+Habit names are readable by anyone on the LAN, because ntfy has no login.
+On iPhone, subscribe on the server's `base-url` (`infrastructure/ntfy/configmap.yaml`).
+
+## Saved copies
+
+Grove keeps the latest 5 copies of its database in `/data/backups`, made before
+every import, restore and schema upgrade. If that copy fails, an upgrade stops
+and Grove does not start. Copies share the volume with the database: only an
+export (Settings → Your data) kept elsewhere survives a lost disk.
+
 ## Before merge (operator, once)
 
 Do both before merging the onboarding PR. Otherwise the pod sits in

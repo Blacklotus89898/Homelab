@@ -1,6 +1,6 @@
 # ntfy
 
-Push notification server. Publishers to topic `homelab-alerts`: vmalertmanager, ArgoCD notifications, Uptime Kuma and the heartbeat CronJob. Warden publishes to `warden`.
+Push notification server. Publishers to topic `homelab-alerts`: vmalertmanager, ArgoCD notifications, Uptime Kuma and the heartbeat CronJob. Warden publishes to `warden`, Grove (evening reminder) to `grove`.
 
 ## Scorecard
 
