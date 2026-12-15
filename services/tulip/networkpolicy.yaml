@@ -4,8 +4,9 @@
 # policy, anything in the cluster could reach the API on the pod IP and send
 # orders to the paper account. Tulip itself talks to 127.0.0.1:4002 inside the
 # pod, which a NetworkPolicy never filters.
-# 8080 stays open to every source: the NodePort (30995), vmagent's scrape and
-# MCP clients all use it. Egress is untouched (the Gateway must reach IBKR).
+# 8080 stays open to every source: the NodePort (30995), vmagent's scrape, MCP
+# clients and Grove's Finance tab (/charts.json, /us/charts.json) all use it.
+# Egress is untouched (the Gateway must reach IBKR).
 # Enforced by k3s's built-in network-policy controller (kube-router).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

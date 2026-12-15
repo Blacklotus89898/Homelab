@@ -40,7 +40,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: grove
-          image: ghcr.io/blacklotus89898/grove:23fcc03f8fe94b2ad5ef85ff75709deea346ad18
+          image: ghcr.io/blacklotus89898/grove:7f8d7219a05799a332023d73e3e709bc757e433d
           imagePullPolicy: IfNotPresent
           env:
             # Process TZ (log timestamps). Day boundaries don't use it: Grove fixes
@@ -54,12 +54,16 @@ spec:
               value: http://authentik.default.svc:9000/application/o/grove/jwks/
             - name: GROVE_AUTH_AUDIENCE
               value: 41cLBoY35FgyKaCmI2uyxvv5NEUkvegksDN1iqCe
-            # Evening reminder: ntfy server + topic. The topic is readable on the
-            # LAN (ntfy has no auth). Off until turned on in Grove's Settings.
+            # Evening reminder and Sunday recap: ntfy server + topic. The topic is
+            # readable on the LAN (ntfy has no auth). Both off until turned on in Grove's Settings.
             - name: GROVE_NTFY_URL
               value: http://ntfy.monitoring.svc/grove
-            - name: GROVE_PUBLIC_URL # opened by a tap on the reminder
+            - name: GROVE_PUBLIC_URL # opened by a tap on a notification
               value: https://grove.lab.home/
+            # Finance tab: Tulip's paper portfolios, read only. Address without a
+            # path; Grove asks only for /charts.json and /us/charts.json.
+            - name: GROVE_TULIP_URL
+              value: http://tulip-svc.tulip.svc:8080
             # Bearer for /api/glance/* (Glance LXC holds the same value).
             - name: GROVE_GLANCE_TOKEN
               valueFrom:

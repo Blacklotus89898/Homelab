@@ -167,6 +167,7 @@ Tools: `tulip_status`, `journal_list`, `portfolio`, `suggestions_pending`, `prop
 - **Shadow books.** Five pre-registered candidates each trade an unapproved 10k paper book on the live monthly schedule: trend-filter-200 (live), equal-weight, trend-ensemble, dual-momentum-12m and inverse-vol-60. Their trades are recorded only, never placed.
 - **Scorecard.** Open **http://192.168.0.108:30995/scorecard** on your phone (home Wi-Fi) or https://tulip.lab.home/scorecard, or ask Claude Code for the `scorecard`. A monthly ntfy push on `tulip-approvals` summarizes it right after each month's shadow rebalance. It compares every book from the common start (the first shadow rebalance): return, max drawdown, trades, sells, fees and realized P&L, plus what each candidate would hold today and why.
 - **Promotion.** At least 12 months of shadow data, plus the backtest holdout, robustness and an after-tax check (sell count). The operator decides by changing `TULIP_STRATEGY` here; Tulip never switches by itself.
+- **Grove.** Grove's Finance tab reads `/charts.json` and `/us/charts.json` in-cluster, read only. Changing their fields breaks that tab.
 
 ## Operations
 
