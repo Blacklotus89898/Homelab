@@ -96,11 +96,12 @@ pages:
       - size: full
         widgets:
           # Grove habits for today (bearer token, Grove ADR 0001). Full view on
-          # the Grove page.
+          # the Grove page. Tapping a habit opens Grove at /?check=<id>, which
+          # checks it with the user's own sign-in (Glance cannot write).
           - type: custom-api
             title: Grove · today
             title-url: https://grove.lab.home
-            cache: 5m
+            cache: 1m
             url: https://grove.lab.home/api/glance/today
             headers:
               Authorization: Bearer ${GROVE_GLANCE_TOKEN}
@@ -111,7 +112,7 @@ pages:
               </div>
               <ul class="list list-gap-2 collapsible-container margin-top-10" data-collapse-after="6">
               {{ range .JSON.Array "habits" }}{{ if not (.Bool "done") }}
-                <li class="flex items-center gap-10"><span>○</span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></li>
+                <li><a class="flex items-center gap-10" href="https://grove.lab.home/?check={{ .Int "id" }}" title="Check in Grove"><span>○</span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
               {{ end }}{{ end }}
               </ul>
 
@@ -346,7 +347,7 @@ pages:
           - type: custom-api
             title: Today
             title-url: https://grove.lab.home
-            cache: 5m
+            cache: 1m
             url: https://grove.lab.home/api/glance/today
             headers:
               Authorization: Bearer ${GROVE_GLANCE_TOKEN}
@@ -357,7 +358,11 @@ pages:
               </div>
               <ul class="list list-gap-2 margin-top-10">
               {{ range .JSON.Array "habits" }}
-                <li class="flex items-center gap-10"><span>{{ if .Bool "done" }}●{{ else }}○{{ end }}</span><span{{ if .Bool "done" }} class="color-subdue"{{ end }}>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></li>
+                {{ if .Bool "done" }}
+                <li class="flex items-center gap-10"><span>●</span><span class="color-subdue">{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></li>
+                {{ else }}
+                <li><a class="flex items-center gap-10" href="https://grove.lab.home/?check={{ .Int "id" }}" title="Check in Grove"><span>○</span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
+                {{ end }}
               {{ end }}
               </ul>
 
