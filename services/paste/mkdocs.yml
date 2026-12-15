@@ -1,0 +1,5 @@
+site_name: paste
+site_description: "Share snippets and files between devices"
+docs_dir: docs
+plugins:
+  - techdocs-core

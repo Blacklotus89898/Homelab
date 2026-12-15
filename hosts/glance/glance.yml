@@ -157,6 +157,10 @@ pages:
                 url: https://mtl.lab.home/map
                 check-url: https://mtl.lab.home/health
                 icon: si:googlemaps
+              - title: Paste
+                url: https://paste.lab.home/
+                check-url: https://paste.lab.home/health
+                icon: mdi:content-paste
               - title: OpenCost
                 url: https://opencost.lab.home/
                 icon: si:kubernetes
@@ -230,6 +234,8 @@ pages:
                 links:
                   - title: Grove
                     url: https://grove.lab.home/
+                  - title: Paste
+                    url: https://paste.lab.home/
                   - title: Martlet
                     url: https://martlet-brown.vercel.app/
                   - title: STM service status

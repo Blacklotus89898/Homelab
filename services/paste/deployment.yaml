@@ -1,0 +1,72 @@
+# paste: moves snippets and files between devices (repo Blacklotus89898/Paste).
+# Login is at the gateway (platform/gateways/authz.yaml, paste-login); the app
+# has no login check, so networkpolicy.yaml closes direct pod access.
+# Recreate: one volume with an in-memory index, so a rollout must not overlap pods.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paste
+  namespace: paste
+  labels:
+    app: paste
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: paste
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: paste
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532 # distroless nonroot
+        runAsGroup: 65532
+        fsGroup: 65532 # volume writable by the container user
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: paste
+          image: ghcr.io/blacklotus89898/paste:8feb753f47d1052760d2ce437dc6c9fe59bd474f
+          imagePullPolicy: IfNotPresent
+          args:
+            - -dir=/data
+            - -url=https://paste.lab.home
+            - -max-paste=256 # MB, text and files of one paste together
+            - -max-total=4096 # MB, all pastes: what protects the worker's disk
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources: # uploads are streamed to disk, so size does not need memory
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # it writes to /data only
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: paste-data

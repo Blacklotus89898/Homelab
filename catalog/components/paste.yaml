@@ -1,0 +1,23 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: paste
+  description: "Share snippets and files between devices"
+  links:
+    - url: https://paste.lab.home
+      title: paste
+    - url: https://github.com/Blacklotus89898/Paste
+      title: Source
+  annotations:
+    argocd/app-name: paste
+    backstage.io/kubernetes-namespace: paste
+    backstage.io/kubernetes-label-selector: 'app=paste'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/paste
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab
