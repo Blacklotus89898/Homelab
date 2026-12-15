@@ -1,6 +1,18 @@
 # vmagent/vmalert run selectAllByDefault, so these CRs wire up from any namespace.
-# No VMServiceScrape: MicroBin has no /metrics. Probe the static file only: the
-# paste pages run MicroBin's sweep, which breaks uploads in progress (cleanup.yaml).
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: paste
+  namespace: paste
+spec:
+  selector:
+    matchLabels:
+      app: paste
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 60s
 ---
 # Service-direct front door: job front-doors feeds the 99%/30d SLO and burn-rate
 # alerts (infrastructure/blackbox-exporter/vmrule.yaml).
@@ -19,7 +31,7 @@ spec:
   targets:
     staticConfig:
       targets:
-        - http://paste-svc.paste.svc.cluster.local:8080/static/logo.png
+        - http://paste-svc.paste.svc.cluster.local:8080/health
 ---
 # The real front door: DNS, gateway, lab-CA TLS, then the route (job gateway-front-doors).
 apiVersion: operator.victoriametrics.com/v1beta1
@@ -37,4 +49,4 @@ spec:
   targets:
     staticConfig:
       targets:
-        - https://paste.lab.home/static/logo.png
+        - https://paste.lab.home/health

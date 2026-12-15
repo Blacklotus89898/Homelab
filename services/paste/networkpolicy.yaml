@@ -1,9 +1,8 @@
-# MicroBin has no login here (the gateway does it, paste-login), so anything
-# that reaches the pod directly can read every paste. Allowed in: the ingress
-# gateway, blackbox-exporter (uptime probe) and the cleanup job. The selectors
-# and the kubelet-probe exception are explained in services/grove/networkpolicy.yaml.
-# Egress: none. MicroBin needs no outbound traffic, and this backs up the
-# telemetry switch in deployment.yaml.
+# The app has no login check (the gateway does it, paste-login), so anything that
+# reaches the pod directly can read every paste. Allowed in: the ingress gateway,
+# blackbox-exporter (uptime probe) and vmagent (/metrics). The selectors and the
+# kubelet-probe exception are explained in services/grove/networkpolicy.yaml.
+# Egress: none. The app makes no outbound calls.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -28,9 +27,13 @@ spec:
           podSelector:
             matchLabels:
               app: blackbox-exporter
-        - podSelector:
+        - namespaceSelector:
             matchLabels:
-              app: paste-cleanup
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vmagent
+              app.kubernetes.io/instance: vmstack
       ports:
         - protocol: TCP
           port: 8080

@@ -1,6 +1,6 @@
 # Paste: quick sharing between devices
 
-Status: draft 2, waiting for approval. Draft 1 (MicroBin) was approved and built
+Status: draft 2, approved 2026-12-15. Draft 1 (MicroBin) was approved and built
 on 2026-12-15, then dropped after review, before any deploy.
 
 ## Intent

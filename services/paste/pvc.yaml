@@ -1,5 +1,5 @@
-# local-path does NOT enforce this size: the real limits are the expiry and file
-# size settings in deployment.yaml (disk is the platform's #1 constraint).
+# local-path does NOT enforce this size: the real limit is -max-total in
+# deployment.yaml (disk is the platform's #1 constraint).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
