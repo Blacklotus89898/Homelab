@@ -1,0 +1,43 @@
+# Nightly sweep of expired pastes. MicroBin has no timer: it deletes expired
+# pastes only when certain pages are requested, /list among them.
+# Nightly and not more often: the same sweep deletes every attachment folder
+# that has no finished paste yet, which includes uploads still in progress.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: paste-cleanup
+  namespace: paste
+spec:
+  schedule: "41 8 * * *" # UTC: night in Montreal, off-minute by house style
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: paste-cleanup # networkpolicy.yaml lets this label in
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: sweep
+              # Only for its busybox wget: already on the worker (node-prune).
+              image: rancher/k3s:v1.34.5-k3s1@sha256:2b34ec72d589bf0a4e065b81267a63a271ecbe242a36bdbb48ec608f0560cb43
+              command: [wget, -q, -O, /dev/null, "http://paste-svc.paste.svc.cluster.local:8080/list"]
+              resources:
+                requests: {cpu: 10m, memory: 16Mi}
+                limits: {cpu: 100m, memory: 64Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]

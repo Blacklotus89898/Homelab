@@ -1,0 +1,109 @@
+# paste: MicroBin, for moving snippets and files between devices.
+# Login is at the gateway (platform/gateways/authz.yaml, paste-login); MicroBin
+# itself asks for none, so networkpolicy.yaml closes direct pod access.
+# Recreate: SQLite on one volume, so two pods must never overlap.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paste
+  namespace: paste
+  labels:
+    app: paste
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: paste
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: paste
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532 # volume writable by the container user
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: paste
+          image: danielszabo99/microbin:2.1.4@sha256:6660e5ccad0d764fa3c0032464ffb8f4b4f28c92a2eb9e39202b94cdc5b68909
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MICROBIN_DATA_DIR
+              value: /data
+            - name: MICROBIN_PUBLIC_PATH # links, redirects and QR codes
+              value: https://paste.lab.home
+            - name: MICROBIN_TITLE
+              value: Paste
+            - name: MICROBIN_THREADS
+              value: "2"
+            - name: MICROBIN_QR
+              value: "true"
+            # Disk limits. MICROBIN_ETERNAL_PASTA stays unset (off): nothing
+            # is kept forever.
+            - name: MICROBIN_DEFAULT_EXPIRY
+              value: 24hour
+            - name: MICROBIN_MAX_EXPIRY
+              value: 1week
+            - name: MICROBIN_MAX_FILE_SIZE_UNENCRYPTED_MB
+              value: "256"
+            - name: MICROBIN_MAX_FILE_SIZE_ENCRYPTED_MB # decrypted in memory
+              value: "32"
+            # Telemetry is ON by default upstream. Egress is blocked as well.
+            - name: MICROBIN_DISABLE_TELEMETRY
+              value: "true"
+            - name: MICROBIN_DISABLE_UPDATE_CHECKING
+              value: "true"
+            # /admin: upstream's default password is public.
+            - name: MICROBIN_ADMIN_USERNAME
+              value: admin
+            - name: MICROBIN_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: paste-admin
+                  key: password
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          # A static file on purpose. Never probe /list, /raw, /upload or /file:
+          # they run MicroBin's sweep (see cleanup.yaml).
+          livenessProbe:
+            httpGet:
+              path: /static/logo.png
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /static/logo.png
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # writable paths are the mounts below
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: data
+          persistentVolumeClaim:
+            claimName: paste-data

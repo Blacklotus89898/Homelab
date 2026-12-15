@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: paste-admin
+  namespace: paste
+spec:
+  encryptedData:
+    password: AgAL9PJA+SZtKALdgosiqkfDV83Euj1+8Lifdyl7p8rutEit3rqbrNXbCX4Hb+hJEHq0rekLZ3ME1ttdcKZC4TX5Yi9EOwx6JEjKveJcVJihxDnSQP44c6W6cFRhnGTrtPYf8qoMt0f9sljSIr+qBFiCiHFEqgMDH7OfO/oSFKEjXx/RqHnNmGvWispLXgjtr18wtmhotFeaJonL+98IsWeqEgSqUYQ5oPrkOFaXc8YXuPdDZZBt4pxAeEHf8IbY3Cpoi8rcTJiMUJ2tfL9abSMPeZB6lcsgz0CL/LTDgpmpEdVoRbhvR1uT/EtbX7LNlPuXmkASkNYiMTNqsirj8xgrAAvZ+HTeoXJOqRfascc5hONxpth4fRANrMIFNAhvJfEVo3GOMvhyINiPdLkfliXOdxkParEVClSRdZIPvZz0OL0mpTSaQTsyfVPXsbs/YTwMgFxNsaPQ6SibbatflEeUpJsS2pnOeiE1CfyhoKOgYAB67F+6YSwHaIFB6G2Wn+Hqsy86pvVDVuf/8z3h0RzX8tMgZrj8fzLDanaMatqAY9+hTzGVtcihp93eYYqAu+BXRBoBz87pkaVWQJoFiqaN/bHLVe40ewzGdOpGsp1mavDqVXMOca8Y1e8lEJ8LPltu+nZv+Pe60B+It4qIZB3sclCVfu+59TW8X0DYObqSfCKdUA1ZEMl0GokTo0TNJWHzhAB8EznKRaarVY5kmRLTPeZrtMHXmTjC6QZmHWxGvuo82B6O7wyLHj4MiuHYfOo=
+  template:
+    metadata:
+      name: paste-admin
+      namespace: paste
