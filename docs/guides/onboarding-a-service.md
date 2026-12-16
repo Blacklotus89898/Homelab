@@ -109,6 +109,10 @@ catalog links. What's left is only what the service itself knows:
       sealed-secrets keyring backup contains the key it was sealed with — re-export
       the keyring after each 30-day rotation (`docs/bootstrap.md` step 4).
 - [ ] **TechDocs:** service-specific ops notes in `services/<name>/docs/index.md`.
+- [ ] **Scorecard labels** in `catalog/components/<name>.yaml` (`homelab.io/image-pinned`, `has-slo`,
+      `recovery`): the template sets them; add them by hand if you skip it.
+- [ ] **Lists:** README service table, `docs/overview.md`, the fleet table in
+      `services/homelab-platform/docs/index.md`, and `tools/uptime-kuma/monitors.yaml`.
 
 **Check before pushing** (CI runs the same — a yamllint slip broke CI for hours once):
 ```bash

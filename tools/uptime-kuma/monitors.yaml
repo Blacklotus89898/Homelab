@@ -81,6 +81,9 @@ groups:
       - {name: tulip.lab.home, type: http, url: "https://tulip.lab.home/health"}
       - {name: sprout.lab.home, type: http, url: "https://sprout.lab.home/health"}
       - {name: mtl.lab.home, type: http, url: "https://mtl.lab.home/health"} # pod is gateway-only (networkpolicy.yaml), so no in-cluster monitor
+      - {name: grove.lab.home, type: http, url: "https://grove.lab.home/health"}
+      - {name: paste.lab.home, type: http, url: "https://paste.lab.home/health"}
+      - {name: games.lab.home, type: http, url: "https://games.lab.home/apple-touch-icon.png", note: "RomM; every other path needs the login"}
       - {name: warden.lab.home, type: http, url: "https://warden.lab.home/map"} # routed: /map(.json), /services(.json), /services/history.json, /console (authentik)
 
   - name: Home network

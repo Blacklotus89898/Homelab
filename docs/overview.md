@@ -11,6 +11,17 @@ Proxmox host, managed entirely through GitOps: ArgoCD app-of-apps from this repo
 as a real DevOps/SRE project — CI-gated changes, SLOs, canaries, rehearsal lane, dead-man
 paging — where every component has to earn its disk.
 
+## What runs on it
+
+| Group | Services |
+|---|---|
+| Daily use | grove (habits, health, finance), paste (share files and snippets), linkding (bookmarks), mtl (Montréal transit and events), sprout (language learning) |
+| Media and games | kavita (books), audiobookshelf, romm (retro games), luanti (multiplayer game server) |
+| Automation | petal (pipelines), warden (alert investigation), tulip (paper trading) |
+| Platform | ArgoCD, Backstage, authentik, Istio gateway, VictoriaMetrics + Grafana, OpenObserve, ntfy, uptime-kuma, OpenCost |
+
+The full list with addresses is in the [README](../README.md#service-urls).
+
 ## Goals
 
 1. **Git is the source of truth** — live state reconciles to this repo, never the reverse.
@@ -33,8 +44,8 @@ paging — where every component has to earn its disk.
 - **The repo is public.** Nothing secret-shaped in manifests or history — SealedSecrets for
   everything; the two known literal leftovers (OpenObserve secret + OTel `OO_AUTH`) are
   tracked open security items pending rotate-and-seal (see README §OpenObserve).
-- **LAN-only exposure** (192.168.0.0/24): raw NodePorts until the gateway consolidation
-  (ADR 0008).
+- **LAN and WireGuard only**: web apps go through the gateway at `*.lab.home` (ADR 0009). Older
+  NodePorts still work. Luanti needs one, because game traffic is UDP.
 
 ## Non-goals
 
@@ -53,6 +64,6 @@ paging — where every component has to earn its disk.
   makes the PR the only write path.
 - **One measurement system per question** — front-door probe_success serves the SLO *and*
   gates canaries (ADR 0005); vmsingle serves Grafana *and* OpenCost.
-- **Docs drift is a bug** — this doc set was reconciled against live state 2026-10-21;
+- **Docs drift is a bug** — this doc set was reconciled against live state 2026-12-15;
   stale claims (retention windows, auth providers, "replacement" framings) get fixed, not
   annotated around.

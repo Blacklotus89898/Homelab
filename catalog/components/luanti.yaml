@@ -4,6 +4,8 @@ metadata:
   name: luanti
   description: "Luanti multiplayer server (VoxeLibre)"
   links:
+    - url: https://backstage.lab.home/docs/default/component/luanti
+      title: How to join (luanti.lab.home, port 30000)
     - url: https://www.luanti.org/downloads/
       title: Get the Luanti app
     - url: https://docs.luanti.org
@@ -13,6 +15,9 @@ metadata:
     backstage.io/kubernetes-namespace: luanti
     backstage.io/kubernetes-label-selector: app=luanti
     backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/luanti
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
   tags:
     - self-hosted
     - golden-path

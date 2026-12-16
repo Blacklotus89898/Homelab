@@ -21,6 +21,9 @@ metadata:
     backstage.io/kubernetes-namespace: ${{ values.name }}
     backstage.io/kubernetes-label-selector: 'app=${{ values.name }}'
     backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/${{ values.name }}
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "{% if values.slo %}true{% else %}false{% endif %}"
+    homelab.io/recovery: git
 {%- if values.sourceRepo %}
     github.com/project-slug: ${{ values.sourceRepo }}
 {%- endif %}

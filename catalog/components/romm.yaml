@@ -13,6 +13,9 @@ metadata:
     backstage.io/kubernetes-namespace: romm
     backstage.io/kubernetes-label-selector: 'app in (romm,romm-db)'
     backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/romm
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
   tags:
     - self-hosted
     - golden-path

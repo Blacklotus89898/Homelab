@@ -4,7 +4,7 @@
 
 ## Symptom
 
-`df -h /` on k3s-worker-01 (52G root fs) climbing past 85% → kubelet `ephemeral-storage`
+`df -h /` on k3s-worker-01 (72 GB disk since 2026-12-15, 52 GB before) climbing past 85% → kubelet `ephemeral-storage`
 disk-pressure evictions → cluster-wide pod restarts (ArgoCD, backstage, cert-manager
 crash-loop; cert-manager-cainjector once showed 62 restarts). Users see "ArgoCD is down" —
 the outage is disk pressure, not ArgoCD.
@@ -46,5 +46,5 @@ Result 2026-09-07: 43G→32G used (88%→65%), 482→421 snapshots, dead images
 - `kubectl` only works on the **server** node — the worker has no admin kubeconfig.
 - Petal's PVCs live on local-path = node root fs, so petal build caches directly
   consume the same disk the kubelet evicts on. The `petal-docker-lib` PVC is 15Gi —
-  factor that into the 52G budget.
+  factor that into the disk budget.
 - du while containerd GCs prints races (vanished snapshot dirs) — re-run df after settling.

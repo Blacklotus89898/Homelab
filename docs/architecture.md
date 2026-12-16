@@ -17,7 +17,7 @@ Pair with the [README](../README.md) for operational commands and known issues.
 ## Cluster overview
 
 Two nodes. The control plane is cordoned (`SchedulingDisabled`) — every workload lands on
-`k3s-worker-01`, which is why every namespace has a LimitRange and DinD namespaces are sized carefully.
+`k3s-worker-01`, so every container has resource limits (CI enforces them) and DinD is sized carefully.
 
 ```mermaid
 flowchart TB
@@ -39,12 +39,12 @@ flowchart TB
       SSC["sealed-secrets controller"]
     end
     subgraph cm["namespace: cert-manager"]
-      CM["cert-manager<br/>(no ClusterIssuer yet)"]
+      CM["cert-manager<br/>local CA (lab-ca)"]
     end
     subgraph istio["namespace: istio-system + istio-cni"]
       ZTUN["ztunnel (L4 mesh)"]
       ICNI["istio-cni (k3s CNI paths)"]
-      GW["istio-ingressgateway<br/>(installed, unused)"]
+      GW["istio-gateway<br/>front door :80/:443<br/>*.lab.home"]
     end
     subgraph monitoring["namespace: monitoring (ambient)"]
       OTEL["OTel collector<br/>logs + kubeletstats"]
@@ -57,7 +57,7 @@ flowchart TB
       OO["OpenObserve<br/>SQLite single-node<br/>20Gi PVC · NodePort 30500"]
     end
     subgraph bs["namespace: backstage — NOT in mesh"]
-      BACK["Backstage 1.53.0<br/>custom ghcr image<br/>canary via Argo Rollouts<br/>NodePort 30900"]
+      BACK["Backstage 1.53.0<br/>custom ghcr image<br/>canary via Argo Rollouts"]
       PG["PostgreSQL<br/>PVC data-backstage-postgresql-0"]
     end
     subgraph petalns["namespace: petal — NOT in mesh"]
@@ -71,12 +71,18 @@ flowchart TB
       KAV["kavita :30050<br/>hostPath VirtioFS"]
       ABS["audiobookshelf :30030"]
     end
+    subgraph own["one namespace each — NOT in mesh"]
+      OWN["warden · tulip · sprout<br/>grove · mtl · paste"]
+      ROMM["romm + MariaDB<br/>games on VirtioFS"]
+      LUA["luanti<br/>game server, UDP :30000"]
+    end
     LP["StorageClass: local-path<br/>PVCs live here"]
   end
 
   AUTH["authentik :30080<br/>(GitOps-adopted 2026-10-01)"]
 
-  USER --> ARGO & BACK & OO & LINK & KAV & ABS & PP
+  USER -->|"https://*.lab.home"| GW --> ARGO & BACK & OO & LINK & KAV & ABS & PP & OWN & ROMM
+  USER -->|"UDP"| LUA
   PP --- PDIND --- PSTEP
   PGIT --> PP
   BACK --- PG
@@ -99,14 +105,14 @@ flowchart LR
   DEV["git push"] --> REPO["GitHub<br/>Blacklotus89898/Homelab"]
   REPO -->|"SSH repo connection<br/>(id_ed25519)"| ROOT["root-app<br/>watches apps/*"]
   ROOT -->|"creates/updates"| APPS["ArgoCD Applications<br/>one per apps/ subdir"]
-  APPS -->|"native Helm chart<br/>argocd, istio,<br/>backstage, otel, cert-manager,<br/>sealed-secrets"| CHARTS["Upstream Helm repos<br/>+ ghcr OCI (ARC)"]
-  APPS -->|"git source"| LOCAL["This repo:<br/>services/* (petal, linkding,<br/>kavita, audiobookshelf)<br/>infrastructure/namespaces"]
+  APPS -->|"native Helm chart<br/>argocd, istio,<br/>backstage, otel, cert-manager,<br/>sealed-secrets"| CHARTS["Upstream Helm repos"]
+  APPS -->|"git source"| LOCAL["This repo:<br/>services/* (one folder<br/>per service)<br/>infrastructure/namespaces"]
   CHARTS & LOCAL --> SYNC["ArgoCD sync<br/>automated · selfHeal<br/>ServerSideApply"]
   SYNC --> K8S["k3s cluster"]
 ```
 
-Adding a service = one new subdir under `apps/` + a namespace + a LimitRange — the root
-app picks it up on the next sync. See README "Adding a new service".
+Adding a service = `apps/<name>/` + `services/<name>/` (which holds its namespace) — the root
+app picks it up on the next sync. See `guides/onboarding-a-service.md`.
 
 ---
 
@@ -117,7 +123,7 @@ bootstrap order is deterministic:
 
 ```mermaid
 flowchart LR
-  Wm10["wave -10<br/>ArgoCD self-mgmt"] --> Wm5["wave -5<br/>namespaces<br/>(ambient labels here)"] --> Wm4["wave -4<br/>sealed-secrets<br/>cert-manager<br/>gateway-api CRDs"] --> Wm3["wave -3<br/>Istio ambient"] --> Wm2["wave -2<br/>OTel operator<br/>istio-ingressgateway"] --> Wm1["wave -1<br/>OpenObserve<br/>ARC runner infra<br/>pod-cleanup"] --> W0["wave 0<br/>OTel collector · platform-observability<br/>ARC runners · backstage-k8s-rbac<br/>audiobookshelf<br/>kavita · linkding · petal"] --> W1["wave 1<br/>Backstage · Jenkins"]
+  Wm10["wave -10<br/>ArgoCD self-mgmt"] --> Wm5["wave -5<br/>namespaces<br/>(ambient labels here)"] --> Wm4["wave -4<br/>sealed-secrets<br/>cert-manager<br/>gateway-api CRDs"] --> Wm3["wave -3<br/>Istio ambient<br/>cluster-dns<br/>victoria-metrics-infra"] --> Wm2["wave -2<br/>istio-gateway<br/>OTel operator<br/>victoria-metrics"] --> Wm1["wave -1<br/>OpenObserve · ntfy<br/>uptime-kuma · heartbeat<br/>argo-rollouts · pod-cleanup"] --> W0["wave 0<br/>gateways (routes, login)<br/>observability · opencost<br/>authentik · petal · tulip · warden<br/>kavita · linkding · audiobookshelf"] --> W1["wave 1<br/>Backstage · sprout · grove<br/>mtl · paste · romm · luanti"]
 ```
 
 Namespaces carry their Istio ambient label at creation time (wave -5) so pods in
@@ -232,12 +238,12 @@ Two stacks, split by disk cost (see `docs/ROADMAP.md` standing constraints):
 
 - **Logs**: OTel collector → OpenObserve (SQLite single-node, 20Gi PVC, 3-day retention since 2026-10-15 — v0.14.6 panics at boot below a 3-day floor, `:30500`). Traces (Petal Phase C) are the next leg.
 - **Metrics + alerting** (2026-09-29, VictoriaMetrics single-binary — NOT kube-prometheus-stack): vmagent scrapes → vmsingle (PVC capped 8Gi, 30d retention) → Grafana `:30300`. vmalert rules (OOMKill, disk >80%, node NotReady etc.) fire via vmalertmanager → **ntfy** `:30310`, topic `homelab-alerts` (max 3 per alert, send_resolved; structural false-positives blackholed). E2E-verified.
-- **Front-door SLOs** (2026-10-08): blackbox-exporter probes the six in-cluster service endpoints (petal, backstage, kavita, linkding, argocd, grafana) every 30s via a VMProbe — no gateway exists yet, so the services themselves are the front doors; external reachability stays uptime-kuma's job. `VmRule front-door-slo` tracks a 99%/30d availability objective plus p99 latency <1s, and pages multiwindow burn-rate alerts (14.4× fast-burn critical, 6× slow-burn warning, hard-down critical) on the same ntfy topic. vmalert/vmagent pick up any-namespace VM CRs automatically (`selectAllByDefault`). The same `probe_success` is also the **canary gate** for Backstage (see below) — SLOs and progressive delivery share one measurement system.
+- **Front-door SLOs** (2026-10-08): blackbox-exporter probes every service directly, every 30s via VMProbes (job `front-doors`, 15 targets on 2026-12-15). A second job, `gateway-front-doors`, checks the whole path through DNS, the gateway and TLS (16 targets). New services declare their own probes in `services/<name>/observability.yaml`. Luanti's probe sees its server process, not the UDP path. `VmRule front-door-slo` tracks a 99%/30d availability objective plus p99 latency <1s, and pages multiwindow burn-rate alerts (14.4× fast-burn critical, 6× slow-burn warning, hard-down critical) on the same ntfy topic. vmalert/vmagent pick up any-namespace VM CRs automatically (`selectAllByDefault`). The same `probe_success` is also the **canary gate** for Backstage (see below) — SLOs and progressive delivery share one measurement system.
 - **Cost/capacity view** (2026-10-13, OpenCost): one pod in `monitoring` (exporter + UI containers) queries **vmsingle directly** as its Prometheus datasource — no second TSDB, no PVC, ~1G of images. Shadow-cloud pricing lives in git (`customPricing.costModel`) so the numbers survive restarts: the frame is "what would this cluster cost on public cloud" (~$5.5/day at on-demand rates). UI on `:30330`; API + MCP ports are auto-assigned NodePorts. Known benign log noise: the exporter looks for Kubecost's network-egress metrics, which we don't collect (egress priced $0) — it logs a warn and continues.
 - **Backstage canary** (2026-10-13, Argo Rollouts — workloadRef, no mesh): ArgoCD has no helm post-renderer, so `services/backstage/rollout.yaml` *adopts* the chart's Deployment instead of replacing it — the chart stays the single pod-template source (bump the image/env/probes there), the Rollout owns the pods and runs the dance on every template change: `setWeight 50` (1:1 replica-ratio split behind the existing Service), background AnalysisRun against `front-door-success-rate` (avg probe_success ≥ 0.9, abort = auto-rollback), 5m pause, promote. The chart Deployment itself is pinned at `replicas: 0` — a pod-less template shell (git-enforced; serving replicas live on the Rollout alone). petal is excluded: single SQLite writer on RWO PVC.
 - **Quarterly drills** (2026-10-13): a git-tracked **kube-bench** CronJob (kube-system, 04:23 UTC on the 14th of Jan/Apr/Jul/Oct) runs the CIS k3s-cis-1.9 benchmark on the control-plane node and posts its summary line to the same ntfy topic — findings are data (`--exit-code 0`), so a completed scan never pages as an outage. First baseline (2026-10-13): 32 PASS / 28 FAIL / 56 WARN / 14 INFO, triaged in `runbooks/kube-bench-cis-drill.md` (mostly k3s embedded-flag false-positives). The **restore drill** is a git-rebuild rehearsal (repo = source of truth; no backup product by user decision): git↔live parity + floating-workload sweep per `runbooks/cluster-rebuild-from-git.md`. Blameless postmortems file under `runbooks/postmortem-*.md`.
 
-Two more paging paths land on the same topic: **uptime-kuma** `:30320` (external prober for NodePorts + control-plane TCP 6443) and **ArgoCD notifications** (on-sync-failed / on-health-degraded, global subscription) — one phone subscription covers everything. The cluster-down gap is being closed by a **dead-man switch** (built 2026-10-07; **not yet E2E-verified** — cluster-side pushes fail on an expired PAT, and the watchdog's page step had a bug fixed 2026-10-08): the `cluster-heartbeat` CronJob (ns heartbeat, 2×/h) pushes to the orphan `heartbeat` branch on GitHub, and a GitHub Actions watchdog (hourly) opens a "Cluster dark?" issue if the branch goes >2h stale — the only page path that survives the whole cluster being down. The vmalertmanager message body is raw JSON — a formatting bridge is a Phase 2 roadmap item.
+Two more paging paths land on the same topic: **uptime-kuma** `:30320` (external prober for NodePorts + control-plane TCP 6443) and **ArgoCD notifications** (on-sync-failed / on-health-degraded, global subscription) — one phone subscription covers everything. The cluster-down gap is closed by a **dead-man switch** (E2E-verified 2026-10-15): the `cluster-heartbeat` CronJob (ns heartbeat, 2×/h) pushes to the orphan `heartbeat` branch on GitHub, and a GitHub Actions watchdog (hourly) opens a "Cluster dark?" issue if the branch goes >2h stale — the only page path that survives the whole cluster being down. The vmalertmanager message body is raw JSON — a formatting bridge is a Phase 2 roadmap item.
 
 ```mermaid
 flowchart LR
@@ -248,7 +254,7 @@ flowchart LR
   end
   subgraph mon["namespace: monitoring"]
     COLL["OTel collector"]
-    BBX["blackbox-exporter<br/>6 front doors · 30s"]
+    BBX["blackbox-exporter<br/>front doors · 30s"]
     BBX --> VMA["vmagent"] --> VMS["vmsingle<br/>8Gi cap · 30d"]
     VMS --> GRAF["Grafana :30300"]
     VMS --> OCST["OpenCost :30330<br/>cost view"]
@@ -285,8 +291,10 @@ flowchart LR
 **Front door (ADR 0009, 2026-10-21):** a Gateway API `Gateway` (`istio-system/lab`, class
 `istio`) bound to the helm-installed Istio ingress gateway serves `*.lab.home` over HTTPS
 (cert-manager local-CA wildcard) on 443 — a k3s ServiceLB LoadBalancer since traefik was
-disabled 2026-10-22 — with one HTTPRoute per service in `platform/gateways/routes.yaml`
-(https listener only; :80 is a catch-all 301 to https). Raw NodePorts (below) remain as
+disabled 2026-10-22 — with one HTTPRoute per service: in `services/<name>/route.yaml` for newer services, in
+`platform/gateways/routes.yaml` for the rest (https listener only; :80 is a catch-all 301 to https).
+Services that need a login get authentik in front (`platform/gateways/authz.yaml`).
+Luanti is the exception: game traffic is UDP, so it uses NodePort 30000 and its own accounts. Raw NodePorts (below) remain as
 legacy direct paths.
 
 ```mermaid
@@ -305,6 +313,7 @@ gateway are scraped into vmsingle; Grafana has the Istio Ztunnel + Control Plane
 ```mermaid
 flowchart LR
   IN["LAN clients"] --> NP["NodePorts on k3s-worker-01"]
+  NP --> P30000["UDP :30000 luanti"]
   NP --> P30070[":30070 paperless (scaled to 0)"]
   NP --> P30080[":30080 authentik"]
   NP --> P30030[":30030 audiobookshelf"]
@@ -317,6 +326,7 @@ flowchart LR
   NP --> P30500[":30500 OpenObserve"]
   NP --> P30900[":30900 Backstage"]
   NP --> P30990[":30990 Petal"]
+  NP --> P30995[":30995 Tulip"]
   NP --> P31991[":31991 ArgoCD"]
   subgraph mesh["Istio ambient (L4)"]
     Z["ztunnel sidecar-less proxy<br/>mTLS between enrolled namespaces"]
@@ -330,6 +340,7 @@ flowchart LR
 | backstage | ✅ | enrolled 2026-11-25 with its move to https://backstage.lab.home |
 | petal | ❌ | privileged DinD sidecar |
 | monitoring/uptime-kuma (pod-level opt-out) | ❌ | ztunnel completes every outbound TCP connect locally — TCP port probes from inside the mesh always read UP; probers must sit outside it (KB solutions/istio-ambient-fake-tcp-connect.md) |
+| warden, tulip, sprout, grove, mtl, paste, romm, luanti | ❌ | not enrolled; all but warden and sprout have a NetworkPolicy instead |
 | heartbeat | ❌ | a CronJob that only pushes to GitHub; nothing to protect in-mesh |
 
 ---
