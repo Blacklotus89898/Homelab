@@ -82,13 +82,15 @@ spec:
           resources: # about 440 MB idle in the local test
             requests: {cpu: 50m, memory: 512Mi}
             limits: {cpu: "1", memory: 1Gi}
-          startupProbe: # migrations run first: allow 10 minutes
+          # Migrations run first. On the first start, the worker's slow disk made them outlast
+          # the old limit, and a kill in the middle can leave a half-changed database.
+          startupProbe: # allow 60 minutes
             httpGet:
               path: /api/heartbeat
               port: http
-            periodSeconds: 10
+            periodSeconds: 15
             timeoutSeconds: 5
-            failureThreshold: 60
+            failureThreshold: 240
           livenessProbe:
             httpGet:
               path: /api/heartbeat
