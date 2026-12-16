@@ -2,7 +2,7 @@
 # Run the chat server on this computer, with the files from services/chat/configmap.yaml
 # and the same locks as on the cluster (non-root, read-only, no capabilities).
 #
-#   tools/chat/local.sh up      start it on https://localhost:30443 with two test accounts
+#   tools/chat/local.sh up      start it on https://localhost:30020 with two test accounts
 #   tools/chat/local.sh test    smoke test, login limits, new certificate, late database, recreated containers
 #   tools/chat/local.sh down    remove everything that "up" made
 #
@@ -16,7 +16,7 @@ POSTGRES=docker.io/library/postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131f
 NGINX=docker.io/nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
 PYTHON=docker.io/library/python:3.13-alpine@sha256:8451adc2cf05f2fb0c76ef80e3a9f9b6866b1d20137f6d39e9dc955c41cb7f56
 N=chat-local
-URL=https://localhost:30443
+URL=https://localhost:30020
 if command -v cygpath >/dev/null; then win() { cygpath -m "$1"; }; else win() { echo "$1"; }; fi
 DIR=$(win "${TMPDIR:-/tmp}")/$N
 HERE=$(win "$PWD")
@@ -33,7 +33,7 @@ synapse() {
     --entrypoint python "$SYNAPSE" -m synapse.app.homeserver -c /config/homeserver.yaml -c /secrets/secrets.yaml >/dev/null
 }
 web() {
-  docker run -d --name $N-web --network-alias web "${LOCKED[@]}" --user 101:101 --memory 64m -p 127.0.0.1:30443:8443 \
+  docker run -d --name $N-web --network-alias web "${LOCKED[@]}" --user 101:101 --memory 64m -p 127.0.0.1:30020:8443 \
     -v "$DIR/config:/config:ro" -v "$DIR/tls:/tls:ro" -e RELOAD_SECONDS=5 \
     --entrypoint sh "$NGINX" /config/nginx.sh >/dev/null
 }
@@ -41,7 +41,7 @@ certificate() {
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 30 -subj //CN=localhost \
     -keyout "$DIR/tls/tls.key" -out "$DIR/tls/tls.crt" 2>/dev/null
 }
-served() { openssl s_client -connect localhost:30443 </dev/null 2>/dev/null | openssl x509 -noout -serial; }
+served() { openssl s_client -connect localhost:30020 </dev/null 2>/dev/null | openssl x509 -noout -serial; }
 wait_healthy() { # seconds
   local end=$((SECONDS + $1))
   until curl -skf -o /dev/null -m 5 $URL/health; do
@@ -136,7 +136,7 @@ PY
 import os, sys
 from smoke import CLIENT, Server, check, quote, texts
 room, text = sys.argv[1:]
-s = Server("https://localhost:30443", True)
+s = Server("https://localhost:30020", True)
 token = s.login("test2", os.environ["CHAT_PW2"])[1]["access_token"]
 check("the earlier text is still there", text in texts(s, token, room), texts(s, token, room))
 events = s.call("GET", "%s/rooms/%s/messages?dir=b&limit=50" % (CLIENT, quote(room)), token=token)[1]["chunk"]

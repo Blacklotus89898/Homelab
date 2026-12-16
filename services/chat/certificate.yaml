@@ -1,0 +1,19 @@
+# A public certificate, so that no phone needs the lab CA. Let's Encrypt checks the name over
+# DNS; the server itself stays closed to the internet.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: chat-tls
+  namespace: chat
+spec:
+  secretName: chat-tls
+  dnsNames:
+    - chat.DOMAIN
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-dns
+    group: cert-manager.io

@@ -9,7 +9,7 @@ data:
   homeserver.yaml: |
     # The name after the colon in @user:chat.DOMAIN. It can never change.
     server_name: chat.DOMAIN
-    public_baseurl: https://chat.DOMAIN:30443/
+    public_baseurl: https://chat.DOMAIN:30020/
     pid_file: /tmp/synapse.pid
     log_config: /config/log.config
     signing_key_path: /secrets/signing.key

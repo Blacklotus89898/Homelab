@@ -4,7 +4,7 @@ Status: approved 2026-12-16. The user wants chat first and calls as a possible s
 
 - **Phase 1 (now):** Synapse, PostgreSQL, the HTTPS proxy, accounts, notifications.
 - **Phase 2 (when the user asks):** LiveKit, lk-jwt-service and the call test. It adds to phase 1
-  and replaces nothing. Ports UDP 30020 and TCP 30021 stay closed until then.
+  and replaces nothing. Ports UDP 30021 and TCP 30022 stay closed until then.
 
 ## Intent
 
@@ -38,10 +38,10 @@ for Synapse 1.167 or later, and depends on features that Synapse has.
 ## Design
 
 ```
-phone (WireGuard) --- TCP 30443 ---> nginx --+--> Synapse --> PostgreSQL
+phone (WireGuard) --- TCP 30020 ---> nginx --+--> Synapse --> PostgreSQL
    Element X                                 +--> lk-jwt-service (call tickets)
       |                                      +--> LiveKit (call signalling)
-      +------ UDP 30020 (TCP 30021) -------> LiveKit (sound and video)
+      +------ UDP 30021 (TCP 30022) -------> LiveKit (sound and video)
 ```
 
 | Part | Job |
@@ -51,13 +51,13 @@ phone (WireGuard) --- TCP 30443 ---> nginx --+--> Synapse --> PostgreSQL
 | lk-jwt-service 0.11 | checks that a caller is in the room, then gives a ticket for LiveKit |
 | nginx | HTTPS on the chat port, and nothing else behind it |
 
-- **Address:** `https://chat.<domain>:30443`. A public DNS record points to `192.168.0.108`,
+- **Address:** `https://chat.<domain>:30020`. A public DNS record points to `192.168.0.108`,
   because friends cannot reach the Pi-hole.
 - **Certificate:** Let's Encrypt through a new cert-manager DNS-01 issuer. It needs a domain at a
   provider with a DNS API; the API token is a SealedSecret.
 - **Own port, not the gateway:** port 443 on that address also serves every `*.lab.home` app, so
-  friends must not get it. Their firewall rule allows `192.168.0.108`, TCP 30443, UDP 30020 and
-  TCP 30021.
+  friends must not get it. Their firewall rule allows `192.168.0.108`, TCP 30020, UDP 30021 and
+  TCP 30022. Never 30443: that is ArgoCD.
 - **Matrix name:** `chat.<domain>`. It is part of every user name and can never change.
 - **LiveKit network:** one UDP port, `use_external_ip: false`, `node_ip: 192.168.0.108`. Node ports
   equal the container ports.
@@ -68,7 +68,7 @@ phone (WireGuard) --- TCP 30443 ---> nginx --+--> Synapse --> PostgreSQL
 - **Closed server:** federation off, sign-up off, URL previews off, usage reports off. The owner
   creates accounts with one documented command and gives each person a long random password.
   Element X probably cannot change it without Matrix Authentication Service; the owner can reset it.
-- **Uploads:** 50 MB per file, 20 Gi volume.
+- **Uploads:** 50 MB per file, 10 Gi volume (the worker has 27 GB free).
 - **Cluster:** golden path in namespace `chat`, not in the mesh, memory limits about 2.5 GiB in total.
 - **Outbound:** only HTTPS to the push gateway, and DNS. Everything else is denied. Inside the
   namespace, only the connections in the drawing plus LiveKit's webhook to lk-jwt-service.
