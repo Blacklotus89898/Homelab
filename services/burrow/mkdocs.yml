@@ -1,0 +1,5 @@
+site_name: burrow
+site_description: "Dig and build together in the browser"
+docs_dir: docs
+plugins:
+  - techdocs-core

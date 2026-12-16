@@ -1,0 +1,40 @@
+# The gateway, the probes and vmagent use this one: https://burrow.lab.home.
+apiVersion: v1
+kind: Service
+metadata:
+  name: burrow-svc
+  namespace: burrow
+  labels:
+    app: burrow
+    role: web
+spec:
+  type: ClusterIP
+  selector:
+    app: burrow
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+---
+# Friends on WireGuard: http://192.168.0.108:30010. An own port, because the firewall on
+# CT 109 can allow one port, but not one name behind the gateway's shared 443.
+apiVersion: v1
+kind: Service
+metadata:
+  name: burrow-friends
+  namespace: burrow
+  labels:
+    app: burrow
+    role: friends
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local # keep the player's address for the NetworkPolicy and password limit
+  selector:
+    app: burrow
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30010
+      protocol: TCP

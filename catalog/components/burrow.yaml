@@ -1,0 +1,28 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: burrow
+  description: "Browser game: dig and build together"
+  links:
+    - url: https://burrow.lab.home
+      title: burrow
+    - url: https://backstage.lab.home/docs/default/component/burrow
+      title: How to join, and how to help a player
+    - url: https://github.com/Blacklotus89898/Burrow
+      title: Source
+  annotations:
+    argocd/app-name: burrow
+    backstage.io/kubernetes-namespace: burrow
+    backstage.io/kubernetes-label-selector: 'app=burrow'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/burrow
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab

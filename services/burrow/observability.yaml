@@ -1,0 +1,78 @@
+# vmagent/vmalert run selectAllByDefault, so these CRs wire up from any namespace.
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: burrow
+  namespace: burrow
+spec:
+  selector:
+    matchLabels:
+      app: burrow
+      role: web # not burrow-friends too: that would count everything twice
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 60s
+---
+# Service-direct front door: job front-doors feeds the 99%/30d SLO and burn-rate
+# alerts (infrastructure/blackbox-exporter/vmrule.yaml).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: burrow-front-door
+  namespace: burrow
+spec:
+  jobName: front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: http_2xx
+  targets:
+    staticConfig:
+      targets:
+        - http://burrow-svc.burrow.svc.cluster.local:8080/health
+---
+# The real front door: DNS, gateway, lab-CA TLS, then the route (job gateway-front-doors).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: burrow-gateway-front-door
+  namespace: burrow
+spec:
+  jobName: gateway-front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: https_lab
+  targets:
+    staticConfig:
+      targets:
+        - https://burrow.lab.home/health
+---
+# "Server down" is covered by the front-door rules in infrastructure/blackbox-exporter/vmrule.yaml.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: burrow
+  namespace: burrow
+spec:
+  groups:
+    - name: burrow
+      rules:
+        - alert: BurrowSaveFailed
+          expr: increase(burrow_save_failures_total[15m]) > 0 or burrow_last_save_timestamp_seconds == 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "Burrow could not save its world"
+            description: "The game goes on, but a restart loses everything since the last good save. Check the worker's disk and `kubectl -n burrow logs deploy/burrow`. It tries again every 30 s."
+        - alert: BurrowNotSaving
+          expr: min_over_time(burrow_players[10m]) > 0 and time() - burrow_last_save_timestamp_seconds > 600
+          labels:
+            severity: warning
+          annotations:
+            summary: "Burrow has players but has not saved for 10 minutes"
+            description: "It should save every 30 s while somebody plays. Do not restart the pod before looking at `kubectl -n burrow logs deploy/burrow`."

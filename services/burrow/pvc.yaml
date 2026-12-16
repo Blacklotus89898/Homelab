@@ -1,0 +1,12 @@
+# One world file of about 100 KB and 5 hourly copies. local-path does not enforce the size.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: burrow-data
+  namespace: burrow
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi

@@ -165,6 +165,10 @@ pages:
                 url: https://games.lab.home/
                 check-url: https://games.lab.home/apple-touch-icon.png
                 icon: mdi:gamepad-variant
+              - title: Burrow
+                url: https://burrow.lab.home/
+                check-url: https://burrow.lab.home/health
+                icon: mdi:pickaxe
               - title: OpenCost
                 url: https://opencost.lab.home/
                 icon: si:kubernetes
@@ -242,6 +246,8 @@ pages:
                     url: https://paste.lab.home/
                   - title: Games
                     url: https://games.lab.home/
+                  - title: Burrow
+                    url: https://burrow.lab.home/
                   - title: Luanti (how to join)
                     url: https://backstage.lab.home/docs/default/component/luanti
                   - title: Martlet
