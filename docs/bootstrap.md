@@ -83,7 +83,7 @@ media share (`smb_data`).
 4. Bridges: `vmbr0` on the LAN NIC (all guests use it).
 5. **VirtIOFS directory mapping** `smb_storage` (Datacenter → Directory Mappings) pointing at the
    `/mnt/pve/media/smb_data`. The worker mounts it at `/mnt/smb_storage` (kavita, audiobookshelf,
-   Petal's DinD cache). The VM side needs `expose-acl=1` (xattr) or DinD/buildkit multi-stage
+   RomM's `games` folder, Petal's DinD cache). The VM side needs `expose-acl=1` (xattr) or DinD/buildkit multi-stage
    copies fail (`docs/solutions/virtiofs-xattr-dind-buildkit.md`).
 6. Optional, for Claude's read-only audits: user `claude@pve` with role `ClaudeOps` and a 30-day
    token (`hosts/proxmox/k3s-vms.md`). Never a standing root SSH key.
@@ -114,7 +114,7 @@ Specs are in [`hosts/proxmox/k3s-vms.md`](../hosts/proxmox/k3s-vms.md). Summary:
 |---|---|---|
 | Role | k3s server, **cordoned** | k3s agent, runs every workload |
 | CPU / RAM | 6 cores `host` / 12 GiB | 8 cores `host` / 24 GiB |
-| Disk | 32G qcow2 on `hard_drive`, virtio-scsi-single, iothread | 52G, same |
+| Disk | 32G qcow2 on `hard_drive`, virtio-scsi-single, iothread | 72G, same |
 | NIC | **one** virtio on vmbr0, MAC `BC:24:11:0C:ED:76` | **one** virtio on vmbr0, MAC `BC:24:11:8F:CB:EE` |
 | Extra | — | `virtiofs0: smb_storage,expose-acl=1` |
 | Boot | `onboot=1`, guest agent on | `onboot=1`, guest agent on |
@@ -255,7 +255,8 @@ Sealing these three Backstage secrets into git would remove them from this list.
 
 Every PVC is `local-path` on the worker's disk: the authentik DB, Backstage DB, Grafana,
 VictoriaMetrics, OpenObserve, uptime-kuma, linkding, **Petal run history, Tulip journal, Warden
-journal**. The media on `/mnt/smb_storage` (kavita, audiobookshelf) lives on the host and
+journal, Grove's entries, Paste's pastes, RomM's database and game saves, Luanti's world and accounts**.
+The media on `/mnt/smb_storage` (kavita, audiobookshelf, RomM's game files) lives on the host and
 survives a cluster rebuild, but not a host loss.
 
 ### Floaters (decide, don't restore)

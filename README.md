@@ -25,6 +25,10 @@ images that `services/<name>/` deploys by commit SHA.
 | [Petal](https://github.com/Blacklotus89898/Petal) | pipeline orchestrator: **builds** | `services/petal` |
 | [Tulip](https://github.com/Blacklotus89898/Tulip) | human-approved trading agent: **trades** (paper) | `services/tulip` |
 | [Warden](https://github.com/Blacklotus89898/Warden) | read-only alert investigator + status map: **investigates** | `services/warden` |
+| [Sprout](https://github.com/Blacklotus89898/Sprout) | language learning (Mandarin first) | `services/sprout` |
+| Grove (private) | habits, health and finance in one daily app | `services/grove` |
+| [MTL-Events](https://github.com/Blacklotus89898/MTL-Events) | Montréal transit and city events | `services/mtl` |
+| Paste (private) | share snippets and files between devices | `services/paste` |
 | [DaVinci](https://github.com/Blacklotus89898/DaVinci) | knowledge base (runbooks, solutions) + its MCP server: **remembers** | workstation MCP; Warden reads its `docs/` |
 | [tether](https://github.com/Blacklotus89898/tether) (private) | laptop thin client: WireGuard, Proxmox dev VMs, SSH / VS Code / tmux: **connects** | runs on laptops; scoped PVE token (ROADMAP 2026-11-24) |
 
@@ -91,11 +95,11 @@ and investigates alerts.
 
 ## Service URLs
 
-**Front door (ADR 0009):** every service below except Backstage is also served by the Istio
+**Front door (ADR 0009):** the web services below are served by the Istio
 gateway at `https://<name>.lab.home` (TLS, local CA; `http://` 301s to https) — `argocd`, `grafana`, `kavita`,
-`linkding`, `audiobookshelf`, `uptime`, `ntfy`, `opencost`, `openobserve`, `jenkins`,
-`petal`, `auth`, `sprout`, and the gateway-only services in the table's last rows (`warden`,
-`tulip`). Needs the Pi-hole wildcard (`docs/bootstrap.md` ledger) and the CA trusted
+`linkding`, `audiobookshelf`, `uptime`, `ntfy`, `opencost`, `openobserve`, `backstage`,
+`petal`, `auth`, and the services in the table's last rows, which have no other web address
+(Tulip also has NodePort 30995). Needs the Pi-hole wildcard (`docs/bootstrap.md` ledger) and the CA trusted
 once per device: `kubectl -n cert-manager get secret lab-root-ca -o jsonpath='{.data.ca\.crt}' | base64 -d > lab-root-ca.crt`.
 traefik is disabled (2026-10-22) — the gateway owns 80/443 via k3s ServiceLB. The raw
 NodePorts below still work but are legacy; prefer the hostnames.
@@ -105,7 +109,6 @@ NodePorts below still work but are legacy; prefer the hostnames.
 | ArgoCD | http://192.168.0.108:31991 | admin / see argocd secret |
 | Backstage | https://backstage.lab.home | GitHub OAuth |
 | OpenObserve | http://192.168.0.108:30500 | creds: `kubectl -n openobserve get secret openobserve-auth -o jsonpath='{.data.password}' \| base64 -d` (rotation pending — see [Sealed Secrets](#sealed-secrets)) |
-| Jenkins | http://192.168.0.108:30808 | ns: jenkins; JCasC auto-configured |
 | Kavita | http://192.168.0.108:30050 | ns: kavita; hostPath /mnt/smb_storage (VirtioFS) |
 | Linkding | http://192.168.0.108:30090 | ns: linkding; data in PVC linkding-pvc |
 | Petal | http://192.168.0.108:30990 | ns: petal; pipeline orchestrator (step-runner via DinD sidecar) |
@@ -117,6 +120,12 @@ NodePorts below still work but are legacy; prefer the hostnames.
 | OpenCost | http://192.168.0.108:30330 | cost view; reads vmsingle as its Prometheus |
 | Warden | https://warden.lab.home | gateway only; `/` → `/map`. LAN-open: `/map`, `/services`, `/health`; `/console` behind authentik. `/investigations`, `/metrics` stay in-cluster |
 | Tulip | https://tulip.lab.home | gateway only; `/` → `/charts`. Also `/scorecard`; `/approve/…` and `/killswitch` are the operator's (Tulip ADR 0002) |
+| Sprout | https://sprout.lab.home | language learning (Mandarin first) |
+| Grove | https://grove.lab.home | habits, health, finance; authentik login |
+| mtl | https://mtl.lab.home | Montréal transit and events; no login |
+| Paste | https://paste.lab.home | snippets and files; authentik login, except `/raw/<id>` links |
+| RomM | https://games.lab.home | retro games; authentik login, then a RomM account |
+| Luanti | `luanti.lab.home`, UDP port 30000 | multiplayer game server; join from the Luanti app, with its own accounts |
 
 ## Bootstrap / rebuild
 
@@ -132,41 +141,10 @@ After that, everything is `git push` → ArgoCD auto-sync. ArgoCD UI: http://192
 
 ```
 bootstrap/          # Manual one-time apply — root app-of-apps
-apps/               # ArgoCD Application manifests (one subdir per service)
-  argocd/           # Self-managing ArgoCD (NodePort 31991)
-  cert-manager/
-  sealed-secrets/
-  gateway-api/      # Gateway API CRDs
-  istio/
-  istio-gateway/
-  otel-operator/
-  openobserve/
-  backstage/
-  backstage-k8s-rbac/  # Backstage RBAC + sealed secrets (ArgoCD token, Jenkins token)
-  platform-observability/
-  pod-cleanup/      # CronJob to prune completed/failed pods every 15 min
-  arc-controller/
-  arc-runners-infra/
-  arc-runners/
-  audiobookshelf/
-  jenkins-infra/    # Jenkins namespace LimitRange
-  jenkins/          # Jenkins Helm chart (multi-source with git values)
-  kavita/
-  linkding/
-  namespaces/       # Wave -5 app applying infrastructure/namespaces/
-services/           # Plain Kubernetes manifests for non-Helm services
-  audiobookshelf/   # Deployment + Service (NodePort 30030)
-  kavita/           # Deployment + Service (hostPath /mnt/smb_storage)
-  linkding/         # Deployment + Service + PVC (data preserved via linkding-pvc)
-  petal/            # Deployment (DinD sidecar runs step containers) + NodePort 30990 + PVC
-infrastructure/     # Raw Kubernetes manifests
-  namespaces/       # All namespaces (with Istio ambient labels)
-  gateway-api/      # Gateway API CRDs (remote kustomize)
-  openobserve/      # StatefulSet, Service, Secret
-  jenkins/          # LimitRange for jenkins namespace
-  pod-cleanup/      # CronJob + RBAC
-  arc-runners/      # SealedSecret + LimitRange
-  backstage-k8s-rbac/  # RBAC + SealedSecrets for Backstage integrations
+apps/               # One ArgoCD Application per app (application.yaml, values.yaml for Helm charts)
+services/           # Manifests and TechDocs per service (deployment, route, network policy, probes, docs/)
+infrastructure/     # Cluster-level manifests: namespaces, cron jobs (heartbeat, pod-cleanup, node-prune,
+                    # kube-bench), monitoring, RBAC
 platform/           # Shared platform config
   observability/    # OTel collector CR
   gateways/         # Istio Gateway API front door: local CA, *.lab.home Gateway, HTTPRoutes (ADR 0009)
@@ -174,8 +152,15 @@ catalog/            # Backstage software catalog entities
   all.yaml          # Root location (loaded by Backstage)
   homelab-system.yaml
   users.yaml
-  apis.yaml         # API entities (OpenObserve, ArgoCD, Jenkins)
+  apis.yaml         # API entities
   components/       # One file per service
+policies/           # Kyverno policies, enforced in CI
+templates/          # Backstage scaffolder templates
+environments/       # Staging overlays
+hosts/              # Things outside the cluster: Glance, Pi-hole, Proxmox VM specs
+tools/              # Operator tooling
+docs/               # Architecture, ADRs, guides, runbooks, roadmap
+archive/            # Retired config (Jenkins, ARC)
 ```
 
 ---
@@ -187,11 +172,11 @@ catalog/            # Backstage software catalog entities
 | -10 | ArgoCD self-management |
 | -5  | Namespaces |
 | -4  | Sealed Secrets, cert-manager, Gateway API CRDs |
-| -3  | Istio (ambient umbrella chart) |
-| -2  | OTel operator, Istio ingress gateway, ARC controller |
-| -1  | OpenObserve, ARC runner infra (SealedSecret), pod-cleanup |
-|  0  | OTel collector, platform observability, ARC runner scale set, backstage-k8s-rbac, audiobookshelf, jenkins-infra, kavita, linkding, petal |
-|  1  | Backstage, Jenkins |
+| -3  | Istio (ambient umbrella chart), cluster-dns, victoria-metrics-infra |
+| -2  | Istio gateway, OTel operator, VictoriaMetrics |
+| -1  | OpenObserve, ntfy, uptime-kuma, heartbeat, argo-rollouts, pod-cleanup |
+|  0  | Gateways (routes, login), observability, opencost, authentik, petal, tulip, warden, kavita, linkding, audiobookshelf, cron jobs |
+|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti |
 
 ---
 
@@ -219,13 +204,11 @@ ssh k3s-worker-01 "sudo cp /opt/cni/bin/istio-cni /var/lib/rancher/k3s/data/cni/
 - `kavita`
 - `linkding`
 - `audiobookshelf`
+- `backstage`
 
 **Namespaces NOT in the mesh (intentional):**
-- `backstage` — NodePort access requires plain HTTP; ambient intercepts and drops unencrypted traffic
-- `jenkins` — NodePort access
 - `petal` — NodePort access + DinD sidecar (mesh interference with Docker builds)
-- `arc-systems` — webhook TLS conflicts with ztunnel
-- `arc-runners` — DinD conflicts with Istio ambient
+- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`): not enrolled
 
 ---
 
@@ -263,9 +246,7 @@ echo -n "admin@homelab.local:NEWPASSWORD" | base64
 | `@roadiehq/backstage-plugin-argo-cd` | ArgoCD sync/health tab per entity | ✅ |
 | `@backstage/plugin-catalog-backend-module-github` | Org auto-discovery — **removed 2026-10-14**, replaced by the static wildcard catalog location | ➖ |
 | `@backstage/plugin-notifications` + signals | Real-time notifications | ✅ |
-| `@backstage/plugin-jenkins-backend` | Jenkins backend integration | ✅ |
 | `@backstage/plugin-github-actions` | CI workflow runs per entity | ⏳ pending — v0.6.16 has no `/alpha` export |
-| `@backstage/plugin-jenkins` | Jenkins build tab per entity | ⏳ pending — v0.9.10 has no `/alpha` export |
 
 ### ArgoCD integration
 
@@ -429,7 +410,7 @@ kubectl create secret generic my-secret -n my-namespace \
 | Istio CNI binary not in k3s path | Copy binary manually; fixed in `cniBinDir` values |
 | OpenObserve Helm chart requires CloudNativePG | Use plain StatefulSet with `ZO_META_STORE=sqlite` |
 | Backstage `upgrade-insecure-requests` CSP | Disabled in `backend.csp` config (required for plain HTTP NodePort) |
-| NodePort conflicts | Check `kubectl get svc -A` before assigning. In use (live-verified 2026-10-21): 30001 juice-shop (orphan, not in git), 30030 audiobookshelf, 30050 kavita, 30070 paperless (scaled to 0), 30080 authentik, 30090 linkding, 30131/30233/30328 istio-gateway (legacy NodePorts of the LoadBalancer on 80/443), 30300 grafana, 30310 ntfy, 30320 uptime-kuma, 30330/31189/31744 opencost (31189/31744 auto-assigned), 30443 argocd https, 30500/32365 openobserve, 30808 jenkins, 30900 backstage, 30990 petal, 31991 argocd http |
+| NodePort conflicts | Check `kubectl get svc -A` before assigning. In use (live-verified 2026-12-15): 30000/UDP luanti, 30001 juice-shop (orphan, not in git), 30030 audiobookshelf, 30050 kavita, 30070 paperless (scaled to 0), 30080 authentik, 30090 linkding, 30131/30233/30328 istio-gateway (legacy NodePorts of the LoadBalancer on 80/443), 30300 grafana, 30310 ntfy, 30320 uptime-kuma, 30330/31189/31744 opencost (31189/31744 auto-assigned), 30443 argocd https, 30500/32365 openobserve, 30900 backstage, 30990 petal, 30995 tulip, 31991 argocd http, 32524 portainer-agent |
 | Kavita sees empty /mnt/smb_storage after VM restart | VirtioFS mount drops on reboot — add to /etc/fstab on k3s-worker-01: `smb_storage /mnt/smb_storage virtiofs defaults 0 0` |
 | Petal pod `ImagePullBackOff` | ghcr package still private — make `ghcr.io/blacklotus89898/petal` public (see Petal section) |
 | Petal step images pull slowly on first run | DinD uses fuse-overlayfs (overlay2-on-overlay is rejected; `vfs` deep-copies every layer) — first pull is slow, the PVC-backed layer cache makes repeats fast |
@@ -438,12 +419,11 @@ kubectl create secret generic my-secret -n my-namespace \
 
 ## Adding a new service
 
-1. Create `apps/<service>/application.yaml` (ArgoCD Application)
-2. Create `apps/<service>/values.yaml` if using Helm
-3. Add namespace to `infrastructure/namespaces/namespaces.yaml`
-4. Add `services/<service>/limitrange.yaml` to cap container resources in the namespace
-5. Add `catalog-info.yaml` to the service repo (auto-discovered by Backstage) or add a manual entry to `catalog/components/<service>.yaml` and register in `catalog/all.yaml`
-6. `git push` — ArgoCD auto-deploys
+Follow [docs/guides/onboarding-a-service.md](docs/guides/onboarding-a-service.md). In short: `apps/<name>/`,
+`services/<name>/` and `catalog/components/<name>.yaml` in one PR, then merge. Update the service table
+above, [docs/overview.md](docs/overview.md) and the [fleet scorecard](services/homelab-platform/docs/index.md) too.
+
+---
 
 ## Enrolling a service in the Istio ambient mesh
 

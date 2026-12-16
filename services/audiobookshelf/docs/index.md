@@ -16,9 +16,13 @@ Self-hosted audiobook and podcast server.
 |---|---|
 | Namespace | `audiobookshelf` |
 | Image | `ghcr.io/advplyr/audiobookshelf@sha256:180acad3...` (digest-only) |
-| URL | http://192.168.0.108:30030 |
+| URL | https://audiobookshelf.lab.home (NodePort 30030) |
 
 ## Operations
+
+The live Deployment is **paused** (that is why ArgoCD shows `Suspended`), so a restart
+or a new image does nothing until `kubectl rollout resume`. The running pod still has
+the older `:latest` spec, not the digest in git.
 
 ### Restart
 
@@ -34,10 +38,8 @@ kubectl logs -n audiobookshelf deployment/audiobookshelf -f
 
 ### Scale down / up
 
-```bash
-kubectl scale deployment/audiobookshelf -n audiobookshelf --replicas=0
-kubectl scale deployment/audiobookshelf -n audiobookshelf --replicas=1
-```
+Change `replicas` in `services/audiobookshelf/deployment.yaml` in a PR. ArgoCD reverts a live
+`kubectl scale`.
 
 ## ArgoCD
 

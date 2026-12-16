@@ -6,7 +6,7 @@ Developer portal - service catalog, scaffolder golden path, TechDocs (this doc s
 
 | Check | Status | Notes |
 |---|---|---|
-| Image pinned | yes | CI-built image pinned by commit tag `ddf415be...` (`apps/backstage/values.yaml`) - upgrade = merge, build, bump tag |
+| Image pinned | yes | CI-built image pinned by commit tag (`apps/backstage/values.yaml`) - upgrade = merge, build, bump tag |
 | SLO | yes | Blackbox probe on `:7007` (`infrastructure/blackbox-exporter/vmprobe.yaml`) |
 | Recovery | git | Chart values in `apps/backstage/`; Rollout in `services/backstage/rollout.yaml`; Postgres data = accepted loss (catalog re-ingests from GitHub) |
 
@@ -15,7 +15,7 @@ Developer portal - service catalog, scaffolder golden path, TechDocs (this doc s
 | Field | Value |
 |---|---|
 | Namespace | `backstage` |
-| Image | `ghcr.io/blacklotus89898/backstage:ddf415be3556` (CI-built) |
+| Image | `ghcr.io/blacklotus89898/backstage:<commit-sha>` (CI-built; current tag in `apps/backstage/values.yaml`) |
 | URL | https://backstage.lab.home |
 
 ## Operations

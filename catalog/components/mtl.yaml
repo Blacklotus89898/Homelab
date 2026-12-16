@@ -13,6 +13,9 @@ metadata:
     backstage.io/kubernetes-namespace: mtl
     backstage.io/kubernetes-label-selector: 'app=mtl'
     backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/mtl
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
     github.com/project-slug: Blacklotus89898/MTL-Events
   tags:
     - self-hosted

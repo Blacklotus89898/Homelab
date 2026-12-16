@@ -17,7 +17,7 @@ Pipeline orchestrator (Petal ADR 0003): Go control plane + step-runner executing
 | Namespace | `petal` |
 | Image | `ghcr.io/blacklotus89898/petal:<commit-sha>` (+ petal-dind 27.5.1, git-sync v4.1.0) |
 | API auth | mutating routes need `Authorization: Bearer $PETAL_API_TOKEN` (SealedSecret `petal-api-token`); reads open on the LAN |
-| URL | http://192.168.0.108:30990 |
+| URL | https://petal.lab.home (NodePort 30990) |
 
 ## Operations
 

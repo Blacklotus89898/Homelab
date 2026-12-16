@@ -15,7 +15,7 @@ Read-only SRE investigator (ADR 0011). Alertmanager routes warning/critical aler
 | Field | Value |
 |---|---|
 | Namespace | `warden` |
-| URL | https://warden.lab.home/map (only `/map` and `/map.json` are routed) |
+| URL | https://warden.lab.home/map (routed: `/map`, `/services`, `/health`, and `/console` behind authentik; `/investigations` and `/metrics` stay in-cluster) |
 | Boundary | SA can get/list pods, logs, events, nodes, applications; no secrets, exec, delete or patch |
 
 ## Operations

@@ -16,7 +16,7 @@ Self-hosted bookmark manager.
 |---|---|
 | Namespace | `linkding` |
 | Image | `sissbruecker/linkding:1.47.0@sha256:e35cb50e...` |
-| URL | http://192.168.0.108:30090 |
+| URL | https://linkding.lab.home (NodePort 30090) |
 
 ## Operations
 
@@ -34,10 +34,8 @@ kubectl logs -n linkding deployment/linkding -f
 
 ### Scale down / up
 
-```bash
-kubectl scale deployment/linkding -n linkding --replicas=0
-kubectl scale deployment/linkding -n linkding --replicas=1
-```
+Change `replicas` in `services/linkding/deployment.yaml` in a PR. ArgoCD reverts a live
+`kubectl scale`.
 
 ## ArgoCD
 
