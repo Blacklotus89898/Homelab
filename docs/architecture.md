@@ -75,6 +75,7 @@ flowchart TB
       OWN["warden · tulip · sprout<br/>grove · mtl · paste"]
       ROMM["romm + MariaDB<br/>games on VirtioFS"]
       LUA["luanti<br/>game server, UDP :30000"]
+      BUR["burrow<br/>browser game, :30010"]
     end
     LP["StorageClass: local-path<br/>PVCs live here"]
   end
@@ -294,7 +295,8 @@ flowchart LR
 disabled 2026-10-22 — with one HTTPRoute per service: in `services/<name>/route.yaml` for newer services, in
 `platform/gateways/routes.yaml` for the rest (https listener only; :80 is a catch-all 301 to https).
 Services that need a login get authentik in front (`platform/gateways/authz.yaml`).
-Luanti is the exception: game traffic is UDP, so it uses NodePort 30000 and its own accounts. Raw NodePorts (below) remain as
+Luanti is the exception: game traffic is UDP, so it uses NodePort 30000 and its own accounts.
+Burrow has both: the gateway, and NodePort 30010 for friends on WireGuard, so that a firewall rule can open the game alone. Raw NodePorts (below) remain as
 legacy direct paths.
 
 ```mermaid
@@ -314,6 +316,7 @@ gateway are scraped into vmsingle; Grafana has the Istio Ztunnel + Control Plane
 flowchart LR
   IN["LAN clients"] --> NP["NodePorts on k3s-worker-01"]
   NP --> P30000["UDP :30000 luanti"]
+  NP --> P30010[":30010 burrow (friends)"]
   NP --> P30070[":30070 paperless (scaled to 0)"]
   NP --> P30080[":30080 authentik"]
   NP --> P30030[":30030 audiobookshelf"]
@@ -340,7 +343,7 @@ flowchart LR
 | backstage | ✅ | enrolled 2026-11-25 with its move to https://backstage.lab.home |
 | petal | ❌ | privileged DinD sidecar |
 | monitoring/uptime-kuma (pod-level opt-out) | ❌ | ztunnel completes every outbound TCP connect locally — TCP port probes from inside the mesh always read UP; probers must sit outside it (KB solutions/istio-ambient-fake-tcp-connect.md) |
-| warden, tulip, sprout, grove, mtl, paste, romm, luanti | ❌ | not enrolled; all but warden and sprout have a NetworkPolicy instead |
+| warden, tulip, sprout, grove, mtl, paste, romm, luanti, burrow | ❌ | not enrolled; all but warden and sprout have a NetworkPolicy instead |
 | heartbeat | ❌ | a CronJob that only pushes to GitHub; nothing to protect in-mesh |
 
 ---

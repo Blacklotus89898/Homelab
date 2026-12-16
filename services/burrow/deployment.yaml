@@ -1,0 +1,82 @@
+# burrow: 2D digging and building game (repo Blacklotus89898/Burrow).
+# Recreate: one process holds the world in memory, so a rollout must not overlap pods.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: burrow
+  namespace: burrow
+  labels:
+    app: burrow
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: burrow
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: burrow
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30 # it saves the world on SIGTERM
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532 # distroless nonroot
+        runAsGroup: 65532
+        fsGroup: 65532 # volume writable by the container user
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: burrow
+          image: ghcr.io/blacklotus89898/burrow:963ed7619e65016937fd78d81d6466171c44829a
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BURROW_PASSWORD # shared with friends; see docs/index.md
+              valueFrom:
+                secretKeyRef:
+                  name: burrow-password
+                  key: PASSWORD
+            - name: BURROW_TRUSTED_PROXY # pods: only the gateway can reach it (networkpolicy.yaml)
+              value: 10.42.0.0/16
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources: # 8 players: 84 MB in the load test
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          startupProbe: # allow 5 minutes: slow disk
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # it writes to /data only
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: burrow-data

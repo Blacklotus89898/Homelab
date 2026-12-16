@@ -29,6 +29,7 @@ images that `services/<name>/` deploys by commit SHA.
 | Grove (private) | habits, health and finance in one daily app | `services/grove` |
 | [MTL-Events](https://github.com/Blacklotus89898/MTL-Events) | Montréal transit and city events | `services/mtl` |
 | Paste (private) | share snippets and files between devices | `services/paste` |
+| [Burrow](https://github.com/Blacklotus89898/Burrow) | browser game: dig and build together | `services/burrow` |
 | [DaVinci](https://github.com/Blacklotus89898/DaVinci) | knowledge base (runbooks, solutions) + its MCP server: **remembers** | workstation MCP; Warden reads its `docs/` |
 | [tether](https://github.com/Blacklotus89898/tether) (private) | laptop thin client: WireGuard, Proxmox dev VMs, SSH / VS Code / tmux: **connects** | runs on laptops; scoped PVE token (ROADMAP 2026-11-24) |
 
@@ -126,6 +127,7 @@ NodePorts below still work but are legacy; prefer the hostnames.
 | Paste | https://paste.lab.home | snippets and files; authentik login, except `/raw/<id>` links |
 | RomM | https://games.lab.home | retro games; authentik login, then a RomM account |
 | Luanti | `luanti.lab.home`, UDP port 30000 | multiplayer game server; join from the Luanti app, with its own accounts |
+| Burrow | https://burrow.lab.home | browser game for up to 8; shared join password. Friends on WireGuard use http://192.168.0.108:30010 |
 
 ## Bootstrap / rebuild
 
@@ -176,7 +178,7 @@ archive/            # Retired config (Jenkins, ARC)
 | -2  | Istio gateway, OTel operator, VictoriaMetrics |
 | -1  | OpenObserve, ntfy, uptime-kuma, heartbeat, argo-rollouts, pod-cleanup |
 |  0  | Gateways (routes, login), observability, opencost, authentik, petal, tulip, warden, kavita, linkding, audiobookshelf, cron jobs |
-|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti |
+|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow |
 
 ---
 
@@ -208,7 +210,7 @@ ssh k3s-worker-01 "sudo cp /opt/cni/bin/istio-cni /var/lib/rancher/k3s/data/cni/
 
 **Namespaces NOT in the mesh (intentional):**
 - `petal` — NodePort access + DinD sidecar (mesh interference with Docker builds)
-- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`): not enrolled
+- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`): not enrolled
 
 ---
 
@@ -410,7 +412,7 @@ kubectl create secret generic my-secret -n my-namespace \
 | Istio CNI binary not in k3s path | Copy binary manually; fixed in `cniBinDir` values |
 | OpenObserve Helm chart requires CloudNativePG | Use plain StatefulSet with `ZO_META_STORE=sqlite` |
 | Backstage `upgrade-insecure-requests` CSP | Disabled in `backend.csp` config (required for plain HTTP NodePort) |
-| NodePort conflicts | Check `kubectl get svc -A` before assigning. In use (live-verified 2026-12-15): 30000/UDP luanti, 30001 juice-shop (orphan, not in git), 30030 audiobookshelf, 30050 kavita, 30070 paperless (scaled to 0), 30080 authentik, 30090 linkding, 30131/30233/30328 istio-gateway (legacy NodePorts of the LoadBalancer on 80/443), 30300 grafana, 30310 ntfy, 30320 uptime-kuma, 30330/31189/31744 opencost (31189/31744 auto-assigned), 30443 argocd https, 30500/32365 openobserve, 30900 backstage, 30990 petal, 30995 tulip, 31991 argocd http, 32524 portainer-agent |
+| NodePort conflicts | Check `kubectl get svc -A` before assigning. In use (live-verified 2026-12-15): 30000/UDP luanti, 30001 juice-shop (orphan, not in git), 30010 burrow (friends), 30030 audiobookshelf, 30050 kavita, 30070 paperless (scaled to 0), 30080 authentik, 30090 linkding, 30131/30233/30328 istio-gateway (legacy NodePorts of the LoadBalancer on 80/443), 30300 grafana, 30310 ntfy, 30320 uptime-kuma, 30330/31189/31744 opencost (31189/31744 auto-assigned), 30443 argocd https, 30500/32365 openobserve, 30900 backstage, 30990 petal, 30995 tulip, 31991 argocd http, 32524 portainer-agent |
 | Kavita sees empty /mnt/smb_storage after VM restart | VirtioFS mount drops on reboot — add to /etc/fstab on k3s-worker-01: `smb_storage /mnt/smb_storage virtiofs defaults 0 0` |
 | Petal pod `ImagePullBackOff` | ghcr package still private — make `ghcr.io/blacklotus89898/petal` public (see Petal section) |
 | Petal step images pull slowly on first run | DinD uses fuse-overlayfs (overlay2-on-overlay is rejected; `vfs` deep-copies every layer) — first pull is slow, the PVC-backed layer cache makes repeats fast |
