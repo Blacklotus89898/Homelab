@@ -16,7 +16,7 @@ GitOps continuous delivery - every workload in this cluster is reconciled from t
 |---|---|
 | Namespace | `argocd` |
 | Image | chart-managed (`argo-cd:10.2.1`) |
-| URL | http://192.168.0.108:31991 (http) / https://192.168.0.108:30443 (https) |
+| URL | https://argocd.lab.home (NodePorts 31991 http, 30443 https) |
 
 ## Operations
 

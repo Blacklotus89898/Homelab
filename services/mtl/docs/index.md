@@ -24,6 +24,7 @@ All open on the LAN through the gateway, no login (public transit data).
 | `/api/shapes` | metro + bus route lines, GeoJSON, ETag | 24 h |
 | `/api/bixi` | BIXI stations: bikes, e-bikes, docks (GBFS) | 60 s |
 | `/map?routes=24,80&bixi=1` | MapLibre map, route picker, legend; OpenFreeMap tiles | — |
+| `/events` | events calendar page | — |
 | `/health`, `/metrics` | probes; Prometheus | — |
 
 Unavailable feeds return `{"available": false}`. A failed poll retries sooner

@@ -17,7 +17,7 @@ Unified logs, metrics, and traces. Manifests live at `infrastructure/openobserve
 |---|---|
 | Namespace | `openobserve` |
 | Image | `public.ecr.aws/zinclabs/openobserve:v0.14.6` |
-| URL | http://192.168.0.108:30500 |
+| URL | https://openobserve.lab.home (NodePort 30500) |
 
 ## Operations
 

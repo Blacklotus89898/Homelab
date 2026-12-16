@@ -16,7 +16,7 @@ Self-hosted manga and comic reader.
 |---|---|
 | Namespace | `kavita` |
 | Image | `jvmilazz0/kavita:0.9.1@sha256:31181a32...` |
-| URL | http://192.168.0.108:30050 |
+| URL | https://kavita.lab.home (NodePort 30050) |
 
 ## Operations
 
@@ -34,10 +34,8 @@ kubectl logs -n kavita deployment/kavita -f
 
 ### Scale down / up
 
-```bash
-kubectl scale deployment/kavita -n kavita --replicas=0
-kubectl scale deployment/kavita -n kavita --replicas=1
-```
+Change `replicas` in `services/kavita/deployment.yaml` in a PR. ArgoCD reverts a live
+`kubectl scale`.
 
 ## ArgoCD
 

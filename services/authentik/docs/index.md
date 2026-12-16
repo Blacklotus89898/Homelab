@@ -16,7 +16,7 @@ Identity provider and SSO. Workloads live in the `default` namespace (historical
 |---|---|
 | Namespace | `default` |
 | Image | `ghcr.io/goauthentik/server@sha256:36233579...` (2025.2.4) |
-| URL | http://192.168.0.108:30080 |
+| URL | https://auth.lab.home (NodePort 30080) |
 
 ## Operations
 
