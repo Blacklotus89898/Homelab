@@ -29,7 +29,7 @@ images that `services/<name>/` deploys by commit SHA.
 | Grove (private) | habits, health and finance in one daily app | `services/grove` |
 | [MTL-Events](https://github.com/Blacklotus89898/MTL-Events) | Montréal transit and city events | `services/mtl` |
 | Paste (private) | share snippets and files between devices | `services/paste` |
-| [Burrow](https://github.com/Blacklotus89898/Burrow) | browser game: dig and build together | `services/burrow` |
+| [Burrow](https://github.com/Blacklotus89898/Burrow) | own browser games: Burrow (dig and build) and Short Fuse (bombs, with bots) | `services/burrow` |
 | [DaVinci](https://github.com/Blacklotus89898/DaVinci) | knowledge base (runbooks, solutions) + its MCP server: **remembers** | workstation MCP; Warden reads its `docs/` |
 | [tether](https://github.com/Blacklotus89898/tether) (private) | laptop thin client: WireGuard, Proxmox dev VMs, SSH / VS Code / tmux: **connects** | runs on laptops; scoped PVE token (ROADMAP 2026-11-24) |
 
@@ -127,7 +127,7 @@ NodePorts below still work but are legacy; prefer the hostnames.
 | Paste | https://paste.lab.home | snippets and files; authentik login, except `/raw/<id>` links |
 | RomM | https://games.lab.home | retro games; authentik login, then a RomM account |
 | Luanti | `luanti.lab.home`, UDP port 30000 | multiplayer game server; join from the Luanti app, with its own accounts |
-| Burrow | https://burrow.lab.home | browser game for up to 8; shared join password. Friends on WireGuard use http://192.168.0.108:30010 |
+| Burrow | https://burrow.lab.home | own browser games (Burrow, Short Fuse) for up to 8; shared join password. Friends on WireGuard use http://192.168.0.108:30010 |
 
 ## Bootstrap / rebuild
 

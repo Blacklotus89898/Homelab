@@ -70,7 +70,7 @@ spec:
             summary: "Burrow could not save its world"
             description: "The game goes on, but a restart loses everything since the last good save. Check the worker's disk and `kubectl -n burrow logs deploy/burrow`. It tries again every 30 s."
         - alert: BurrowNotSaving
-          expr: min_over_time(burrow_players[10m]) > 0 and time() - burrow_last_save_timestamp_seconds > 600
+          expr: min_over_time(arcade_people{game="burrow"}[10m]) > 0 and on (namespace, pod) time() - burrow_last_save_timestamp_seconds > 600
           labels:
             severity: warning
           annotations:

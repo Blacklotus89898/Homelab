@@ -161,14 +161,14 @@ pages:
                 url: https://paste.lab.home/
                 check-url: https://paste.lab.home/health
                 icon: mdi:content-paste
-              - title: Games
+              - title: Retro games
                 url: https://games.lab.home/
                 check-url: https://games.lab.home/apple-touch-icon.png
                 icon: mdi:gamepad-variant
-              - title: Burrow
+              - title: Arcade
                 url: https://burrow.lab.home/
                 check-url: https://burrow.lab.home/health
-                icon: mdi:pickaxe
+                icon: mdi:bomb
               - title: OpenCost
                 url: https://opencost.lab.home/
                 icon: si:kubernetes
@@ -237,6 +237,18 @@ pages:
           - type: bookmarks
             title: Links
             groups:
+              - title: Play
+                color: 45 90 60
+                links:
+                  - title: Arcade (Burrow, Short Fuse)
+                    url: https://burrow.lab.home/
+                    icon: mdi:bomb
+                  - title: Retro games (RomM)
+                    url: https://games.lab.home/
+                    icon: mdi:gamepad-variant
+                  - title: Luanti (how to join)
+                    url: https://backstage.lab.home/docs/default/component/luanti
+                    icon: mdi:cube-outline
               - title: Daily
                 color: 140 60 55
                 links:
@@ -244,12 +256,6 @@ pages:
                     url: https://grove.lab.home/
                   - title: Paste
                     url: https://paste.lab.home/
-                  - title: Games
-                    url: https://games.lab.home/
-                  - title: Burrow
-                    url: https://burrow.lab.home/
-                  - title: Luanti (how to join)
-                    url: https://backstage.lab.home/docs/default/component/luanti
                   - title: Martlet
                     url: https://martlet-brown.vercel.app/
                   - title: STM service status

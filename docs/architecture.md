@@ -75,7 +75,7 @@ flowchart TB
       OWN["warden · tulip · sprout<br/>grove · mtl · paste"]
       ROMM["romm + MariaDB<br/>games on VirtioFS"]
       LUA["luanti<br/>game server, UDP :30000"]
-      BUR["burrow<br/>browser game, :30010"]
+      BUR["burrow<br/>browser games, :30010"]
     end
     LP["StorageClass: local-path<br/>PVCs live here"]
   end

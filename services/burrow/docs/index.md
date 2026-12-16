@@ -1,6 +1,11 @@
 # burrow
 
-A 2D digging and building game in the browser, for up to 8 players in one shared world.
+The arcade: own browser games behind one address, one password and one name. After joining
+you choose a game. Up to 8 people in total.
+
+- **Burrow:** dig and build together in one saved world.
+- **Short Fuse:** bombs and blocks, 4 in a round. Bots fill the free places. Nothing is saved.
+
 Source: [Blacklotus89898/Burrow](https://github.com/Blacklotus89898/Burrow).
 
 ## Join
@@ -34,7 +39,7 @@ browsers, so stay with one of them. It needs a keyboard and a mouse.
 ## Help a player
 
 **They lost their browser data, so their name is "taken".** Ask them to close the game page,
-then free the name. Position and items stay.
+then free the name. Their Burrow position and items stay.
 
 ```bash
 kubectl -n burrow exec deploy/burrow -- /nodejs/bin/node /app/release-name.mjs <name>
@@ -48,13 +53,21 @@ kubectl -n argocd get app burrow        # Synced / Healthy
 kubectl -n burrow logs deploy/burrow    # joins, refusals, save errors
 ```
 
-- **Saving:** every 30 s while somebody plays, and at a normal stop. A crash loses at most
+- **Saving:** every 30 s while somebody plays Burrow, and at a normal stop. A crash loses at most
   about 30 s.
 - **There is no backup.** The 5 hourly copies are on the same disk as the world. They help
   against a damaged file, not against a lost disk.
 - **Upgrade:** a push to `main` in the Burrow repo builds
   `ghcr.io/blacklotus89898/burrow:<commit-sha>`. Check that CI is green for that commit,
   then set the SHA in `deployment.yaml` in a PR. Players reconnect by themselves.
+- **Files in `/data`:** `world.burrow`, the hourly copies, `names.json` (who owns which name,
+  for all games) and `world-before-arcade.burrow` (the world from before 2026-12-16; keep it).
+- **Going back** to an image from before the arcade works: the world format is the same. Do
+  not release names while the old image runs.
+- **A game says "Closed after a fault":** the other game goes on. The server restarts by
+  itself when nobody plays. The log has the reason.
+- **`names.json` is damaged:** the start stops and the log says so. Move the file away as in
+  the restore steps below. Names of Burrow players come back from the world.
 - **Change the password:** seal a new `PASSWORD` into `sealed-password.yaml`
   (`docs/guides/onboarding-a-service.md`, step 3). In the same PR, add or change an
   annotation in the pod template of `deployment.yaml`: the game reads the password only at
@@ -80,6 +93,6 @@ A damaged world stops the start, and the log says so. The file is never replaced
 
 ## Metrics
 
-`burrow_players`, `burrow_step_seconds_max` (since the last read; the game needs under
+`burrow_players` (everybody on the server), `arcade_people{game="..."}`, `burrow_step_seconds_max` (since the last read; the games need under
 0.05), `burrow_last_save_timestamp_seconds`, `burrow_save_failures_total`.
 Alerts: `BurrowSaveFailed`, `BurrowNotSaving`, and the shared front-door alerts.
