@@ -534,6 +534,224 @@ pages:
                 title: MTL Blog
 
   # ---------------------------------------------------------------------------
+  # Brain: a short daily set that rotates by weekday, plus the full list.
+  # Plain links only: the custom-api widgets have no url, so Glance fetches
+  # nothing. The container clock is UTC; offsetNow "-5h" is Montréal winter time
+  # (in summer the set changes at 01:00 instead of midnight).
+  # ---------------------------------------------------------------------------
+  - name: Brain
+    columns:
+      - size: full
+        widgets:
+          - type: custom-api
+            title: Today's set
+            cache: 5m
+            template: |
+              {{ $day := (offsetNow "-5h").Weekday.String }}
+              {{ if eq $day "Monday" }}
+              <div class="size-h3 color-highlight">Monday · Geography</div>
+              <ul class="list list-gap-14 list-with-separator margin-top-10">
+                <li><div class="size-h6 color-subdue">Logic</div><a class="size-h4 color-primary" href="https://cluesbysam.com/" target="_blank" rel="noreferrer">Clues by Sam</a><div>Deduce who is guilty, never guess</div></li>
+                <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://worldle.teuteuf.fr/" target="_blank" rel="noreferrer">Worldle</a><div>Name the country from its outline</div></li>
+                <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://www.nytimes.com/games/connections" target="_blank" rel="noreferrer">Connections</a><div>Sort 16 words into 4 groups</div></li>
+                <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer">LeetCode daily</a><div>The daily problem is marked in the calendar</div></li>
+              </ul>
+              {{ else if eq $day "Tuesday" }}
+              <div class="size-h3 color-highlight">Tuesday · History</div>
+              <ul class="list list-gap-14 list-with-separator margin-top-10">
+                <li><div class="size-h6 color-subdue">Logic</div><a class="size-h4 color-primary" href="https://www.puzzle-loop.com/" target="_blank" rel="noreferrer">Slitherlink</a><div>Draw one loop from number clues</div></li>
+                <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://timeguessr.com/" target="_blank" rel="noreferrer">TimeGuessr</a><div>Place and date five photos</div></li>
+                <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://www.minutecryptic.com/" target="_blank" rel="noreferrer">Minute Cryptic</a><div>One cryptic clue, with the reasoning explained</div></li>
+                <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://regexcrossword.com/" target="_blank" rel="noreferrer">Regex Crossword</a><div>Crosswords solved with regular expressions</div></li>
+              </ul>
+              {{ else if eq $day "Wednesday" }}
+              <div class="size-h3 color-highlight">Wednesday · Economics</div>
+              <ul class="list list-gap-14 list-with-separator margin-top-10">
+                <li><div class="size-h6 color-subdue">Logic</div><a class="size-h4 color-primary" href="https://murdle.com/" target="_blank" rel="noreferrer">Murdle</a><div>Solve a murder with a deduction grid</div></li>
+                <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://games.oec.world/en/tradle/" target="_blank" rel="noreferrer">Tradle</a><div>Name the country from its exports</div></li>
+                <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://cemantix.certitudes.org/" target="_blank" rel="noreferrer">Cémantix (FR)</a><div>Find the French word by meaning</div></li>
+                <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://www.codewars.com/" target="_blank" rel="noreferrer">Codewars</a><div>One kata, then read the best solutions</div></li>
+              </ul>
+              {{ else if eq $day "Thursday" }}
+              <div class="size-h3 color-highlight">Thursday · Biology</div>
+              <ul class="list list-gap-14 list-with-separator margin-top-10">
+                <li><div class="size-h6 color-subdue">Logic</div><a class="size-h4 color-primary" href="https://nerdlegame.com/" target="_blank" rel="noreferrer">Nerdle</a><div>Wordle with equations</div></li>
+                <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://metazooa.com/" target="_blank" rel="noreferrer">Metazooa</a><div>Find the animal through its taxonomy</div></li>
+                <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://www.nytimes.com/games/strands" target="_blank" rel="noreferrer">Strands</a><div>Find the words that share a theme</div></li>
+                <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer">LeetCode daily</a><div>The daily problem is marked in the calendar</div></li>
+              </ul>
+              {{ else if eq $day "Friday" }}
+              <div class="size-h3 color-highlight">Friday · World map</div>
+              <ul class="list list-gap-14 list-with-separator margin-top-10">
+                <li><div class="size-h6 color-subdue">Logic</div><a class="size-h4 color-primary" href="https://www.puzzle-nonograms.com/" target="_blank" rel="noreferrer">Nonograms</a><div>Reveal a picture from number clues</div></li>
+                <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://travle.earth/" target="_blank" rel="noreferrer">Travle</a><div>Link two countries through their neighbours</div></li>
+                <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://www.minutecryptic.com/" target="_blank" rel="noreferrer">Minute Cryptic</a><div>One cryptic clue, with the reasoning explained</div></li>
+                <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://overthewire.org/wargames/bandit/" target="_blank" rel="noreferrer">OverTheWire: Bandit</a><div>Learn Linux and security one level at a time</div></li>
+              </ul>
+              {{ else if eq $day "Saturday" }}
+              <div class="size-h3 color-highlight">Saturday · General knowledge</div>
+              <ul class="list list-gap-14 list-with-separator margin-top-10">
+                <li><div class="size-h6 color-subdue">Logic</div><a class="size-h4 color-primary" href="https://www.nytimes.com/games/pips" target="_blank" rel="noreferrer">Pips</a><div>Place dominoes to meet every condition</div></li>
+                <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://catfishing.net/" target="_blank" rel="noreferrer">Catfishing</a><div>Name the Wikipedia article from its categories</div></li>
+                <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://semantle.com/" target="_blank" rel="noreferrer">Semantle</a><div>Find the word by meaning</div></li>
+                <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://projecteuler.net/" target="_blank" rel="noreferrer">Project Euler</a><div>Maths problems you solve with code</div></li>
+              </ul>
+              {{ else if eq $day "Sunday" }}
+              <div class="size-h3 color-highlight">Sunday · Timelines</div>
+              <ul class="list list-gap-14 list-with-separator margin-top-10">
+                <li><div class="size-h6 color-subdue">Logic</div><a class="size-h4 color-primary" href="https://enclose.horse/" target="_blank" rel="noreferrer">enclose.horse</a><div>Fence in the largest area with few walls</div></li>
+                <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://wikitrivia.tomjwatson.com/" target="_blank" rel="noreferrer">Wikitrivia</a><div>Put historical events in order</div></li>
+                <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://sutom.nocle.fr/" target="_blank" rel="noreferrer">SUTOM (FR)</a><div>French Wordle with longer words</div></li>
+                <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://apps.ankiweb.net/" target="_blank" rel="noreferrer">Anki review</a><div>Make cards from what you missed this week</div></li>
+              </ul>
+              {{ end }}
+
+          - type: bookmarks
+            title: All games
+            groups:
+              - title: Logic & maths
+                color: 200 60 60
+                links:
+                  - title: "Clues by Sam"
+                    url: https://cluesbysam.com/
+                  - title: "Murdle"
+                    url: https://murdle.com/
+                  - title: "Pips (NYT)"
+                    url: https://www.nytimes.com/games/pips
+                  - title: "Sudoku (NYT)"
+                    url: https://www.nytimes.com/puzzles/sudoku
+                  - title: "Nerdle"
+                    url: https://nerdlegame.com/
+                  - title: "enclose.horse"
+                    url: https://enclose.horse/
+                  - title: "Nonograms"
+                    url: https://www.puzzle-nonograms.com/
+                  - title: "Slitherlink"
+                    url: https://www.puzzle-loop.com/
+                  - title: "BrainBashers"
+                    url: https://www.brainbashers.com/
+                  - title: "Krazydad (printable)"
+                    url: https://krazydad.com/
+              - title: World knowledge
+                color: 140 60 55
+                links:
+                  - title: "Worldle"
+                    url: https://worldle.teuteuf.fr/
+                  - title: "Globle"
+                    url: https://globle-game.com/
+                  - title: "Travle"
+                    url: https://travle.earth/
+                  - title: "Tradle"
+                    url: https://games.oec.world/en/tradle/
+                  - title: "WhereTaken"
+                    url: https://wheretaken.teuteuf.fr/
+                  - title: "TimeGuessr"
+                    url: https://timeguessr.com/
+                  - title: "Wikitrivia"
+                    url: https://wikitrivia.tomjwatson.com/
+                  - title: "Catfishing"
+                    url: https://catfishing.net/
+                  - title: "Redactle"
+                    url: https://redactle.net/
+                  - title: "Metazooa"
+                    url: https://metazooa.com/
+              - title: Words & French
+                color: 280 60 65
+                links:
+                  - title: "Wordle"
+                    url: https://www.nytimes.com/games/wordle/index.html
+                  - title: "Connections"
+                    url: https://www.nytimes.com/games/connections
+                  - title: "Strands"
+                    url: https://www.nytimes.com/games/strands
+                  - title: "Minute Cryptic"
+                    url: https://www.minutecryptic.com/
+                  - title: "Semantle"
+                    url: https://semantle.com/
+                  - title: "Contexto"
+                    url: https://contexto.me/
+                  - title: "Squaredle"
+                    url: https://squaredle.app/
+                  - title: "Waffle"
+                    url: https://wafflegame.net/daily
+                  - title: "Cémantix (FR)"
+                    url: https://cemantix.certitudes.org/
+                  - title: "SUTOM (FR)"
+                    url: https://sutom.nocle.fr/
+                  - title: "Le Mot (FR)"
+                    url: https://wordle.louan.me/
+              - title: Chess & code
+                color: 25 95 65
+                links:
+                  - title: "Lichess daily puzzle"
+                    url: https://lichess.org/training/daily
+                  - title: "Chess.com daily puzzle"
+                    url: https://www.chess.com/daily-chess-puzzle
+                  - title: "LeetCode"
+                    url: https://leetcode.com/problemset/
+                  - title: "Codewars"
+                    url: https://www.codewars.com/
+                  - title: "Advent of Code"
+                    url: https://adventofcode.com/
+                  - title: "Project Euler"
+                    url: https://projecteuler.net/
+                  - title: "Regex Crossword"
+                    url: https://regexcrossword.com/
+                  - title: "OverTheWire: Bandit"
+                    url: https://overthewire.org/wargames/bandit/
+                  - title: "Cryptopals"
+                    url: https://cryptopals.com/
+              - title: Memory & speed
+                color: 350 60 65
+                links:
+                  - title: "Anki (flashcards)"
+                    url: https://apps.ankiweb.net/
+                  - title: "Dual n-back"
+                    url: https://brainscale.net/app/dual-n-back/training
+                  - title: "Zetamac (mental maths)"
+                    url: https://arithmetic.zetamac.com/
+                  - title: "Human Benchmark"
+                    url: https://humanbenchmark.com/
+                  - title: "Set with Friends"
+                    url: https://setwithfriends.com/
+                  - title: "Freerice"
+                    url: https://freerice.com/
+
+      - size: small
+        widgets:
+          - type: custom-api
+            title: This week
+            cache: 5m
+            template: |
+              {{ $day := (offsetNow "-5h").Weekday.String }}
+              <ul class="list list-gap-10">
+                <li><div class="{{ if eq $day "Monday" }}color-primary{{ else }}color-highlight{{ end }}">Monday · Geography</div><div class="size-h6 color-subdue">Clues by Sam, Worldle, Connections</div></li>
+                <li><div class="{{ if eq $day "Tuesday" }}color-primary{{ else }}color-highlight{{ end }}">Tuesday · History</div><div class="size-h6 color-subdue">Slitherlink, TimeGuessr, Minute Cryptic</div></li>
+                <li><div class="{{ if eq $day "Wednesday" }}color-primary{{ else }}color-highlight{{ end }}">Wednesday · Economics</div><div class="size-h6 color-subdue">Murdle, Tradle, Cémantix (FR)</div></li>
+                <li><div class="{{ if eq $day "Thursday" }}color-primary{{ else }}color-highlight{{ end }}">Thursday · Biology</div><div class="size-h6 color-subdue">Nerdle, Metazooa, Strands</div></li>
+                <li><div class="{{ if eq $day "Friday" }}color-primary{{ else }}color-highlight{{ end }}">Friday · World map</div><div class="size-h6 color-subdue">Nonograms, Travle, Minute Cryptic</div></li>
+                <li><div class="{{ if eq $day "Saturday" }}color-primary{{ else }}color-highlight{{ end }}">Saturday · General knowledge</div><div class="size-h6 color-subdue">Pips, Catfishing, Semantle</div></li>
+                <li><div class="{{ if eq $day "Sunday" }}color-primary{{ else }}color-highlight{{ end }}">Sunday · Timelines</div><div class="size-h6 color-subdue">enclose.horse, Wikitrivia, SUTOM (FR)</div></li>
+              </ul>
+
+          - type: custom-api
+            title: Get more from it
+            cache: 24h
+            template: |
+              <ul class="list list-gap-10">
+                <li>Stop after the set. More rounds of one game mostly train that game.</li>
+                <li>When you miss one, read why, then write down one fact.</li>
+                <li>Review those facts on Sunday. Spaced recall is what makes them stick.</li>
+              </ul>
+
+  # ---------------------------------------------------------------------------
   # Homelab: repos, what runs here, community
   # ---------------------------------------------------------------------------
   - name: Homelab
