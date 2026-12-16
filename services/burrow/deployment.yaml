@@ -1,4 +1,5 @@
-# burrow: 2D digging and building game (repo Blacklotus89898/Burrow).
+# burrow: the arcade, own browser games behind one login: Burrow and Short Fuse
+# (repo Blacklotus89898/Burrow).
 # Recreate: one process holds the world in memory, so a rollout must not overlap pods.
 apiVersion: apps/v1
 kind: Deployment
@@ -32,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: burrow
-          image: ghcr.io/blacklotus89898/burrow:963ed7619e65016937fd78d81d6466171c44829a
+          image: ghcr.io/blacklotus89898/burrow:740d5a7d4d931b9df9c3b765f19e394905ed8802
           imagePullPolicy: IfNotPresent
           env:
             - name: BURROW_PASSWORD # shared with friends; see docs/index.md
@@ -46,7 +47,7 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
-          resources: # 8 players: 84 MB in the load test
+          resources: # 8 players in both games: 88 MB in the load test
             requests: {cpu: 50m, memory: 128Mi}
             limits: {cpu: "1", memory: 256Mi}
           startupProbe: # allow 5 minutes: slow disk

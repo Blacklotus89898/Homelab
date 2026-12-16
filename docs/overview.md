@@ -16,7 +16,7 @@ paging — where every component has to earn its disk.
 | Group | Services |
 |---|---|
 | Daily use | grove (habits, health, finance), paste (share files and snippets), linkding (bookmarks), mtl (Montréal transit and events), sprout (language learning) |
-| Media and games | kavita (books), audiobookshelf, romm (retro games), luanti (multiplayer game server), burrow (own browser game) |
+| Media and games | kavita (books), audiobookshelf, romm (retro games), luanti (multiplayer game server), burrow (own browser games) |
 | Automation | petal (pipelines), warden (alert investigation), tulip (paper trading) |
 | Platform | ArgoCD, Backstage, authentik, Istio gateway, VictoriaMetrics + Grafana, OpenObserve, ntfy, uptime-kuma, OpenCost |
 
