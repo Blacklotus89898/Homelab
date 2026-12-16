@@ -4,7 +4,9 @@
 # Same selectors as services/grove/networkpolicy.yaml (see the reasoning there).
 # Kubelet probes come from the node and are always accepted by kube-router.
 # Egress is untouched: the pod calls api.stm.info, www.stm.info,
-# www.donneesquebec.ca and gbfs.velobixi.com.
+# www.donneesquebec.ca and gbfs.velobixi.com, and for tech events and jobs:
+# api.lu.ma, luma.com, dev.events, www.meetup.com, raw.githubusercontent.com,
+# boards-api.greenhouse.io and api.ashbyhq.com.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
