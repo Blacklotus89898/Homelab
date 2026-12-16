@@ -1,7 +1,7 @@
 # mtl
 
 Montréal metro status, live STM buses, city events, BIXI stations and a bus + metro map.
-It feeds the Glance Montréal page (ADR 0013).
+It feeds the Glance Montréal page (ADR 0013), and tech events and open jobs for the Career page.
 
 | Field | Value |
 |---|---|
@@ -24,11 +24,15 @@ All open on the LAN through the gateway, no login (public transit data).
 | `/api/shapes` | metro + bus route lines, GeoJSON, ETag | 24 h |
 | `/api/bixi` | BIXI stations: bikes, e-bikes, docks (GBFS) | 60 s |
 | `/map?routes=24,80&bixi=1` | MapLibre map, route picker, legend; OpenFreeMap tiles | — |
-| `/events` | events calendar page | — |
+| `/events` | city events calendar page | — |
+| `/api/tech` | tech and startup events, next 12 months (Luma, Meetup, dev.events, confs.tech) | 6 h |
+| `/api/jobs?all=1` | open tech jobs (Simplify list, Greenhouse and Ashby boards); without `all=1`, the default role and level filter | 6 h |
+| `/tech`, `/jobs` | list + calendar pages, embedded in the Glance Career page; `?region=montreal&view=calendar` | — |
 | `/health`, `/metrics` | probes; Prometheus | — |
 
 Unavailable feeds return `{"available": false}`. A failed poll retries sooner
-than its interval (shapes 10 min, events 5 min).
+than its interval (shapes 10 min, events 5 min, tech and jobs 15 min). Tech and jobs have many
+upstreams: one that fails keeps its last good items and shows `ok: false` in `sources`.
 
 ## The STM key
 
@@ -50,7 +54,7 @@ PR, merge, then `kubectl -n mtl rollout restart deploy/mtl`.
 
 `mtl_feed_success_total{feed}`, `mtl_feed_failure_total{feed}`,
 `mtl_feed_last_success_timestamp_seconds{feed}` (feeds: metro, buses, events,
-shapes, bixi), `mtl_vehicles`, `mtl_http_requests_total{path}`.
+shapes, bixi, tech, jobs), `mtl_vehicles`, `mtl_http_requests_total{path}`.
 
 ## Who can reach the pod
 

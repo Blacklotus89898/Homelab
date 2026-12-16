@@ -534,6 +534,27 @@ pages:
                 title: MTL Blog
 
   # ---------------------------------------------------------------------------
+  # Career: tech events and open jobs, both pages of mtl. Each has its own
+  # Montréal / Remote / Elsewhere filter and a list / calendar switch; they open
+  # on Montréal here.
+  # ---------------------------------------------------------------------------
+  - name: Career
+    columns:
+      - size: full
+        widgets:
+          - type: iframe
+            title: Tech & startup events
+            title-url: https://mtl.lab.home/tech
+            source: https://mtl.lab.home/tech?region=montreal
+            height: 620
+
+          - type: iframe
+            title: Open jobs
+            title-url: https://mtl.lab.home/jobs
+            source: https://mtl.lab.home/jobs?region=montreal
+            height: 620
+
+  # ---------------------------------------------------------------------------
   # Brain: a short daily set that rotates by weekday, plus the full list.
   # Plain links only: the custom-api widgets have no url, so Glance fetches
   # nothing. The container clock is UTC; offsetNow "-5h" is Montréal winter time

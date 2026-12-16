@@ -1,4 +1,4 @@
-# mtl: Montréal metro status, live STM buses, city events, route shapes, BIXI
+# mtl: Montréal metro status, live STM buses, city and tech events, jobs, route shapes, BIXI
 # and a bus + metro map (source: github.com/Blacklotus89898/MTL-Events).
 # Upgrade: the repo's CI pushes :<sha> on main, then bump the image below in a PR.
 # Stateless, so RollingUpdate. No auth: public transit data, LAN only (ADR 0013).
@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mtl
-          image: ghcr.io/blacklotus89898/mtl:d66710f90e6c1a75f19f58ae3c9e8600666e32e9
+          image: ghcr.io/blacklotus89898/mtl:16cb6aadb916c375ea7c3539d0c2d8e1217dcad7
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
