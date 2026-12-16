@@ -1,0 +1,38 @@
+# Game traffic is UDP, so it skips the Istio gateway and authentik: players connect to
+# luanti.lab.home:30000 on the worker. Accounts are Luanti's own.
+apiVersion: v1
+kind: Service
+metadata:
+  name: luanti-game
+  namespace: luanti
+  labels:
+    app: luanti
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local # keep the player's address for the NetworkPolicy and logs
+  selector:
+    app: luanti
+  ports:
+    - name: game
+      port: 30000
+      targetPort: game
+      nodePort: 30000
+      protocol: UDP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: luanti-metrics
+  namespace: luanti
+  labels:
+    app: luanti
+    role: metrics
+spec:
+  type: ClusterIP
+  selector:
+    app: luanti
+  ports:
+    - name: metrics
+      port: 30000
+      targetPort: metrics
+      protocol: TCP

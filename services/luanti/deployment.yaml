@@ -1,0 +1,129 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: luanti
+  namespace: luanti
+  labels:
+    app: luanti
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: luanti
+  strategy:
+    type: Recreate # one writer on the world
+  template:
+    metadata:
+      labels:
+        app: luanti
+      annotations:
+        homelab/config-rev: "1"
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 120 # it saves the world on SIGTERM
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 30000 # minetest, from the image
+        runAsGroup: 30000
+        fsGroup: 30000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # VoxeLibre (game id mineclone2) is not in the image. Installed once per version.
+        - name: voxelibre
+          image: &image ghcr.io/luanti-org/luanti:5.18.1@sha256:266628af3ba1ddc0a5ed0fab9b3790ab1f80881f999531efd97166a7417de028
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: URL # VoxeLibre 0.92.4
+              value: https://cdn.content.luanti.org/uploads/3e11bd7181.zip
+            - name: SHA256
+              value: 6215d4da27900874959ff586fb266091be3d4161b9d4f5d27ce0d0cdc49f1af2
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              games=/var/lib/minetest/.minetest/games
+              [ "$(cat $games/.installed 2>/dev/null)" = "$SHA256" ] && exit 0
+              mkdir -p $games
+              rm -rf $games/.new $games/.installed
+              curl -fsSL --retry 5 -o /tmp/game.zip "$URL"
+              echo "$SHA256  /tmp/game.zip" | sha256sum -c -
+              unzip -q /tmp/game.zip -d $games/.new
+              rm -rf $games/mineclone2
+              mv $games/.new/mineclone2 $games/mineclone2
+              rmdir $games/.new
+              echo "$SHA256" > $games/.installed
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts: &mounts
+            - name: data
+              mountPath: /var/lib/minetest
+            - name: config
+              mountPath: /etc/luanti
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: luanti
+          image: *image
+          imagePullPolicy: IfNotPresent
+          args:
+            - --config
+            - /etc/luanti/minetest.conf
+            - --world
+            - /var/lib/minetest/world
+            - --gameid
+            - mineclone2
+            - --logfile
+            - "" # stdout only
+          env:
+            - name: HOME
+              value: /var/lib/minetest
+          ports:
+            - name: game
+              containerPort: 30000
+              protocol: UDP
+            - name: metrics
+              containerPort: 30000
+              protocol: TCP
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {cpu: "2", memory: 2Gi}
+          startupProbe: # allow 15 minutes: slow disk
+            tcpSocket:
+              port: metrics
+            periodSeconds: 10
+            failureThreshold: 90
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 6
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            periodSeconds: 15
+            timeoutSeconds: 10
+          securityContext: *locked
+          volumeMounts: *mounts
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: luanti-data
+        - name: config
+          configMap:
+            name: luanti-config
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

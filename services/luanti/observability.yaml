@@ -1,0 +1,34 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: luanti
+  namespace: luanti
+spec:
+  selector:
+    matchLabels:
+      app: luanti
+      role: metrics
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 60s
+---
+# Job front-doors feeds the 99%/30d SLO and burn-rate alerts
+# (infrastructure/blackbox-exporter/vmrule.yaml). It sees the server process, not the
+# UDP path players use.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: luanti-front-door
+  namespace: luanti
+spec:
+  jobName: front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: http_2xx
+  targets:
+    staticConfig:
+      targets:
+        - http://luanti-metrics.luanti.svc.cluster.local:30000/metrics
