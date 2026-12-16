@@ -1,6 +1,10 @@
 # Chat: private messages and video calls for family and friends
 
-Status: draft 1, waiting for approval. Approach A was chosen by the user on 2026-12-16.
+Status: approved 2026-12-16. The user wants chat first and calls as a possible second phase.
+
+- **Phase 1 (now):** Synapse, PostgreSQL, the HTTPS proxy, accounts, notifications.
+- **Phase 2 (when the user asks):** LiveKit, lk-jwt-service and the call test. It adds to phase 1
+  and replaces nothing. Ports UDP 30020 and TCP 30021 stay closed until then.
 
 ## Intent
 
@@ -34,7 +38,7 @@ for Synapse 1.167 or later, and depends on features that Synapse has.
 ## Design
 
 ```
-phone (WireGuard) --- TCP 30443 ---> Caddy --+--> Synapse --> PostgreSQL
+phone (WireGuard) --- TCP 30443 ---> nginx --+--> Synapse --> PostgreSQL
    Element X                                 +--> lk-jwt-service (call tickets)
       |                                      +--> LiveKit (call signalling)
       +------ UDP 30020 (TCP 30021) -------> LiveKit (sound and video)
@@ -45,7 +49,7 @@ phone (WireGuard) --- TCP 30443 ---> Caddy --+--> Synapse --> PostgreSQL
 | Synapse + PostgreSQL | accounts, rooms, encrypted messages and files |
 | LiveKit 1.14 | carries the calls; also 1-to-1 ones, so two phones never need to reach each other |
 | lk-jwt-service 0.11 | checks that a caller is in the room, then gives a ticket for LiveKit |
-| Caddy | HTTPS on the chat port, and nothing else behind it |
+| nginx | HTTPS on the chat port, and nothing else behind it |
 
 - **Address:** `https://chat.<domain>:30443`. A public DNS record points to `192.168.0.108`,
   because friends cannot reach the Pi-hole.
@@ -62,12 +66,14 @@ phone (WireGuard) --- TCP 30443 ---> Caddy --+--> Synapse --> PostgreSQL
 - **Call setup for clients:** Synapse lists LiveKit under `matrix_rtc.transports` in both the new
   and the old form, and serves OpenID checks without the federation API.
 - **Closed server:** federation off, sign-up off, URL previews off, usage reports off. The owner
-  creates accounts with one documented command and gives each person a first password.
+  creates accounts with one documented command and gives each person a long random password.
+  Element X probably cannot change it without Matrix Authentication Service; the owner can reset it.
 - **Uploads:** 50 MB per file, 20 Gi volume.
 - **Cluster:** golden path in namespace `chat`, not in the mesh, memory limits about 2.5 GiB in total.
 - **Outbound:** only HTTPS to the push gateway, and DNS. Everything else is denied. Inside the
   namespace, only the connections in the drawing plus LiveKit's webhook to lk-jwt-service.
-- **Alerts:** chat page down, LiveKit down, certificate close to expiry, volume over 80%.
+- **Alerts:** chat page down, certificate close to expiry; LiveKit down in phase 2. The existing
+  worker disk alert covers the volumes, because local-path volumes have no size of their own.
 
 ## What stays visible, even with encryption
 
@@ -84,10 +90,10 @@ phone (WireGuard) --- TCP 30443 ---> Caddy --+--> Synapse --> PostgreSQL
 - Each person must save a recovery key. Without it, a new phone cannot read old messages, and
   the owner cannot help.
 
-## First: a throwaway test
+## Start of phase 2: a throwaway test
 
 Calls on self-hosted servers are the main risk. An open report (element-x-android #8381) describes
-our case: calls fail when both phones are on the server's own network. So before the real build:
+our case: calls fail when both phones are on the server's own network. So before LiveKit goes to the cluster:
 
 1. Run the four parts in Docker on the desktop, with a `lab.home` certificate and test accounts.
 2. Call between two devices: both on Wi-Fi, one on WireGuard over mobile data, then both on WireGuard.
@@ -104,15 +110,15 @@ the choice of approach.
 
 ## Done when
 
-- Two people on WireGuard, on an iPhone and an Android phone, write, send a photo and make a
-  10-minute video call. A locked phone rings.
-- A call with three people works.
+- Phase 1: two people on WireGuard, on an iPhone and an Android phone, write and send a photo. A
+  locked phone shows a notification.
+- Phase 2: they make a 10-minute video call, a locked phone rings, and a call with three people works.
 - From a friend's VPN profile, no other port or `*.lab.home` app answers.
 - A stranger cannot sign up, and the server talks to no other Matrix server.
 - After a restart, all messages and files are still there.
 
 ## Builder's calls
 
-- Synapse over Continuwuity, Caddy, port numbers, sizes and limits.
+- Synapse over Continuwuity, nginx, port numbers, sizes and limits.
 - Password login, without Matrix Authentication Service. Logging in by QR code is therefore not available.
 - Element Web for computers comes later, if somebody asks.
