@@ -10,3 +10,10 @@ misconfigurations:
       and its install sits inside that home (measured 2026-12-07; read-only
       broke the login, #99/#102). Reason and containment in the comment at
       readOnlyRootFilesystem in services/tulip/deployment.yaml.
+  - id: KSV-0109
+    paths:
+      - "services/luanti/configmap.yaml"
+    statement: >-
+      False positive: matches the setting name disallow_empty_password, whose
+      value is true. The file holds no secret; players' passwords are only in
+      the world folder.

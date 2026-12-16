@@ -1,0 +1,23 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: luanti
+  description: "Luanti multiplayer server (VoxeLibre)"
+  links:
+    - url: https://www.luanti.org/downloads/
+      title: Get the Luanti app
+    - url: https://docs.luanti.org
+      title: Luanti docs
+  annotations:
+    argocd/app-name: luanti
+    backstage.io/kubernetes-namespace: luanti
+    backstage.io/kubernetes-label-selector: app=luanti
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/luanti
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab

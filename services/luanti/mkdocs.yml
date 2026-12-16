@@ -1,0 +1,5 @@
+site_name: luanti
+site_description: "Luanti multiplayer server"
+docs_dir: docs
+plugins:
+  - techdocs-core

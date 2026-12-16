@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: luanti-config
+  namespace: luanti
+data:
+  # The pod does not restart when this changes: bump config-rev in deployment.yaml.
+  minetest.conf: |
+    server_name = Homelab
+    server_announce = false
+    name = blacklotus
+    port = 30000
+    ipv6_server = false
+    max_users = 8
+    disallow_empty_password = true
+    enable_pvp = true
+    enable_damage = true
+    creative_mode = false
+    prometheus_listener_address = 0.0.0.0:30000

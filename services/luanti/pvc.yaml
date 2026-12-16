@@ -1,0 +1,13 @@
+# World, player accounts and the VoxeLibre game files, on the worker's disk.
+# local-path does NOT enforce the size.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: luanti-data
+  namespace: luanti
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi

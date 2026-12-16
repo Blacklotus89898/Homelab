@@ -242,6 +242,8 @@ pages:
                     url: https://paste.lab.home/
                   - title: Games
                     url: https://games.lab.home/
+                  - title: Luanti (how to join)
+                    url: https://backstage.lab.home/docs/default/component/luanti
                   - title: Martlet
                     url: https://martlet-brown.vercel.app/
                   - title: STM service status
