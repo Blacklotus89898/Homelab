@@ -58,11 +58,10 @@ No guest access.
 
 ## Catalog
 
-Entities are loaded from two sources:
-1. `catalog/all.yaml` in this repo (via `raw.githubusercontent.com`)
-2. GitHub org auto-discovery — scans `Blacklotus89898/*` for `catalog-info.yaml` every 30 minutes
+The locations are set in `apps/backstage/values.yaml`. The main one is the wildcard `catalog/components/*.yaml`.
+There is no GitHub auto-discovery (removed 2026-10-14), and `catalog/all.yaml` is not used.
 
-To add a new entity manually, add a file to `catalog/components/` and register it in `catalog/all.yaml`.
+To add an entity, add a file to `catalog/components/`. Backstage picks it up on its next refresh.
 
 ## ArgoCD integration
 

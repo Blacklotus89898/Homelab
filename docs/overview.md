@@ -47,6 +47,7 @@ The full list with addresses is in the [README](../README.md#service-urls).
   tracked open security items pending rotate-and-seal (see README §OpenObserve).
 - **LAN and WireGuard only**: web apps go through the gateway at `*.lab.home` (ADR 0009). Older
   NodePorts still work. Luanti needs one, because game traffic is UDP, and Burrow and chat have one for friends on WireGuard.
+  The two public websites (repo `lotus-sites`) run on Cloudflare, so they open no port here.
 
 ## Non-goals
 
