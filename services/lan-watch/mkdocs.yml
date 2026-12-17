@@ -1,0 +1,5 @@
+site_name: lan-watch
+site_description: "Alerts when an unknown device joins the home network"
+docs_dir: docs
+plugins:
+  - techdocs-core

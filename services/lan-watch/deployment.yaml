@@ -1,0 +1,80 @@
+# Pushes to ntfy when a device that was never seen before appears on the LAN.
+# Needs the node's own network (ARP doesn't reach pods) and NET_RAW (raw ARP frames).
+# It opens no port. NetworkPolicy doesn't apply to pods on the host network.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lan-watch
+  namespace: lan-watch
+  labels:
+    app: lan-watch
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: lan-watch
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: lan-watch
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet # to find ntfy
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-01
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: lan-watch
+          image: python:3.13-alpine@sha256:8451adc2cf05f2fb0c76ef80e3a9f9b6866b1d20137f6d39e9dc955c41cb7f56
+          command: [python, -u, /app/lan_watch.py]
+          env:
+            - {name: IFACE, value: enp6s18}
+            - {name: SUBNET, value: 192.168.0.0/24}
+            - {name: GATEWAY, value: 192.168.0.1}
+            - {name: NTFY_URL, value: "http://ntfy.monitoring.svc.cluster.local"}
+            - {name: NTFY_TOPIC, value: security}
+          resources: # measured 16Mi
+            requests: {cpu: 10m, memory: 24Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          # The file is touched on every ARP message heard. The whole LAN is asked every
+          # 5 minutes, so 15 minutes of silence means it is deaf.
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'test -n "$(find /tmp/alive -mmin -15)"']
+            initialDelaySeconds: 10
+            periodSeconds: 60
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [sh, -c, 'test -n "$(find /tmp/alive -mmin -15)"']
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            failureThreshold: 5
+            timeoutSeconds: 5
+          securityContext:
+            runAsUser: 0 # an added capability only works for root here
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+              add: [NET_RAW]
+          volumeMounts:
+            - {name: code, mountPath: /app, readOnly: true}
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: code
+          configMap:
+            name: lan-watch-code
+        - name: data
+          persistentVolumeClaim:
+            claimName: lan-watch-data
+        - name: tmp
+          emptyDir: {sizeLimit: 1Mi}

@@ -1,0 +1,24 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: lan-watch
+  description: "Alerts when an unknown device joins the home network"
+  links:
+    - url: https://backstage.lab.home/docs/default/component/lan-watch
+      title: What to do when it alerts
+  annotations:
+    argocd/app-name: lan-watch
+    backstage.io/kubernetes-namespace: lan-watch
+    backstage.io/kubernetes-label-selector: app=lan-watch
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/lan-watch
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "false"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - security
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab
