@@ -16,4 +16,8 @@ data:
     enable_pvp = true
     enable_damage = true
     creative_mode = false
+    # Do not wait for the disk on every save. Waiting stopped the game for seconds on the
+    # worker's slow disk (2026-12-16). The price: a power cut or a VM crash can damage the
+    # world. A restart of the pod is safe. See docs/index.md for a copy.
+    sqlite_synchronous = 0
     prometheus_listener_address = 0.0.0.0:30000
