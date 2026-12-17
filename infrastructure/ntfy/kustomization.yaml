@@ -3,5 +3,6 @@ kind: Kustomization
 
 resources:
   - configmap.yaml
+  - sealed-auth.yaml
   - deployment.yaml
   - service.yaml
