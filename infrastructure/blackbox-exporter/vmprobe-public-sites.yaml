@@ -1,0 +1,20 @@
+# The two public websites (repo lotus-sites), hosted on Cloudflare, not here.
+# The shared rules in vmrule.yaml cover every probe: down, burn rate, slow, certificate.
+# Both sites and chat-public down together usually means the home internet is out.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: public-sites
+  namespace: monitoring
+spec:
+  jobName: public-sites
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: http_2xx # checks the certificate against the public CAs
+  targets:
+    staticConfig:
+      targets:
+        - https://blacklotus89898.ca
+        - https://portfolio.blacklotus89898.ca

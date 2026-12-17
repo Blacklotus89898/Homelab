@@ -8,6 +8,7 @@ resources:
   - service.yaml
   - vmprobe.yaml
   - vmprobe-gateway.yaml
+  - vmprobe-public-sites.yaml
   - vmprobe-staging.yaml
   - vmrule.yaml
   - vmrule-staging.yaml
