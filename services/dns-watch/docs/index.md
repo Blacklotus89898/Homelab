@@ -29,6 +29,11 @@ starts with `ip-` has no known MAC address. Restarting within 10 minutes of a pu
 
 The same device and site are reported once a day.
 
+## Exempt addresses
+
+`EXEMPT_IPS` in `deployment.yaml` (now `192.168.0.103`, a work laptop) is never reported. Pi-hole still
+blocks dangerous sites for it, if it uses Pi-hole.
+
 ## What it can't see
 
 - Devices that don't use Pi-hole: own DNS settings, DNS over HTTPS in a browser, iCloud Private

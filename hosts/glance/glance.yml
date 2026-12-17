@@ -1123,9 +1123,6 @@ pages:
               - url: https://blog.bytebytego.com/feed
                 title: ByteByteGo
 
-          # Removed earlier: iframe http://agent.home/auth — the agent/Ollama
-          # host (192.168.0.103) is offline; re-add when it is back.
-
       - size: small
         widgets:
           - type: rss

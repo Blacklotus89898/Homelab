@@ -37,6 +37,7 @@ spec:
             - name: PIHOLE_APP_PASSWORD
               valueFrom:
                 secretKeyRef: {name: dns-watch-pihole, key: app-password}
+            - {name: EXEMPT_IPS, value: 192.168.0.103} # work laptop; more than one: separate with spaces
             - {name: NTFY_URL, value: "http://ntfy.monitoring.svc.cluster.local"}
             - {name: NTFY_TOPIC, value: security}
           resources: # measured 17Mi

@@ -18,6 +18,7 @@ PASSWORD = os.environ["PIHOLE_APP_PASSWORD"]
 NTFY_URL = os.environ["NTFY_URL"]
 TOPIC = os.environ.get("NTFY_TOPIC", "security")
 MARK = os.environ.get("LIST_MARK", "security")  # in the comment of the Pi-hole list
+EXEMPT = set(os.environ.get("EXEMPT_IPS", "").split())  # these devices are never reported
 POLL_SECONDS = int(os.environ.get("POLL_SECONDS", "60"))
 QUIET_SECONDS = 24 * 3600  # the same device and site: one push a day
 LOOP = pathlib.Path("/tmp/loop")  # touched every round: the program runs
@@ -66,13 +67,15 @@ def blocked_since(since):
     for status in ("GRAVITY", "GRAVITY_CNAME"):
         answer = pihole(f"/queries?from={int(since)}&status={status}&length=5000")
         for q in answer["queries"]:
-            if q["time"] > since:
+            if q["time"] > since and q["client"]["ip"] not in EXEMPT:
                 yield q
 
 
 def new_devices(since, told):
     """Devices that Pi-hole saw for the first time after `since`. Pi-hole keeps the list."""
     for d in pihole("/network/devices?max_devices=1000&max_addresses=3")["devices"]:
+        if EXEMPT & {x["ip"] for x in d["ips"]}:
+            continue
         if d["interface"] != "lo" and d["firstSeen"] > since and d["hwaddr"] not in told:
             yield d
 
