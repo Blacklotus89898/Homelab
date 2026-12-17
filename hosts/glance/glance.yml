@@ -347,6 +347,9 @@ pages:
               - title: Infra & Network
                 color: 190 70 55
                 links:
+                  - title: Router
+                    url: http://192.168.0.1:8080/
+                    icon: si:tplink
                   - title: Proxmox
                     url: https://192.168.0.115:8006/
                     icon: si:proxmox
