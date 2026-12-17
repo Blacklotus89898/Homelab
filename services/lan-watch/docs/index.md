@@ -24,6 +24,9 @@ A device is reported once and then counts as known. To see the list:
 
 ## What it can't see
 
+- Now and then a device for a while: on 2026-12-17 it found a Wi-Fi laptop 30 minutes late, although
+  the laptop was online. Cause unknown; scan speed was ruled out. dns-watch also reports new
+  devices, as soon as they use Pi-hole.
 - A device that copies the MAC address of one it already knows.
 - Other networks: the VPN, the isolated lab, a guest Wi-Fi.
 - What devices do. It only sees that they are there.

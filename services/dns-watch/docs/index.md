@@ -4,6 +4,10 @@ Pushes to the ntfy topic `security` when a device looks up a site that is known 
 phishing or remote control of infected devices. Pi-hole blocks the lookup; this says **which
 device asked**. Ads and trackers are ignored.
 
+It also pushes **New device seen by Pi-hole** when a device uses Pi-hole for the first time. That is a
+second pair of eyes for lan-watch, so a new device often gives two pushes. A device whose address
+starts with `ip-` has no known MAC address. Restarting within 10 minutes of a push can repeat it.
+
 ## Set up in Pi-hole (http://192.168.0.53/admin)
 
 1. **Lists:** add this address as a blocklist, with the comment `security`. The comment is the mark
