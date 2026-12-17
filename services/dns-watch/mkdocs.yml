@@ -1,0 +1,5 @@
+site_name: dns-watch
+site_description: "Alerts when a device looks up a known dangerous site"
+docs_dir: docs
+plugins:
+  - techdocs-core

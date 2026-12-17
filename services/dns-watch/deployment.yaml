@@ -1,0 +1,71 @@
+# Asks Pi-hole once a minute which lookups it blocked, and pushes the ones that are on a
+# list marked "security". Reads only; it keeps nothing on disk.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dns-watch
+  namespace: dns-watch
+  labels:
+    app: dns-watch
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: dns-watch
+  strategy:
+    type: Recreate # two would push everything twice
+  template:
+    metadata:
+      labels:
+        app: dns-watch
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: dns-watch
+          image: python:3.13-alpine@sha256:8451adc2cf05f2fb0c76ef80e3a9f9b6866b1d20137f6d39e9dc955c41cb7f56
+          command: [python, -u, /app/dns_watch.py]
+          env:
+            - {name: PIHOLE_URL, value: "http://192.168.0.53"}
+            - name: PIHOLE_APP_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: dns-watch-pihole, key: app-password}
+            - {name: NTFY_URL, value: "http://ntfy.monitoring.svc.cluster.local"}
+            - {name: NTFY_TOPIC, value: security}
+          resources: # measured 17Mi
+            requests: {cpu: 10m, memory: 24Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          # Not ready: Pi-hole doesn't answer, the password is wrong, or no list is marked.
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'test -n "$(find /tmp/working -mmin -10)"']
+            initialDelaySeconds: 10
+            periodSeconds: 60
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [sh, -c, 'test -n "$(find /tmp/loop -mmin -10)"']
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {name: code, mountPath: /app, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: code
+          configMap:
+            name: dns-watch-code
+        - name: tmp
+          emptyDir: {sizeLimit: 1Mi}
