@@ -20,13 +20,14 @@ roadmap, not here.
 | Install media | `debian-12.11.0-amd64-netinst.iso` | same |
 
 MAC addresses are kept so Pi-hole/router DHCP reservations for .112/.108 keep
-matching. Both disks live on `hard_drive` (the single 2 TB SMR disk at ~94%) —
+matching. Both disks live on `hard_drive` (the single 2 TB SMR disk, 10% full on 2026-12-17) —
 the main hardware risk in the review.
 
 ## Host boot behaviour (2026-10-28, pre-outage audit)
 
-Changed 2026-12-17: CT 133 (portainer) destroyed; VM 106 (kali) shut down, `onboot=0`. Kali stays off until
-the isolated lab exists (ADR 0012, not built yet), because it has a direct connection to the home LAN.
+Changed 2026-12-17: CT 133 (portainer) destroyed; VM 106 (kali) moved to the isolated lab
+(ADR 0012): one NIC on `vmbr4`, behind VM 110 (`opnsense-lab`, 2 GiB). Both have `onboot=0`; after a
+restart, start 110 first, then 106.
 
 Every **running** guest has `onboot=1`: VMs 100, 101 (ubuntu22), 104; CTs 105, 107 (pihole, `startup: order=1,up=15`), 108, 109, 112 (smb), 113, 114, 116 (glance), 120 (npm), 125, 127, 134 (immich), 135 (vault). Stopped guests are left as they are. Disk cache is the default (no `cache=`) on every disk, which is crash-safe.
 

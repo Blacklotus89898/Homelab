@@ -124,8 +124,9 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
     - [ ] OpenObserve → VictoriaLogs (one metrics+logs vendor, removes a 20Gi PVC and the plaintext creds)
     - [ ] ADR 0009 next phases: STRICT mTLS per namespace, default-deny AuthorizationPolicies, waypoint for L7
     - [ ] Worker disk 76% after the retirement + image prune (10-24) — each Backstage release adds a large image; watch the trend
-    - [ ] Isolated security lab for Kali and Hack The Box (ADR 0012, steps in the KB `runbooks/security-lab.md`): not built yet; Kali stays off until then
-    - [ ] Proxmox (user): CT rootfs near full (jellyfin 99.8%, npm 96.6%), VLAN firewall drift, SMR `hard_drive` 94% holding both k3s VM disks
+    - [x] Isolated security lab, stage 1: Kali behind its own firewall, for Hack The Box (ADR 0012) ✅ 2026-12-17
+    - [ ] Security lab, stage 2: own vulnerable targets such as Juice Shop, without internet (KB `runbooks/security-lab.md`)
+    - [ ] Proxmox (user): CT rootfs near full (jellyfin 99.8%, npm 96.6%), VLAN firewall drift, SMR `hard_drive` holding both k3s VM disks (10% full on 2026-12-17, after the media move)
   - Warden (ADR 0011 — read-only incident-investigation agent)
     - [x] Phase 1a ✅ 2026-10-28: alert → evidence bundle → journal + ntfy `warden`, no model (Warden f601223; Homelab 6a6ca76)
     - [x] `/services` view: golden signals + Uptime Kuma per service (2026-11-24, ADR 0011 amendment)
