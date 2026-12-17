@@ -246,8 +246,9 @@ Sealing these three Backstage secrets into git would remove them from this list.
   `kubectl -n cert-manager get secret lab-root-ca -o jsonpath='{.data.ca\.crt}' | base64 -d > lab-root-ca.crt`
   → Windows `certutil -addstore -user Root lab-root-ca.crt`; phone and Firefox import it themselves.
   Also copy it to Glance (`hosts/README.md`).
-- **ntfy on the phone:** subscribe to `homelab-alerts`, `warden`, `tulip-approvals` at
-  http://192.168.0.108:30310.
+- **ntfy on the phone:** add the server http://192.168.0.108:30310 with the user `phone`, then
+  subscribe to `homelab-alerts`, `security`, `warden`, `tulip-approvals`, and `grove` or `petal`
+  if wanted. lan-watch starts with an empty list and sends one push with every device.
 - **Tulip:** the paper book restarts from 10,000 CAD (its journal PVC is gone); shadow books
   restart their common start date.
 
