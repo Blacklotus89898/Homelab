@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: ntfy-auth
+  namespace: monitoring
+spec:
+  encryptedData:
+    NTFY_AUTH_USERS: AgA0naGblwBrr8lw1l9VGTSANPUacsjdwSOT56q5PK3Awp0tfIcJoOmFzMFh+141Rs9OtcAdirBfcLGGiR0Xztl4Vyow0fhCPOGTCWQImhjCy3f5v5vV86FKBgLf1Oq3KA3ZWg9w6us3v1wDyFt81k+hhyfF/rUA78iVod4rie1Mib0Yi2bS1pIqqcHaApqsK4DTQpyMICU67YPWfE5shCtwwKVdryup2KrvgNt2JN/qEEDGRiiaV+sP31wkFYD3OIWT3s5IEv2zIDd1TRhi3tbfWE7+VNB42dDi4XP92I6adJj0bVn/I4mmqKBgc/H/bRMqBk2fkoorKTJ5+W6zRV+ubkuphK+VkgYRO02erlj+l3LjAHYjv9U4OpBWxOkxC9t79RD14blveJwJvjgOhfsFaTwDldB77T2/7Z4Go/guxEH3fEzbwV5GtufSyDcbgKnVyCuwGd+EmXjOXqdR9cP5P0DhhWwyjoB3fs+QD4k+2UCy/upwjeHilZym+58+BBYk+ZJSbfpcUdfUBxBjf9jp4KAdOnI5SEgn499c0MIKwpKg3b+VRS5DxMsFv5BgPdOIR0kp1agg47KA5ErVGLvD3/bX1hVeDgcyE+YxMewIN5aWSSR7Q8JDa24OX8kfbKp5ktRmCHvYwe4M8O0A775szuyXrpPf0OXiTqxJt14JOfJnRFiqKwwQDChNyTEyU458jL+QxcjuikJtgkaiqACWUvE+c6ELGRenf/a870S+60fWuHpF3SxYelwgJExGxZP9xamIjRGGbSn28l7k2bOm1rI9DDQa3Q==
+  template:
+    metadata:
+      name: ntfy-auth
+      namespace: monitoring

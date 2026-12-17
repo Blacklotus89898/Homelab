@@ -261,8 +261,8 @@ survives a cluster rebuild, but not a host loss.
 
 ### Floaters (decide, don't restore)
 
-Live-only and never in git: juice-shop (:30001), portainer-agent (:9001), and the whole
-**paperless** namespace (scaled to 0, 6 PVCs). Adopt them into git or let them go.
+Live-only and never in git: the whole **paperless** namespace (scaled to 0, 6 PVCs). Adopt it
+into git or let it go.
 
 ## Phase 9: devices, workstation, sibling repos
 
