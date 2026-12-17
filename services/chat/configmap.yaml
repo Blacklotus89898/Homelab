@@ -41,7 +41,7 @@ data:
     # WireGuard may show everybody as one address, so the address limit is wide and the
     # limit per person stops guessing.
     rc_login:
-      address: {per_second: 0.05, burst_count: 20}
+      address: {per_second: 0.5, burst_count: 60}
       account: {per_second: 0.05, burst_count: 10}
       failed_attempts: {per_second: 0.02, burst_count: 5}
     rc_message: {per_second: 1, burst_count: 30}
@@ -84,6 +84,8 @@ data:
         proxy_set_header X-Forwarded-For $remote_addr; # replaces what the client sent
 
         # Only what the apps need. The admin and server-to-server paths stay closed.
+        # "location" compares the decoded path, but Synapse gets the raw one: check that too.
+        if ($request_uri !~ "^/(_matrix/client/|_matrix/media/|_synapse/client/|\.well-known/matrix/client|health)") { return 404; }
         location /_matrix/client/ { proxy_pass http://synapse:8008; }
         location /_matrix/media/ { proxy_pass http://synapse:8008; }
         location /_synapse/client/ { proxy_pass http://synapse:8008; }

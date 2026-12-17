@@ -49,8 +49,9 @@ Nobody can sign up by themselves. After five wrong passwords, that person has to
 
 ## Operations
 
-**There is no backup.** Messages and photos are on the worker's disk, next to the keys
-on each phone. Losing the disk loses the chat history that is not on a phone.
+**There is no backup.** Accounts, encrypted messages and photos are only on the worker's
+disk; the keys to read them are on the phones. Losing the disk loses the accounts and
+all history that is not on a phone.
 
 ```bash
 kubectl -n chat get pods,certificate
@@ -59,7 +60,7 @@ tools/chat/local.sh up      # the same server on this computer, then: test, down
 ```
 
 - **Settings:** change `configmap.yaml`, test it locally, and raise `homelab.io/config` in
-  `synapse.yaml` or `nginx.yaml`; a pod reads its settings only at its start.
+  `synapse.yaml` or `nginx.yaml`, so that the pod restarts with the new settings.
 - **Upgrade:** read the [upgrade notes](https://element-hq.github.io/synapse/latest/upgrade),
   change the image in `synapse.yaml` and `tools/chat/local.sh`, and run the local test.
   Synapse may change the database, so going back can fail. PostgreSQL stays on 17: a new

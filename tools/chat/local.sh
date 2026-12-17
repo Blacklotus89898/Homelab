@@ -102,7 +102,9 @@ from smoke import Server, check
 s = Server("https://web:8443", True)
 got = [s.login("test1", "wrong")[0] for _ in range(10)]
 check("ten wrong passwords: that person must wait", got[0] == 403 and got[-1] == 429, got)
-check("another person at the same address can log in", s.login("test2", os.environ["CHAT_PW2"])[0] == 200)
+for i in range(30):
+    s.login("test1", "wrong")
+check("40 tries by one person: another at the same address can log in", s.login("test2", os.environ["CHAT_PW2"])[0] == 200)
 PY
   client <<'PY'
 from smoke import Server, check
@@ -115,7 +117,7 @@ def forged(i):
         return urllib.request.urlopen(r, context=s.ctx).status
     except urllib.error.HTTPError as e:
         return e.code
-got = [forged(i) for i in range(40)]
+got = [forged(i) for i in range(100)]
 check("a forged address does not escape the limit", 429 in got, got)
 PY
 

@@ -131,6 +131,10 @@ def main():
     check("a stranger cannot sign up", status == 403, (status, out))
     for path in ("/_synapse/admin/v1/server_version", "/_matrix/federation/v1/version", "/_matrix/key/v2/server"):
         check("closed: " + path, s.call("GET", path, token=t1)[0] == 404, s.call("GET", path, token=t1))
+    # nginx compares the decoded path but passes on the raw one; its own 404 is not JSON.
+    sneaky = "/_synapse/admin/v2/users/x" + "%2f.." * 5 + "%2f_matrix%2fclient%2fx"
+    got = s.call("GET", sneaky, token=t1)
+    check("closed: the admin path behind an encoded path", got[0] == 404 and not isinstance(got[1], dict), got)
 
     for token in (t1, t2):
         s.call("POST", CLIENT + "/logout", {}, token)

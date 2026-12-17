@@ -93,10 +93,12 @@ def main():
 
     where = shlex.split(os.environ.get("CHAT_EXEC", "kubectl -n chat exec -i deploy/synapse --"))
     program = "import json\njob = json.loads(%r)\n%s" % (json.dumps(job), REMOTE)
-    if subprocess.run(where + ["python", "-"], input=program.encode()).returncode:
-        sys.exit(1)
+    failed = subprocess.run(where + ["python", "-"], input=program.encode()).returncode
     if a.do in ("add", "reset"):
         print("password: " + job["password"])
+    if failed:
+        sys.exit("That failed, and the password is probably not valid. If the connection broke, the "
+                 "change may have been made: try the password, or run reset.")
 
 
 if __name__ == "__main__":
