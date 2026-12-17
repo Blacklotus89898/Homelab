@@ -12,6 +12,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | authentik | digest | yes | git | https://auth.lab.home |
 | backstage | CI sha tag | yes | git | https://backstage.lab.home |
 | burrow | commit-sha tag | yes | git | https://burrow.lab.home, http://192.168.0.108:30010 |
+| chat | `v1.167.0` + digest | yes | git (messages: no backup) | https://chat.blacklotus89898.ca:30020 |
 | grove | commit-sha tag | yes | git | https://grove.lab.home |
 | heartbeat | `alpine/git:2.54.0` | n/a (is the dead-man switch) | git | - |
 | jenkins | retired 2026-10-23 (ADR 0010) | - | git (`archive/apps/`) | - |

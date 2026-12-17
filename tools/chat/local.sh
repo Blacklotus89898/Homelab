@@ -94,6 +94,7 @@ client() { # run Python against the server from a fresh container, so with its o
 
 check() {
   smoke | tee "$DIR/smoke.txt"
+  CHAT_EXEC="docker exec -i $N-synapse" PYTHONDONTWRITEBYTECODE=1 python tools/chat/test_people.py
 
   client <<'PY'
 import os

@@ -7,8 +7,7 @@ metadata:
   name: letsencrypt-dns
 spec:
   acme:
-    # Staging first: its certificates are not trusted, but mistakes do not use up the limits.
-    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    server: https://acme-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
       name: letsencrypt-dns-account
     solvers:
