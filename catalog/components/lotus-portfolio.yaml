@@ -1,0 +1,22 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: lotus-portfolio
+  description: "Portfolio website, hosted on Cloudflare (not on the cluster)"
+  links:
+    - url: https://portfolio.blacklotus89898.ca
+      title: Website
+    - url: https://github.com/Blacklotus89898/lotus-sites
+      title: Source
+  annotations:
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
+    github.com/project-slug: Blacklotus89898/lotus-sites
+  tags:
+    - website
+    - cloudflare
+spec:
+  type: website
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab
