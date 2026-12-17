@@ -23,6 +23,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | ntfy | `v2.28.0` | yes | git | https://ntfy.lab.home |
 | opencanary | digest | no (a probe would be an alert) | git | decoy ports on 192.168.0.108 |
 | lan-watch | digest | no (no page to probe) | git | host network, no port |
+| dns-watch | digest | no (no page to probe) | git | reads Pi-hole, no port |
 | opencost | chart `2.5.32` | yes | git | https://opencost.lab.home |
 | openobserve | `v0.14.6` | no | git | :30500 |
 | paperless | no (deprecated) | no | git (PVs = accepted loss) | - |
