@@ -169,6 +169,10 @@ pages:
                 url: https://burrow.lab.home/
                 check-url: https://burrow.lab.home/health
                 icon: mdi:bomb
+              - title: Chat # used from the Element X app; its own address has no page, so link the guide
+                url: https://backstage.lab.home/docs/default/component/chat
+                check-url: https://chat.blacklotus89898.ca:30020/health
+                icon: si:matrix
               - title: OpenCost
                 url: https://opencost.lab.home/
                 icon: si:kubernetes
@@ -212,6 +216,9 @@ pages:
               - title: Blacklotus
                 url: https://blacklotus89898.ca
                 icon: si:linux
+              - title: Portfolio
+                url: https://portfolio.blacklotus89898.ca
+                icon: mdi:briefcase
               - title: PeakForm
                 url: https://peakformtest.vercel.app
                 icon: si:vercel
@@ -256,6 +263,8 @@ pages:
                     url: https://grove.lab.home/
                   - title: Paste
                     url: https://paste.lab.home/
+                  - title: Chat (how to join)
+                    url: https://backstage.lab.home/docs/default/component/chat
                   - title: Martlet
                     url: https://martlet-brown.vercel.app/
                   - title: STM service status
