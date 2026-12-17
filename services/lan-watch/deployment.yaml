@@ -38,6 +38,7 @@ spec:
             - {name: IFACE, value: enp6s18}
             - {name: SUBNET, value: 192.168.0.0/24}
             - {name: GATEWAY, value: 192.168.0.1}
+            - {name: EXEMPT_IPS, value: 192.168.0.103} # work laptop; more than one: separate with spaces
             - {name: NTFY_URL, value: "http://ntfy.monitoring.svc.cluster.local"}
             - {name: NTFY_TOPIC, value: security}
           resources: # measured 16Mi

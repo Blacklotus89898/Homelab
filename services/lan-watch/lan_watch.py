@@ -19,6 +19,7 @@ SUBNET = ipaddress.ip_network(os.environ["SUBNET"])
 GATEWAY = os.environ["GATEWAY"]
 NTFY_URL = os.environ["NTFY_URL"]
 TOPIC = os.environ.get("NTFY_TOPIC", "security")
+EXEMPT = set(os.environ.get("EXEMPT_IPS", "").split())  # never asked; only heard
 STATE = pathlib.Path(os.environ.get("STATE", "/data/known.json"))
 ALIVE = pathlib.Path(os.environ.get("ALIVE", "/tmp/alive"))
 SWEEP_SECONDS = int(os.environ.get("SWEEP_SECONDS", "300"))
@@ -130,7 +131,7 @@ def main():
     while True:
         now = time.monotonic()
         if now >= next_sweep:
-            targets = [str(h) for h in SUBNET.hosts() if str(h) != own_ip]
+            targets = [str(h) for h in SUBNET.hosts() if str(h) not in EXEMPT | {own_ip}]
             next_sweep = now + SWEEP_SECONDS
         if targets:  # about 100 requests a second
             sock.send(arp_request(own_mac, own_ip, targets.pop()))

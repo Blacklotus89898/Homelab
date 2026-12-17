@@ -6,7 +6,7 @@ the `home` and `lan` zones here (`infrastructure/coredns-custom`).
 
 | File | What | Source |
 |---|---|---|
-| `dns-hosts.txt` | 35 A records (UI: Settings → Local DNS → DNS Records) | `dns.hosts`, hand-kept |
+| `dns-hosts.txt` | 32 A records (UI: Settings → Local DNS → DNS Records) | `dns.hosts`, hand-kept |
 | `dnsmasq-lines.txt` | `address=/lab.home/192.168.0.108` wildcard | `misc.dnsmasq_lines`, hand-kept |
 | `pihole.toml` | every other setting: upstreams, blocking mode, rate limits, DHCP (off) … | `/etc/pihole/pihole.toml`, secrets redacted |
 | `adlists.sql` | blocklists / allowlists, as replayable SQL | `gravity.db` `adlist` |

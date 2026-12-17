@@ -45,7 +45,7 @@ archive/          retired config — don't modify or depend on it
 - StorageClass `local-path`. ArgoCD UI: http://192.168.0.108:31991 or https://argocd.lab.home.
 - Front door (ADR 0009): Istio gateway on 80/443 (ServiceLB; traefik disabled), `https://<svc>.lab.home`, routes in `platform/gateways/routes.yaml`.
 - Proxmox host: password auth only, held by the user — no standing keys by policy; never install one.
-- Offline/legacy names: 192.168.0.103 (`agent.home`) is no longer the AI host; another device uses that address at times.
+- 192.168.0.103 is a work laptop that isn't part of the homelab: don't scan, probe or monitor it. The old AI host is gone for good.
 
 ## Verifying changes
 

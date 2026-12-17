@@ -1,5 +1,6 @@
 # Pi-hole CT 107 (192.168.0.53) local DNS records: FTL `dns.hosts`, hosts-file format.
 # Captured 2026-11-05 with `pihole-FTL --config dns.hosts` (35 records, order as in Pi-hole).
+# 2026-12-17: agent.home, ollama.home and search.home removed, the AI host is gone.
 # `dns.cnameRecords` was empty. The `*.lab.home` wildcard is in dnsmasq-lines.txt.
 192.168.0.113 ubuntu.home
 192.168.0.53 pihole.home
@@ -8,9 +9,6 @@
 192.168.0.201 wg.home
 192.168.0.200 nextcloud.home
 192.168.0.115 proxmox.home
-192.168.0.103 agent.home
-192.168.0.103 ollama.home
-192.168.0.103 search.home
 192.168.0.116 whitelotus.home
 192.168.0.50 qbit.home
 192.168.0.116 garden.home

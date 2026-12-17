@@ -22,6 +22,12 @@ devices that stay quiet. A device is known by its MAC address.
 A device is reported once and then counts as known. To see the list:
 `kubectl -n lan-watch exec deploy/lan-watch -- cat /data/known.json`
 
+## Exempt addresses
+
+`EXEMPT_IPS` in `deployment.yaml` (now `192.168.0.103`, a work laptop) is never asked by the scan. If
+another device takes that address, it is still reported once it makes itself heard on the network. Reserve the
+address for the laptop in the router, because the exemption follows the address.
+
 ## What it can't see
 
 - Now and then a device for a while: on 2026-12-17 it found a Wi-Fi laptop 30 minutes late, although
