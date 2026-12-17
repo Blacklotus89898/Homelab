@@ -355,7 +355,7 @@ See [ADR 0004](docs/adr/0004-dead-man-switch-push-heartbeat.md); the CronJob liv
 ### Rotating a credential
 
 Double-click `tools/rotate/rotate.cmd` (or run `bash tools/rotate/rotate.sh`). The menu shows
-each script's code before you run it. A script asks for the new value, checks it, seals it,
+each script's code before you run it. A script gets the new value, checks it, seals it,
 updates the date in Warden's calendar and opens a PR. Nothing changes in the cluster until you
 merge. `DRY_RUN=1` shows the change without a PR. Needs `fzf`, `jq`, `kubeseal`, `gh`, `kubectl`
 access, and `bat` for colours.

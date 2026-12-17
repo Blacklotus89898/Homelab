@@ -234,7 +234,8 @@ recreate them. (Inventory 2026-11-05: unowned Secrets with no ArgoCD tracking.)
 | `backstage/backstage-k8s-token` | `K8S_SA_TOKEN` | a token for the `backstage-k8s-rbac` ServiceAccount | Backstage Kubernetes tab |
 | `tulip/tulip-approval` (optional) | `TULIP_APPROVAL_PASSPHRASE_HASH` | `go run . hash-passphrase` in Tulip, **on your machine** | approvals disabled (fail closed). Currently absent, by design |
 
-Sealing these three Backstage secrets into git would remove them from this list.
+The scripts in `tools/rotate/` seal the three Backstage secrets into git the first time they run.
+Take each one off this list then.
 
 ### UI and per-device state
 
