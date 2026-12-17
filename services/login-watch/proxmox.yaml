@@ -1,0 +1,80 @@
+# Reads Proxmox's log over its API, with a token that can read logs and nothing else.
+# Not in use until tools/rotate/proxmox-login-watch-token.sh has run.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: login-watch-proxmox
+  namespace: login-watch
+  labels:
+    app: login-watch
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # two would push everything twice
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: login-watch
+      reads: proxmox
+  template:
+    metadata:
+      labels:
+        app: login-watch
+        reads: proxmox
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: login-watch
+          image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 # has libsystemd
+          command: [python, -u, /app/login_watch.py]
+          env:
+            - {name: MACHINE, value: proxmox}
+            - {name: PROXMOX_HOST, value: 192.168.0.115}
+            - {name: PROXMOX_NODE, value: my}
+            # Of its own certificate (ends 2027-05-31). Not ready after a renewal: compare with
+            # Proxmox, my, System, Certificates, pve-ssl.pem, and put the new one here.
+            - name: PROXMOX_CERT_SHA256
+              value: "04:2C:53:EF:39:89:44:F8:8E:4A:0E:E0:6C:E2:B1:2A:99:47:54:5C:AA:2D:F3:2E:FC:5B:53:8B:5E:BE:AD:3C"
+            - name: PROXMOX_TOKEN
+              valueFrom:
+                secretKeyRef: {name: login-watch-proxmox, key: token}
+            - {name: NTFY_URL, value: "http://ntfy.monitoring.svc.cluster.local"}
+            - {name: NTFY_TOPIC, value: security}
+          resources: # measured 17Mi
+            requests: {cpu: 10m, memory: 24Mi}
+            limits: {cpu: 100m, memory: 96Mi}
+          # The file is touched every minute while the log can be read.
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'test -n "$(find /tmp/alive -mmin -10)"']
+            initialDelaySeconds: 10
+            periodSeconds: 60
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [sh, -c, 'test -n "$(find /tmp/alive -mmin -30)"']
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            failureThreshold: 30
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {name: code, mountPath: /app, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: code
+          configMap:
+            name: login-watch-code
+        - name: tmp
+          emptyDir: {sizeLimit: 1Mi}

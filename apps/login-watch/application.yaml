@@ -1,0 +1,26 @@
+# Laid out like the homelab-service golden path (templates/homelab-service).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: login-watch
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Blacklotus89898/Homelab.git
+    targetRevision: HEAD
+    path: services/login-watch
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: login-watch
+  syncPolicy:
+    automated:
+      prune: true # house standard: git deletions remove the live object
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true # fallback only; namespace.yaml owns the namespace
+      - ServerSideApply=true

@@ -1,0 +1,5 @@
+site_name: login-watch
+site_description: "Alerts on failed and unusual SSH and Proxmox logins"
+docs_dir: docs
+plugins:
+  - techdocs-core

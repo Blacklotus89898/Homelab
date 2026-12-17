@@ -1,0 +1,98 @@
+# authentik's own alerts, sent to the phone (ntfy topic "security"). The worker reads this
+# file as a blueprint: changes here are applied within the hour, without a restart.
+# authentik only sees the gateway's address (10.42.1.1), so "unusual" means a browser or
+# system that this user hasn't logged in with, not a place.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-login-alerts
+  namespace: default
+data:
+  login-alerts.yaml: |
+    version: 1
+    metadata:
+      name: Homelab - login alerts
+    entries:
+      - model: authentik_events.notificationwebhookmapping
+        id: message
+        identifiers: {name: homelab-ntfy-message}
+        attrs:
+          expression: |
+            event = notification.event
+            user = event.context.get("username") or event.user.get("username") or "unknown"
+            browser = (event.context.get("http_request") or {}).get("user_agent") or "unknown"
+            title, text = {
+                "login_failed": ("Failed logins on authentik",
+                                 f"Last try as: {user}\nMore than one wrong password within an hour. Not you? "
+                                 "Change the password and look at the events in authentik."),
+                "login": ("Login with a new browser",
+                          f"{user}\n{browser}\nNot you? End the session in authentik and change the password."),
+            }.get(event.action, ("Sensitive change in authentik",
+                                 f"{event.action.replace('_', ' ')} "
+                                 f"{(event.context.get('model') or {}).get('model_name', '')}, by "
+                                 f"{event.user.get('username')}\nNot you? Change the password and undo it."))
+            return {"topic": "security", "priority": 4, "tags": ["key"], "title": title, "message": text}
+      - model: authentik_events.notificationtransport
+        id: ntfy
+        identifiers: {name: homelab-ntfy}
+        attrs:
+          mode: webhook
+          webhook_url: http://ntfy.monitoring.svc.cluster.local
+          webhook_mapping: !KeyOf message
+          send_once: true
+      - model: authentik_policies_expression.expressionpolicy
+        id: failed
+        identifiers: {name: homelab-failed-logins}
+        attrs:
+          expression: |
+            # The 3rd failure within an hour, then every 20th: typing it wrong once is normal.
+            from datetime import timedelta
+            from django.utils.timezone import now
+            from authentik.events.models import Event
+            if request.context["event"].action != "login_failed":
+                return False
+            count = Event.objects.filter(action="login_failed", created__gt=now() - timedelta(hours=1)).count()
+            return count == 3 or (count > 0 and count % 20 == 0)
+      - model: authentik_policies_expression.expressionpolicy
+        id: browser
+        identifiers: {name: homelab-new-browser}
+        attrs:
+          expression: |
+            # Version numbers are left out, or every browser update would be "new".
+            import re
+            from datetime import timedelta
+            from django.utils.timezone import now
+            from authentik.events.models import Event
+            event = request.context["event"]
+            if event.action != "login" or event.context.get("auth_method") == "token":
+                return False
+            def browser(e):
+                return re.sub(r"[\d._]+", "", (e.context.get("http_request") or {}).get("user_agent") or "")
+            earlier = Event.objects.filter(
+                action="login", user__pk=event.user.get("pk"), created__gt=now() - timedelta(days=90)
+            ).exclude(pk=event.pk)
+            return browser(event) not in {browser(e) for e in earlier}
+      - model: authentik_policies_expression.expressionpolicy
+        id: change
+        identifiers: {name: homelab-sensitive-change}
+        attrs:
+          expression: |
+            # What an intruder does to stay in: a new user or token, another password, acting as somebody.
+            event = request.context["event"]
+            if event.action in ("password_set", "impersonation_started"):
+                return True
+            model = (event.context.get("model") or {}).get("model_name")
+            return event.action == "model_created" and model in ("user", "token")
+      - model: authentik_events.notificationrule
+        id: rule
+        identifiers: {name: homelab-login-alerts}
+        attrs:
+          severity: alert
+          group: !Find [authentik_core.group, [name, authentik Admins]]
+          transports: [!KeyOf ntfy]
+      - model: authentik_policies.policybinding
+        identifiers: {target: !KeyOf rule, policy: !KeyOf failed, order: 0}
+      - model: authentik_policies.policybinding
+        identifiers: {target: !KeyOf rule, policy: !KeyOf browser, order: 1}
+      - model: authentik_policies.policybinding
+        identifiers: {target: !KeyOf rule, policy: !KeyOf change, order: 2}

@@ -1,0 +1,74 @@
+# One reader on each node: pushes failed and unusual SSH logins. It can read the node's
+# journal and nothing else of the node, and it can't write.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: login-watch
+  namespace: login-watch
+  labels:
+    app: login-watch
+spec:
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: login-watch
+      reads: journal
+  template:
+    metadata:
+      labels:
+        app: login-watch
+        reads: journal
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        supplementalGroups: [999] # systemd-journal on both nodes
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: login-watch
+          image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 # has libsystemd
+          command: [python, -u, /app/login_watch.py]
+          env:
+            - name: MACHINE
+              valueFrom:
+                fieldRef: {fieldPath: spec.nodeName}
+            - {name: NTFY_URL, value: "http://ntfy.monitoring.svc.cluster.local"}
+            - {name: NTFY_TOPIC, value: security}
+          resources: # measured 17Mi
+            requests: {cpu: 10m, memory: 24Mi}
+            limits: {cpu: 100m, memory: 96Mi}
+          # The file is touched every minute while the log can be read.
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'test -n "$(find /tmp/alive -mmin -10)"']
+            initialDelaySeconds: 10
+            periodSeconds: 60
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [sh, -c, 'test -n "$(find /tmp/alive -mmin -30)"']
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            failureThreshold: 30
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {name: code, mountPath: /app, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            - {name: journal, mountPath: /var/log/journal, readOnly: true}
+      volumes:
+        - name: code
+          configMap:
+            name: login-watch-code
+        - name: tmp
+          emptyDir: {sizeLimit: 1Mi}
+        - name: journal
+          hostPath: {path: /var/log/journal, type: Directory}

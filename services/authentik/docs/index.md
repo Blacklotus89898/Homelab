@@ -18,6 +18,13 @@ Identity provider and SSO. Workloads live in the `default` namespace (historical
 | Image | `ghcr.io/goauthentik/server@sha256:36233579...` (2025.2.4) |
 | URL | https://auth.lab.home (NodePort 30080) |
 
+## Login alerts
+
+`login-alerts.yaml` is a blueprint that the worker applies by itself. It pushes to the ntfy topic
+`security`: 3 wrong passwords within an hour (then every 20th), a login with a new browser, and a new
+user, token or password. Look at the events under Admin interface → Events → Logs. Every login shows
+the gateway's address, so authentik can't tell where somebody is.
+
 ## Operations
 
 ```bash
