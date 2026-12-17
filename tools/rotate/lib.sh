@@ -30,14 +30,23 @@ start() {
   cd "$work"
 }
 
-# seal <namespace> <secret name> <key> <file>: writes $secret to <file>, sealed.
+# seal <namespace> <secret name> <key> <file> [<key>=<value>...]: writes $secret to <file>,
+# sealed. The extra pairs show up in the process list, so only for values that aren't secret.
 seal() {
   local to=(--controller-name sealed-secrets-controller --controller-namespace sealed-secrets)
   printf %s "$secret" |
     jq -Rs --arg ns "$1" --arg name "$2" --arg key "$3" \
-      '{apiVersion: "v1", kind: "Secret", metadata: {name: $name, namespace: $ns}, stringData: {($key): .}}' |
+      '{apiVersion: "v1", kind: "Secret", metadata: {name: $name, namespace: $ns}, stringData: ({($key): .}
+        + ($ARGS.positional | map(capture("^(?<key>[^=]+)=(?<value>.*)$")) | from_entries))}' --args "${@:5}" |
     kubeseal "${to[@]}" --format yaml >"$4"
   kubeseal "${to[@]}" --validate <"$4" || die "the cluster cannot open the sealed secret."
+}
+
+# adopt <namespace> <secret name>: lets the sealed version replace a Secret that was made by hand.
+# Without this mark the controller refuses to touch it. The value doesn't change here.
+adopt() {
+  if [ "${DRY_RUN:-}" = 1 ]; then return; fi
+  kubectl -n "$1" annotate secret "$2" sealedsecrets.bitnami.com/managed=true --overwrite
 }
 
 # dates <review date>: updates the credentials calendar (Warden).
