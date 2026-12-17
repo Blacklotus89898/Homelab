@@ -4,12 +4,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 H=root@glance.home
-TOKEN_FILE=${GROVE_GLANCE_TOKEN_FILE:-$HOME/.grove-glance-token}
-[ -s "$TOKEN_FILE" ] || { echo "missing $TOKEN_FILE"; exit 1; }
+GROVE=${GROVE_GLANCE_TOKEN_FILE:-$HOME/.grove-glance-token}
+NTFY=${NTFY_GLANCE_TOKEN_FILE:-$HOME/.ntfy-glance-token}
+for f in "$GROVE" "$NTFY"; do [ -s "$f" ] || { echo "missing $f"; exit 1; }; done
 
-# 1. Token into /root/glance/.env (mode 600) BEFORE the config that uses it.
-printf 'GROVE_GLANCE_TOKEN=%s\n' "$(cat "$TOKEN_FILE")" | ssh "$H" \
-  'umask 077; cd /root/glance; touch .env; sed -i "/^GROVE_GLANCE_TOKEN=/d" .env; cat >> .env; echo ".env ok ($(wc -l < .env) lines)"'
+# 1. Tokens into /root/glance/.env (mode 600) BEFORE the config that uses them.
+printf 'GROVE_GLANCE_TOKEN=%s\nNTFY_GLANCE_TOKEN=%s\n' "$(cat "$GROVE")" "$(cat "$NTFY")" | ssh "$H" \
+  'umask 077; cd /root/glance; touch .env; sed -i "/^GROVE_GLANCE_TOKEN=/d;/^NTFY_GLANCE_TOKEN=/d" .env; cat >> .env; echo ".env ok ($(wc -l < .env) lines)"'
 
 # 2. Config + compose, keep a backup, validate, restart.
 tar --owner=0 --group=0 -cf - glance.yml docker-compose.yml | ssh "$H" '
