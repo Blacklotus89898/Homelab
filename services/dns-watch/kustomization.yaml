@@ -4,6 +4,7 @@ namespace: dns-watch
 resources:
   - namespace.yaml
   - networkpolicy.yaml
+  - sealed-pihole.yaml
   - deployment.yaml
 configMapGenerator: # the name gets a hash, so a code change restarts the pod
   - name: dns-watch-code

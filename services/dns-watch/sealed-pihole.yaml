@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: dns-watch-pihole
+  namespace: dns-watch
+spec:
+  encryptedData:
+    app-password: AgAMkGRYFZpDvH7TOm/03amjxanNHQeL/HrS2Oar7IXIfMRuDirHr/wCQTwqZK8ZHguWZDl9+WxqujVy4N7yMkk0OBIdAbJQOE8V7ZYsUpv0cK4uYpPtE8aJgu+hWd+vBB3WulYjYDT1rvYgeyUknDYauieOdenT3uNUeg1vSa5E2UaXT3U1AhevgdXyJsAtI5/9ulsi6Ufh4wZ3I11zGgSHUDjABK2NVV8MySbZXVDHjQ3DYriF5/0zueLUp+nI9Mq2dO8cb2RUoJ8YYd1mPZwq9tCW9xcqZpWatInogD2mts3MAAf72LzNZhXbJPyGvpls+Bvuw2K+BP0Hl9ZawMPyTlJb6/MCt1ujNrHEw0PanEXNmwcl1TG0lW0qb4zxBFyHRmdS2z0Emn7k6q6hzr35AuD8Qfc3DqdHIqG4+EF75S9v2UN17gj27QW9pleOwkL3MOg/5tTlP2P46V/00MDc+fLFOGMWEljRkPDCYj5nx5nATrsadCUKrv8WlkN42m2Ry+9PbNWJqlphYHa3tGx0oRJV8CysFzmk7tdbIT7ssZwVESnPB76goQXLZnVuCONn/GVxIkFDgoLweFdt5yGXbK8BzCDVofgjKzd6xeA5hlXKG9UWvBtXLzNNy+W4QFr9Nhl9FUEa/rWzJhWH7E+fHxAuwfwmbXfOfscJXIwPj8bdpZFyocj70dZclkz0b74yEXaX6Jz7M1xcyLSdJnmqT+iMUNOvG2mU23SsPmrznJNmzhDconAtjPb98g==
+  template:
+    metadata:
+      name: dns-watch-pihole
+      namespace: dns-watch
