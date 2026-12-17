@@ -129,6 +129,7 @@ NodePorts below still work but are legacy; prefer the hostnames.
 | Luanti | `luanti.lab.home`, UDP port 30000 | multiplayer game server; join from the Luanti app, with its own accounts |
 | Burrow | https://burrow.lab.home | own browser games (Burrow, Short Fuse) for up to 8; shared join password. Friends on WireGuard use http://192.168.0.108:30010 |
 | Chat | https://chat.blacklotus89898.ca:30020 | private messages for family and friends (Matrix); use it from the Element X app, at home or over WireGuard |
+| Public websites | https://blacklotus89898.ca, https://portfolio.blacklotus89898.ca | startup site and portfolio; hosted on Cloudflare, not in this cluster (repo `lotus-sites`). Only watched from here |
 | OpenCanary | `192.168.0.108`, ports 21, 23, 2222, 3306, 3389, 5900, 6379, 8080 | decoy, not a real service: connecting sends a push to ntfy topic `security` |
 | lan-watch | no port | pushes to ntfy topic `security` when an unknown device joins the LAN |
 | dns-watch | no port | pushes to ntfy topic `security` when a device looks up a known dangerous site (needs Pi-hole) |
@@ -156,7 +157,7 @@ platform/           # Shared platform config
   observability/    # OTel collector CR
   gateways/         # Istio Gateway API front door: local CA, *.lab.home Gateway, HTTPRoutes (ADR 0009)
 catalog/            # Backstage software catalog entities
-  all.yaml          # Root location (loaded by Backstage)
+  all.yaml          # Old root location, not used by the live Backstage
   homelab-system.yaml
   users.yaml
   apis.yaml         # API entities
@@ -240,8 +241,8 @@ echo -n "admin@homelab.local:NEWPASSWORD" | base64
 - Backstage platform: `1.53.0` (new declarative frontend system)
 - Custom image built via CI: `ghcr.io/blacklotus89898/backstage:<commit-sha>` — deployments pin to immutable sha tags, never `:latest`. Bump the tag in `apps/backstage/values.yaml` after each CI build.
 - CSP fix required for plain HTTP: `backend.csp.upgrade-insecure-requests: false`
-- Auth: **GitHub OAuth** — ⚠️ `guest: {}` is still enabled in `backstage/app-config.production.yaml` (issue #2); removal is pending the authentik OIDC wiring
-- Software catalog loaded from `catalog/all.yaml` with a **static wildcard location** (`catalog/components/*.yaml`) — GitHub org auto-discovery was removed 2026-10-14 (it swept 62 repos and its `catalogPath` glob never expanded)
+- Auth: **GitHub OAuth** — no guest login: `guest: {}` is left over in `backstage/app-config.production.yaml`, but the backend does not load the guest module (issue #2)
+- Software catalog loaded through a **static wildcard location** (`catalog/components/*.yaml`, set in `apps/backstage/values.yaml`), so a new file there is enough — GitHub org auto-discovery was removed 2026-10-14 (it swept 62 repos and its `catalogPath` glob never expanded)
 
 ### Installed plugins
 

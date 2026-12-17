@@ -25,9 +25,10 @@ the main hardware risk in the review.
 
 ## Host boot behaviour (2026-10-28, pre-outage audit)
 
-Changed 2026-12-17: CT 133 (portainer) destroyed; VM 106 (kali) shut down, `onboot=0`.
+Changed 2026-12-17: CT 133 (portainer) destroyed; VM 106 (kali) shut down, `onboot=0`. Kali stays off until
+the isolated lab exists (ADR 0012, not built yet), because it has a direct connection to the home LAN.
 
-Every **running** guest has `onboot=1`: VMs 100, 101 (ubuntu22), 104, 106 (kali); CTs 105, 107 (pihole, `startup: order=1,up=15`), 108, 109, 112 (smb), 113, 114, 116 (glance), 120 (npm), 125, 127, 133 (portainer), 134 (immich), 135 (vault). Stopped guests are left as they are. Disk cache is the default (no `cache=`) on every disk, which is crash-safe.
+Every **running** guest has `onboot=1`: VMs 100, 101 (ubuntu22), 104; CTs 105, 107 (pihole, `startup: order=1,up=15`), 108, 109, 112 (smb), 113, 114, 116 (glance), 120 (npm), 125, 127, 134 (immich), 135 (vault). Stopped guests are left as they are. Disk cache is the default (no `cache=`) on every disk, which is crash-safe.
 
 Claude's API access: user `claude@pve`, token `claude@pve!ops` (role `ClaudeOps`: VM.Audit, VM.PowerMgmt, VM.Config.Options, Sys.Audit, Sys.PowerMgmt, Datastore.Audit; expires 30 days after 2026-10-28). Revoke with `pveum user token remove claude@pve ops`. The token value is never stored in the repo.
 

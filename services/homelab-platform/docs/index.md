@@ -3,7 +3,7 @@
 The Homelab GitOps platform repo - the code that drives this cluster. This page is the
 fleet-wide scorecard rollup; each service's own TechDocs page carries its details.
 
-## Fleet scorecard (2026-12-15)
+## Fleet scorecard (2026-12-17)
 
 | Service | Image pinned | SLO | Recovery | URL |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | jenkins | retired 2026-10-23 (ADR 0010) | - | git (`archive/apps/`) | - |
 | kavita | `0.9.1` + digest | yes | git | :30050 |
 | linkding | `1.47.0` + digest | yes | git | :30090 |
+| lotus-home, lotus-portfolio | n/a (Cloudflare, not in the cluster) | yes | git (repo `lotus-sites`) | https://blacklotus89898.ca, https://portfolio.blacklotus89898.ca |
 | luanti | `5.18.1` + digest | yes (server process, not the UDP path) | git | `luanti.lab.home:30000` (UDP) |
 | monitoring-stack | chart `0.95.0` | yes (grafana) | git | https://grafana.lab.home |
 | mtl | commit-sha tag | yes | git | https://mtl.lab.home |
