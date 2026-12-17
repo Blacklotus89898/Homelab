@@ -8,7 +8,7 @@ metadata:
 spec:
   secretName: chat-tls
   dnsNames:
-    - chat.DOMAIN
+    - chat.blacklotus89898.ca
   privateKey:
     algorithm: ECDSA
     size: 256

@@ -58,7 +58,7 @@ up() {
 import io, re, sys, yaml
 source, target, url = sys.argv[1:]
 for name, text in yaml.safe_load(io.open(source, encoding="utf8"))["data"].items():
-    text = re.sub(r"(?m)^public_baseurl:.*$", "public_baseurl: " + url, text).replace("DOMAIN", "test.invalid")
+    text = re.sub(r"(?m)^public_baseurl:.*$", "public_baseurl: " + url, text).replace("blacklotus89898.ca", "test.invalid")
     io.open(target + "/" + name, "w", encoding="utf8", newline="\n").write(text)
 PY
   local pw; pw=$(openssl rand -hex 24)

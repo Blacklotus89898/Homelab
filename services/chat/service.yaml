@@ -1,4 +1,4 @@
-# The only door: https://chat.DOMAIN:30020. An own port, because the firewall on CT 109 can
+# The only door: https://chat.blacklotus89898.ca:30020. An own port, because the firewall on CT 109 can
 # allow one port, but not one name behind the gateway's shared 443.
 apiVersion: v1
 kind: Service

@@ -33,4 +33,4 @@ spec:
   targets:
     staticConfig:
       targets:
-        - https://chat.DOMAIN:30020/health
+        - https://chat.blacklotus89898.ca:30020/health
