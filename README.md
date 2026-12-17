@@ -128,6 +128,7 @@ NodePorts below still work but are legacy; prefer the hostnames.
 | RomM | https://games.lab.home | retro games; authentik login, then a RomM account |
 | Luanti | `luanti.lab.home`, UDP port 30000 | multiplayer game server; join from the Luanti app, with its own accounts |
 | Burrow | https://burrow.lab.home | own browser games (Burrow, Short Fuse) for up to 8; shared join password. Friends on WireGuard use http://192.168.0.108:30010 |
+| Chat | https://chat.blacklotus89898.ca:30020 | private messages for family and friends (Matrix); use it from the Element X app, at home or over WireGuard |
 | OpenCanary | `192.168.0.108`, ports 21, 23, 2222, 3306, 3389, 5900, 6379, 8080 | decoy, not a real service: connecting sends a push to ntfy topic `security` |
 | lan-watch | no port | pushes to ntfy topic `security` when an unknown device joins the LAN |
 | dns-watch | no port | pushes to ntfy topic `security` when a device looks up a known dangerous site (needs Pi-hole) |
@@ -182,7 +183,7 @@ archive/            # Retired config (Jenkins, ARC)
 | -2  | Istio gateway, OTel operator, VictoriaMetrics |
 | -1  | OpenObserve, ntfy, uptime-kuma, heartbeat, argo-rollouts, pod-cleanup |
 |  0  | Gateways (routes, login), observability, opencost, authentik, petal, tulip, warden, kavita, linkding, audiobookshelf, cron jobs |
-|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch |
+|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat |
 
 ---
 
@@ -214,7 +215,7 @@ ssh k3s-worker-01 "sudo cp /opt/cni/bin/istio-cni /var/lib/rancher/k3s/data/cni/
 
 **Namespaces NOT in the mesh (intentional):**
 - `petal` — NodePort access + DinD sidecar (mesh interference with Docker builds)
-- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`, `login-watch`): not enrolled
+- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`, `login-watch`, `chat`): not enrolled
 
 ---
 
@@ -413,7 +414,7 @@ kubectl create secret generic my-secret -n my-namespace \
 | Istio CNI binary not in k3s path | Copy binary manually; fixed in `cniBinDir` values |
 | OpenObserve Helm chart requires CloudNativePG | Use plain StatefulSet with `ZO_META_STORE=sqlite` |
 | Backstage `upgrade-insecure-requests` CSP | Disabled in `backend.csp` config (required for plain HTTP NodePort) |
-| NodePort conflicts | Check `kubectl get svc -A` before assigning. In use (live-verified 2026-12-15): 30000/UDP luanti, 30010 burrow (friends), 30030 audiobookshelf, 30050 kavita, 30070 paperless (scaled to 0), 30080 authentik, 30090 linkding, 30131/30233/30328 istio-gateway (legacy NodePorts of the LoadBalancer on 80/443), 30300 grafana, 30310 ntfy, 30320 uptime-kuma, 30330/31189/31744 opencost (31189/31744 auto-assigned), 30443 argocd https, 30500/32365 openobserve, 30900 backstage, 30990 petal, 30995 tulip, 31991 argocd http |
+| NodePort conflicts | Check `kubectl get svc -A` before assigning. In use (live-verified 2026-12-15): 30000/UDP luanti, 30010 burrow (friends), 30020 chat, 30030 audiobookshelf, 30050 kavita, 30070 paperless (scaled to 0), 30080 authentik, 30090 linkding, 30131/30233/30328 istio-gateway (legacy NodePorts of the LoadBalancer on 80/443), 30300 grafana, 30310 ntfy, 30320 uptime-kuma, 30330/31189/31744 opencost (31189/31744 auto-assigned), 30443 argocd https, 30500/32365 openobserve, 30900 backstage, 30990 petal, 30995 tulip, 31991 argocd http |
 | Kavita sees empty /mnt/smb_storage after VM restart | VirtioFS mount drops on reboot — add to /etc/fstab on k3s-worker-01: `smb_storage /mnt/smb_storage virtiofs defaults 0 0` |
 | Petal pod `ImagePullBackOff` | ghcr package still private — make `ghcr.io/blacklotus89898/petal` public (see Petal section) |
 | Petal step images pull slowly on first run | DinD uses fuse-overlayfs (overlay2-on-overlay is rejected; `vfs` deep-copies every layer) — first pull is slow, the PVC-backed layer cache makes repeats fast |

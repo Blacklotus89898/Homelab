@@ -1,0 +1,96 @@
+# The chat server (Matrix). Settings: configmap.yaml. How to run it: docs/index.md.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: synapse
+  namespace: chat
+  labels:
+    app: synapse
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: synapse
+  strategy:
+    type: Recreate # only one process may use this database
+  template:
+    metadata:
+      labels:
+        app: synapse
+      annotations:
+        homelab.io/config: "1" # raise it when configmap.yaml changes: Synapse reads it only at its start
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 991
+        runAsGroup: 991
+        fsGroup: 991
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: synapse
+          image: ghcr.io/element-hq/synapse:v1.167.0@sha256:f71842bcef5d2b5e233944500f60ac1e11220425dccb125f8e1212ec25e3138a
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, synapse.app.homeserver, -c, /config/homeserver.yaml, -c, /secrets/secrets.yaml]
+          ports:
+            - name: http
+              containerPort: 8008
+              protocol: TCP
+          resources: # about 115 MB in the local test; it grows with people and rooms
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          startupProbe: # allow 10 minutes: slow disk, and database changes after an upgrade
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 4
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: secrets
+              mountPath: /secrets
+              readOnly: true
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: chat-config
+        - name: secrets
+          secret:
+            secretName: chat
+            items:
+              - {key: secrets.yaml, path: secrets.yaml}
+              - {key: signing.key, path: signing.key}
+        - name: data
+          persistentVolumeClaim:
+            claimName: synapse-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 512Mi

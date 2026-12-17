@@ -1,0 +1,14 @@
+# Made by tools/chat/seal-dns-token.sh: lets cert-manager edit the DNS of the chat domain.
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: cloudflare-dns
+  namespace: cert-manager
+spec:
+  encryptedData:
+    api-token: AgCdqYXpv5BIOr6u16W1DAq4czS1mRsPkuwgRbU0ftHesmsZVpIv5/0bnMEUQ8mIzcKvKBs5qXglkwJgFzsoRo3pA+r3hQeg9TN7YR9ld4KJPRFBZCXG0oROLR6005FVoO4X7DDxNTwlELF1W7dN6oMCWdAxOQaUyx5EDgOqiJE1+BFn8vKUZHv11oSXRRKfkddtwlKc8k14xUHGwViSVTXGFoMSIej+t67GhL0C506brX8zvLVORDtaOGyOfaDtMDsBvR/dI5OvKU7t+fSYvXJ4nKlUSXPXj2B+5hlWHIeqiU4c8Z29aquykFVqT+nFN2p3xgG6UNuoloB21fq68OpgubscFu/td1wL3Ll7vdJW9ih1uP6fgsYmC7fcDPQEX6q1lhW4US58n8rbenS45Z3KKFj2f5I57x0sOOrQGC8bhH8Eye4rEbeHm7a5wpn0y587L4oKUtHdou+4g0gNozkPt5Sf6JOBKdJ8mIdMAtced8rYNXqNCA7jQOkTHNkScYTrRLgQaM9mPE3jfT7lboT4pLJXvl4EmOTGKYEewkH+vknVDitaCnqo6ejl/886HGSlEuUpEswTDFolVhRHFycYB++I7DwCA7RlXYhDBXZmcfSiAJewbDoq6Ptj2Jk4ValStgDTaZTmHOLHH529PkHo9kogBXTIQ0hKTsUyTwhMaz5VZGmSev3ItS9hPVa0N+wxv24n0kpkCaOQPUwb3Acqy+8PQtPDDy///wOsLzC1ACdMuooWm0DuE6nyMaIhYRpMYng7Sw==
+  template:
+    metadata:
+      name: cloudflare-dns
+      namespace: cert-manager

@@ -1,0 +1,36 @@
+# Both targets use the shared alerts in infrastructure/blackbox-exporter/vmrule.yaml:
+# door down, slow burn, and a certificate with less than 14 days left.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: chat-front-door
+  namespace: chat
+spec:
+  jobName: front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: http_2xx
+  targets:
+    staticConfig:
+      targets:
+        - http://synapse.chat.svc.cluster.local:8008/health
+---
+# The way a phone comes in: public DNS, node port, public certificate.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: chat-public
+  namespace: chat
+spec:
+  jobName: chat-public
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: http_2xx # checks the certificate against the public CAs
+  targets:
+    staticConfig:
+      targets:
+        - https://chat.blacklotus89898.ca:30020/health
