@@ -2,6 +2,8 @@
 
 Pi-hole already blocked the lookup; this only says who asked. Ads and trackers are
 ignored, because their lists don't carry the mark. Standard library only.
+
+Also reports devices that are new to Pi-hole, as a second pair of eyes for lan-watch.
 """
 import json
 import os
@@ -68,6 +70,23 @@ def blocked_since(since):
                 yield q
 
 
+def new_devices(since, told):
+    """Devices that Pi-hole saw for the first time after `since`. Pi-hole keeps the list."""
+    for d in pihole("/network/devices?max_devices=1000&max_addresses=3")["devices"]:
+        if d["interface"] != "lo" and d["firstSeen"] > since and d["hwaddr"] not in told:
+            yield d
+
+
+def push_device(device):
+    ips = ", ".join(f'{x["ip"]} {x["name"]}' if x["name"] else x["ip"] for x in device["ips"])
+    maker = device["macVendor"] or "maker unknown (normal for phones)"
+    http(NTFY_URL, {
+        "topic": TOPIC, "priority": 4, "tags": ["satellite"],
+        "title": "New device seen by Pi-hole",
+        "message": f'{ips or "no address"}\n{device["hwaddr"]}, {maker}\nlan-watch usually reports it '
+                   "too. Not yours? Block it in the router and change the Wi-Fi password."})
+
+
 def push(client, domains):
     lines = [f"{d} ({n}x)" if n > 1 else d for d, n in sorted(domains.items())]
     more = f"\n... and {len(lines) - MAX_LINES} more" if len(lines) > MAX_LINES else ""
@@ -82,6 +101,7 @@ def push(client, domains):
 
 def main():
     since, told, cache = time.time() - 300, {}, {}
+    start, told_devices = time.time() - 600, set()
     print("watching", PIHOLE, flush=True)
     while True:
         LOOP.touch()
@@ -105,6 +125,10 @@ def main():
                 told.update({(client, d): time.time() for d in domains})
                 print(f"reported {len(domains)} site(s) for {who}", flush=True)
             since = newest  # only now: after an error the same lookups are read again
+            for device in new_devices(start, told_devices):
+                push_device(device)
+                told_devices.add(device["hwaddr"])
+                print(f'reported new device {device["hwaddr"]}', flush=True)
         except (OSError, ValueError, KeyError) as e:  # Pi-hole or ntfy away: next round
             print(f"will retry: {type(e).__name__}: {e}", flush=True)
         told = {k: t for k, t in told.items() if t > time.time() - QUIET_SECONDS}
