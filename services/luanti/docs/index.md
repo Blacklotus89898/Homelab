@@ -35,7 +35,16 @@ kubectl -n luanti logs deploy/luanti    # joins, chat, errors
 
 In the game, the admin can type `/ban <name>`, `/kick <name>` and `/help all`.
 
-- **There is no backup.** The world and accounts are on the worker's disk.
+- **There is no automatic backup.** The world and accounts are on the worker's disk, and a
+  power cut can damage them (`sqlite_synchronous = 0` in `configmap.yaml`: without it, every
+  save stopped the game). Make a copy now and then, when nobody is playing (in Git Bash;
+  about 17 MB after the first evening). It holds the players' password hashes: keep it private.
+
+    ```bash
+    kubectl -n luanti exec deploy/luanti -c luanti -- \
+      tar -C /var/lib/minetest -czf - world > luanti-world-$(date +%F).tar.gz
+    ```
+
 - **Change a setting:** edit `configmap.yaml` and bump `homelab/config-rev` in
   `deployment.yaml`. The restart disconnects players.
 - **Upgrade the server:** set the new tag and digest in `deployment.yaml`.

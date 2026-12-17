@@ -18,7 +18,7 @@ spec:
       labels:
         app: luanti
       annotations:
-        homelab/config-rev: "1"
+        homelab/config-rev: "2"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
