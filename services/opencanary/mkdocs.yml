@@ -1,0 +1,5 @@
+site_name: opencanary
+site_description: "Decoy server: alerts when someone on the network touches it"
+docs_dir: docs
+plugins:
+  - techdocs-core

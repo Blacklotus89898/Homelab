@@ -1,0 +1,34 @@
+# Anyone may touch the decoy. From inside it, only DNS and ntfy are reachable, so a
+# break-in there leads nowhere.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: opencanary
+  namespace: opencanary
+spec:
+  podSelector:
+    matchLabels:
+      app: opencanary
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - {}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app: ntfy
+      ports:
+        - {protocol: TCP, port: 80}

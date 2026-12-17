@@ -17,3 +17,9 @@ misconfigurations:
       False positive: matches the setting name disallow_empty_password, whose
       value is true. The file holds no secret; players' passwords are only in
       the world folder.
+  - id: KSV-0024
+    paths:
+      - "services/opencanary/deployment.yaml"
+    statement: >-
+      The decoy must listen on the node's own address. Through a Service the alert
+      would show the node's address instead of the attacker's.

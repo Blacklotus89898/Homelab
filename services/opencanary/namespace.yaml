@@ -1,0 +1,7 @@
+# Not in the mesh: the decoy must see the real source address of whoever touches it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: opencanary
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"

@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: opencanary
+  description: "Decoy server: alerts when someone on the network touches it"
+  links:
+    - url: https://backstage.lab.home/docs/default/component/opencanary
+      title: What to do when it alerts
+    - url: https://opencanary.readthedocs.io
+      title: OpenCanary docs
+  annotations:
+    argocd/app-name: opencanary
+    backstage.io/kubernetes-namespace: opencanary
+    backstage.io/kubernetes-label-selector: app=opencanary
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/opencanary
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "false"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - security
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab
