@@ -104,7 +104,7 @@ Grove can push one reminder a day to the ntfy topic `grove` when habits are
 still open. It is off until turned on in Settings, where the time is set too.
 `GROVE_NTFY_URL` (server and topic) and `GROVE_PUBLIC_URL` (opened by a tap)
 are in `deployment.yaml`; without the first, Settings shows "not set up".
-Habit names are readable by anyone on the LAN, because ntfy has no login.
+Reading the topic needs the ntfy login (user `phone`, since 2026-12-17).
 On iPhone, subscribe on the server's `base-url` (`infrastructure/ntfy/configmap.yaml`).
 
 ## Sunday recap (ntfy)

@@ -19,7 +19,7 @@ looking around the network.
 
 1. **Was it you?** A port scanner, a new network app or a browser on `:8080` sets it off.
 2. **Find the device** with the address in the alert: the router's device list, or Pi-hole.
-   The address can also be a VPN friend (192.168.0.201 is probably the WireGuard container).
+   The address can also be a VPN friend (192.168.0.201, `wg.home`, is the WireGuard container).
 3. **You don't know it, or it has no reason to do this:** take it off the network first,
    then look into it. Change passwords that were used on it, from another device.
 4. Everything it tried, with guessed passwords, is in OpenObserve (namespace `opencanary`,
