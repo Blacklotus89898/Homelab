@@ -779,6 +779,23 @@ pages:
     columns:
       - size: full
         widgets:
+          # Titles and times only: Glance has no login, so anybody on the LAN can read this.
+          - type: custom-api
+            title: Alerts of the last 12 hours
+            cache: 1m
+            url: https://ntfy.lab.home/security,homelab-alerts/json?poll=1&since=12h
+            headers:
+              Authorization: Bearer ${NTFY_GLANCE_TOKEN}
+            skip-json-validation: true
+            template: |
+              {{ if ne .Response.StatusCode 200 }}<div class="color-negative">ntfy answered {{ .Response.StatusCode }}</div>
+              {{ else if eq (len .JSONLines) 0 }}<div class="color-positive">No alerts</div>
+              {{ else }}<ul class="list list-gap-10 collapsible-container" data-collapse-after="6">
+              {{ range sortByInt "time" "desc" .JSONLines }}
+                <li class="flex items-center gap-10"><span class="{{ if eq (.String "topic") "security" }}color-negative{{ else }}color-primary{{ end }}">●</span><span class="color-highlight">{{ with .String "title" }}{{ . }}{{ else }}(no title){{ end }}</span><span class="size-h6 color-subdue" style="margin-left:auto" {{ .String "time" | parseTime "unix" | toRelativeTime }}></span></li>
+              {{ end }}</ul>
+              <div class="size-h6 color-subdue margin-top-10">Red: security. Details are in the ntfy app.</div>{{ end }}
+
           - type: group
             title: Infrastructure Health
             widgets:
@@ -1163,6 +1180,9 @@ pages:
 #    this file. Rotation: Homelab services/grove/docs/index.md.
 #    NOTE: Glance expands dollar-brace syntax in the RAW file, comments included —
 #    never write that syntax anywhere in this file unless the variable is set.
+#
+#    Same for NTFY_GLANCE_TOKEN (alerts box; may read only the topics security and
+#    homelab-alerts): copy in ~/.ntfy-glance-token, sealed in infrastructure/ntfy.
 #
 # 2. Glance runs in Docker here, so the homelab CA is mounted INTO the container
 #    (docker-compose.yml: ./lab-root-ca.crt:/etc/ssl/certs/homelab-root-ca.crt:ro)

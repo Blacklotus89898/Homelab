@@ -26,11 +26,16 @@ spec:
           image: binwiederhier/ntfy:v2.28.0 # official image, pinned (repo rule: no :latest)
           args: ["serve"]
           env:
-            - name: NTFY_AUTH_USERS # "phone:<bcrypt hash>:user"
+            - name: NTFY_AUTH_USERS # "phone:<bcrypt hash>:user,glance:<bcrypt hash>:user"
               valueFrom:
                 secretKeyRef:
                   name: ntfy-auth
                   key: NTFY_AUTH_USERS
+            - name: NTFY_AUTH_TOKENS # "glance:tk_...:Glance"
+              valueFrom:
+                secretKeyRef:
+                  name: ntfy-auth
+                  key: NTFY_AUTH_TOKENS
           ports:
             - containerPort: 80
               name: http

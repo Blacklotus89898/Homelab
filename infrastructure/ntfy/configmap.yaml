@@ -18,6 +18,8 @@ data:
     auth-default-access: "deny-all"
     auth-access:
       - "phone:*:ro"
+      - "glance:security:ro" # its page has no login: it shows titles only
+      - "glance:homelab-alerts:ro"
       - "everyone:homelab-alerts:wo"
       - "everyone:warden:wo"
       - "everyone:grove:wo"
