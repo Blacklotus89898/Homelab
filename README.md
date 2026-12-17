@@ -131,6 +131,7 @@ NodePorts below still work but are legacy; prefer the hostnames.
 | OpenCanary | `192.168.0.108`, ports 21, 23, 2222, 3306, 3389, 5900, 6379, 8080 | decoy, not a real service: connecting sends a push to ntfy topic `security` |
 | lan-watch | no port | pushes to ntfy topic `security` when an unknown device joins the LAN |
 | dns-watch | no port | pushes to ntfy topic `security` when a device looks up a known dangerous site (needs Pi-hole) |
+| login-watch | no port | pushes to ntfy topic `security` about failed and unusual logins: SSH on both nodes, SSH and web on Proxmox (after its token is set) |
 
 ## Bootstrap / rebuild
 
@@ -181,7 +182,7 @@ archive/            # Retired config (Jenkins, ARC)
 | -2  | Istio gateway, OTel operator, VictoriaMetrics |
 | -1  | OpenObserve, ntfy, uptime-kuma, heartbeat, argo-rollouts, pod-cleanup |
 |  0  | Gateways (routes, login), observability, opencost, authentik, petal, tulip, warden, kavita, linkding, audiobookshelf, cron jobs |
-|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch |
+|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch |
 
 ---
 
@@ -213,7 +214,7 @@ ssh k3s-worker-01 "sudo cp /opt/cni/bin/istio-cni /var/lib/rancher/k3s/data/cni/
 
 **Namespaces NOT in the mesh (intentional):**
 - `petal` — NodePort access + DinD sidecar (mesh interference with Docker builds)
-- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`): not enrolled
+- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`, `login-watch`): not enrolled
 
 ---
 

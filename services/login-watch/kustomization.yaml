@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: login-watch
+resources:
+  - namespace.yaml
+  - networkpolicy.yaml
+  - daemonset.yaml
+  # tools/rotate/proxmox-login-watch-token.sh adds proxmox.yaml and sealed-proxmox.yaml here.
+configMapGenerator: # the name gets a hash, so a code change restarts the pods
+  - name: login-watch-code
+    files:
+      - login_watch.py

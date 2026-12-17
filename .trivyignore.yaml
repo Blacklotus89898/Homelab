@@ -33,3 +33,9 @@ misconfigurations:
       - "services/lan-watch/deployment.yaml"
     statement: >-
       Sends and reads raw ARP frames. NET_RAW is its only capability.
+  - id: KSV-0023
+    paths:
+      - "services/login-watch/daemonset.yaml"
+    statement: >-
+      SSH logins are only in the node's journal. Read-only, that folder alone, as
+      an ordinary user.

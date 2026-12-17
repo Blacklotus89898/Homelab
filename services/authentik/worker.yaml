@@ -63,7 +63,13 @@ spec:
           volumeMounts:
             - mountPath: /media
               name: media
+            - mountPath: /blueprints/homelab
+              name: login-alerts
+              readOnly: true
       volumes:
+        - name: login-alerts
+          configMap:
+            name: authentik-login-alerts
         - name: media
           persistentVolumeClaim:
             claimName: authentik-media-pvc

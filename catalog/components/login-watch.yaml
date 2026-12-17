@@ -1,0 +1,24 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: login-watch
+  description: "Alerts on failed and unusual SSH and Proxmox logins"
+  links:
+    - url: https://backstage.lab.home/docs/default/component/login-watch
+      title: What to do when it alerts
+  annotations:
+    argocd/app-name: login-watch
+    backstage.io/kubernetes-namespace: login-watch
+    backstage.io/kubernetes-label-selector: app=login-watch
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/login-watch
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "false"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - security
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab
