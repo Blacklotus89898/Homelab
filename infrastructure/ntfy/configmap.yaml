@@ -6,8 +6,24 @@ metadata:
 data:
   server.yml: |
     # ntfy server config — push-notification relay for Alertmanager (roadmap Phase 1).
-    # No auth-file configured: topics are open to the cluster and LAN (NodePort 30310).
-    # Acceptable on the home LAN; revisit if this is ever exposed past 192.168.0.0/24.
+    # Reading needs the "phone" login (user and bcrypt hash: ntfy-auth SealedSecret,
+    # env NTFY_AUTH_USERS). Sending to the topics below stays open on purpose: the
+    # publishers (Alertmanager, ArgoCD, Warden, Grove, Petal, Tulip, Uptime Kuma,
+    # the CronJobs) send no token, and a 403 here would also hide the alert about it.
+    # So someone on the LAN can't read alerts any more, but can still send a fake one.
+    # A NEW TOPIC MUST BE ADDED HERE, or its messages are refused.
+    # auth-file is on the disposable cache volume: users and rules below are
+    # created again from config at every start.
+    auth-file: "/var/cache/ntfy/user.db"
+    auth-default-access: "deny-all"
+    auth-access:
+      - "phone:*:ro"
+      - "everyone:homelab-alerts:wo"
+      - "everyone:warden:wo"
+      - "everyone:grove:wo"
+      - "everyone:petal:wo"
+      - "everyone:tulip-approvals:wo"
+      - "everyone:security:wo"
     base-url: "http://192.168.0.108:30310"
     # 2026-10-21: iOS push. iOS forbids background sockets, so the ntfy iOS app is
     # woken by APNs — which only works if this server forwards published messages
