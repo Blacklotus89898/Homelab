@@ -350,9 +350,6 @@ pages:
                   - title: Proxmox
                     url: https://192.168.0.115:8006/
                     icon: si:proxmox
-                  - title: Portainer
-                    url: https://192.168.0.125:9443/ # CT 133 (was the dead 192.168.0.115:9000)
-                    icon: si:portainer
                   - title: Pi-hole
                     url: http://pihole.home/admin/
                     icon: di:pi-hole

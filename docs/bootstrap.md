@@ -333,7 +333,7 @@ pushes). No keyring restored, so phase 5 ran as [If the keyring is lost](#if-the
 
 | Layer | Lives in | Captured in git? |
 |---|---|---|
-| Proxmox host config, other LXCs (immich, vault, npm, smb, portainer…) | the host | no. Only the k3s VM specs (`hosts/proxmox/`) |
+| Proxmox host config, other LXCs (immich, vault, npm, smb…) | the host | no. Only the k3s VM specs (`hosts/proxmox/`) |
 | Pi-hole records, wildcard, settings, lists | Pi-hole | yes (`hosts/pihole/`, `capture.sh`); admin password no |
 | Node OS, SSH keys, sudoers, k3s join token | nodes | config yes (`bootstrap/nodes/`); secrets no |
 | sealed-secrets keyring | password manager | never |
