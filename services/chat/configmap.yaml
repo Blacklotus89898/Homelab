@@ -1,0 +1,101 @@
+# Settings without secrets. Passwords and keys are in the SealedSecret "chat".
+# Test a change on your computer first: tools/chat/local.sh up, then test.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chat-config
+  namespace: chat
+data:
+  homeserver.yaml: |
+    # The name after the colon in @user:chat.blacklotus89898.ca. It can never change.
+    server_name: chat.blacklotus89898.ca
+    public_baseurl: https://chat.blacklotus89898.ca:30020/
+    pid_file: /tmp/synapse.pid
+    log_config: /config/log.config
+    signing_key_path: /secrets/signing.key
+    media_store_path: /data/media
+
+    listeners:
+      - port: 8008
+        type: http
+        tls: false
+        x_forwarded: true # nginx sets it
+        bind_addresses: ["0.0.0.0"]
+        resources:
+          - {names: [client], compress: false}
+
+    # A closed server: no other servers, no strangers, nothing sent out but notifications.
+    federation_domain_whitelist: []
+    trusted_key_servers: []
+    enable_registration: false
+    allow_guest_access: false
+    report_stats: false
+    url_preview_enabled: false
+
+    # Family and friends: encrypt every new room, and let people find each other.
+    encryption_enabled_by_default_for_room_type: all
+    user_directory: {enabled: true, search_all_users: true}
+    max_upload_size: 50M
+    push: {include_content: false} # Apple, Google and Element see no text
+
+    # WireGuard may show everybody as one address, so the address limit is wide and the
+    # limit per person stops guessing.
+    rc_login:
+      address: {per_second: 0.5, burst_count: 60}
+      account: {per_second: 0.05, burst_count: 10}
+      failed_attempts: {per_second: 0.02, burst_count: 5}
+    rc_message: {per_second: 1, burst_count: 30}
+
+  log.config: |
+    version: 1
+    formatters:
+      short: {format: "%(asctime)s %(levelname)s %(name)s %(message)s"}
+    handlers:
+      console: {class: logging.StreamHandler, formatter: short}
+    root: {level: WARNING, handlers: [console]}
+    disable_existing_loggers: false
+
+  nginx.conf: |
+    worker_processes 1;
+    pid /tmp/nginx.pid;
+    error_log /dev/stderr warn;
+    events { worker_connections 512; }
+    http {
+      access_log off; # it would record who was online, and when
+      server_tokens off;
+      client_body_temp_path /tmp/body;
+      proxy_temp_path /tmp/proxy;
+      fastcgi_temp_path /tmp/fastcgi;
+      uwsgi_temp_path /tmp/uwsgi;
+      scgi_temp_path /tmp/scgi;
+
+      server {
+        listen 8443 ssl;
+        http2 on;
+        ssl_certificate /tls/tls.crt;
+        ssl_certificate_key /tls/tls.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+
+        client_max_body_size 52m; # Synapse's own limit is 50 MB
+        proxy_http_version 1.1;
+        proxy_read_timeout 120s; # phones keep a request open to wait for messages
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr; # replaces what the client sent
+
+        # Only what the apps need. The admin and server-to-server paths stay closed.
+        # "location" compares the decoded path, but Synapse gets the raw one: check that too.
+        if ($request_uri !~ "^/(_matrix/client/|_matrix/media/|_synapse/client/|\.well-known/matrix/client|health)") { return 404; }
+        location /_matrix/client/ { proxy_pass http://synapse:8008; }
+        location /_matrix/media/ { proxy_pass http://synapse:8008; }
+        location /_synapse/client/ { proxy_pass http://synapse:8008; }
+        location = /.well-known/matrix/client { proxy_pass http://synapse:8008; }
+        location = /health { proxy_pass http://synapse:8008; }
+        location / { return 404; }
+      }
+    }
+
+  nginx.sh: |
+    # cert-manager renews the certificate on disk; nginx reads it again only on a reload.
+    while sleep "${RELOAD_SECONDS:-21600}"; do nginx -c /config/nginx.conf -s reload; done &
+    exec nginx -c /config/nginx.conf -g "daemon off;"

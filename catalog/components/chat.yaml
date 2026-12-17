@@ -1,0 +1,24 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: chat
+  description: "Private messages for family and friends (Matrix server for the Element X app)"
+  links:
+    - url: https://backstage.lab.home/docs/default/component/chat
+      title: How to join, and how to help a person
+  annotations:
+    argocd/app-name: chat
+    backstage.io/kubernetes-namespace: chat
+    backstage.io/kubernetes-label-selector: 'app in (chat-web, synapse, chat-db)'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/chat
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab

@@ -1,0 +1,5 @@
+site_name: chat
+site_description: "Private messages for family and friends"
+docs_dir: docs
+plugins:
+  - techdocs-core
