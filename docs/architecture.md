@@ -343,7 +343,7 @@ flowchart LR
 | backstage | ✅ | enrolled 2026-11-25 with its move to https://backstage.lab.home |
 | petal | ❌ | privileged DinD sidecar |
 | monitoring/uptime-kuma (pod-level opt-out) | ❌ | ztunnel completes every outbound TCP connect locally — TCP port probes from inside the mesh always read UP; probers must sit outside it (KB solutions/istio-ambient-fake-tcp-connect.md) |
-| warden, tulip, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary | ❌ | not enrolled; all but warden and sprout have a NetworkPolicy instead |
+| warden, tulip, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch | ❌ | not enrolled; all but warden, sprout and lan-watch (host network) have a NetworkPolicy instead |
 | heartbeat | ❌ | a CronJob that only pushes to GitHub; nothing to protect in-mesh |
 
 ---

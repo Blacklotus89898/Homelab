@@ -1,0 +1,12 @@
+# Only the list of known devices, a few KB. Losing it means one new "started" push.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lan-watch-data
+  namespace: lan-watch
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Mi
