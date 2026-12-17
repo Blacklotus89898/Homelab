@@ -347,26 +347,23 @@ step-by-step reactivation runbooks: [Jenkins](docs/runbooks/reactivate-jenkins.m
 See [ADR 0004](docs/adr/0004-dead-man-switch-push-heartbeat.md); the CronJob lives in
 `infrastructure/heartbeat/` (ns `heartbeat`).
 
+### Rotating a credential
+
+Double-click `tools/rotate/rotate.cmd` (or run `bash tools/rotate/rotate.sh`). The menu shows
+each script's code before you run it. A script asks for the new value, checks it, seals it,
+updates the date in Warden's calendar and opens a PR. Nothing changes in the cluster until you
+merge. `DRY_RUN=1` shows the change without a PR. Needs `fzf`, `jq`, `kubeseal`, `gh`, `kubectl`
+access, and `bat` for colours.
+
+To add one, copy `tools/rotate/heartbeat-github-pat.sh`, name it after the entry in
+`services/warden/credentials.yaml`, and describe it on line 2. Never write a value in a script:
+this repo is public.
+
 ### Rotating the heartbeat PAT
 
 The dead-man switch (`infrastructure/heartbeat`, ns `heartbeat`) pushes to the
 `heartbeat` branch with a **classic PAT, scope `repo`** (fine-grained tokens were
-rejected — ROADMAP 2026-10-15). Validate it *before* sealing:
-`curl -sI -H "Authorization: token <NEW_PAT>" https://api.github.com/user | grep -i x-oauth-scopes`.
-
-```bash
-kubectl create secret generic heartbeat-github-pat \
-  --namespace heartbeat \
-  --from-literal=github_token=<NEW_PAT> \
-  --dry-run=client -o yaml \
-| kubeseal \
-    --controller-name sealed-secrets-controller \
-    --controller-namespace sealed-secrets \
-    --format yaml \
-> infrastructure/heartbeat/sealed-github-pat.yaml
-git add infrastructure/heartbeat/sealed-github-pat.yaml
-git commit -m "chore: rotate heartbeat PAT" && git push
-```
+rejected — ROADMAP 2026-10-15). Run `heartbeat-github-pat.sh` from the menu above.
 
 ---
 
