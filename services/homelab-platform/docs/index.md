@@ -21,6 +21,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | monitoring-stack | chart `0.95.0` | yes (grafana) | git | https://grafana.lab.home |
 | mtl | commit-sha tag | yes | git | https://mtl.lab.home |
 | ntfy | `v2.28.0` | yes | git | https://ntfy.lab.home |
+| opencanary | digest | no (a probe would be an alert) | git | decoy ports on 192.168.0.108 |
 | opencost | chart `2.5.32` | yes | git | https://opencost.lab.home |
 | openobserve | `v0.14.6` | no | git | :30500 |
 | paperless | no (deprecated) | no | git (PVs = accepted loss) | - |

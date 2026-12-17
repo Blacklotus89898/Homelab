@@ -1,0 +1,93 @@
+# Decoy: looks like a badly kept server on the worker's address. Nobody has a reason
+# to open these ports, so any connection is worth a look.
+# hostPort, not a NodePort: a NodePort would hide the source address behind the node's.
+# Don't add these ports to uptime-kuma or blackbox: every check would be an alert.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opencanary
+  namespace: opencanary
+  labels:
+    app: opencanary
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: opencanary
+  strategy:
+    type: Recreate # host ports: two pods can't overlap
+  template:
+    metadata:
+      labels:
+        app: opencanary
+      annotations:
+        homelab/config-rev: "1" # change it when configmap.yaml changes
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-01
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start # ports 21 and 23 without root
+            value: "0"
+      containers:
+        - name: opencanary
+          # v0.9.10, tag sha-dedc8e3
+          image: thinkst/opencanary@sha256:3908c4eaebf12d71db222d105f3e11d1aea5fab9ee635de94960ddb7c73551e4
+          # twistd directly: the image's opencanaryd script needs sudo when it isn't root
+          command: [/opencanary/.venv/bin/twistd]
+          args: ["-noy", /opencanary/.venv/bin/opencanary.tac, "--pidfile=/tmp/canary.pid"]
+          ports:
+            - {name: ftp, containerPort: 21, hostPort: 21}
+            - {name: telnet, containerPort: 23, hostPort: 23}
+            - {name: ssh, containerPort: 2222, hostPort: 2222}
+            - {name: mysql, containerPort: 3306, hostPort: 3306}
+            - {name: rdp, containerPort: 3389, hostPort: 3389}
+            - {name: vnc, containerPort: 5900, hostPort: 5900}
+            - {name: redis, containerPort: 6379, hostPort: 6379}
+            - {name: http, containerPort: 8080, hostPort: 8080}
+          resources: # measured 45Mi
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 192Mi}
+          # Counts listening sockets (state 0A) and never connects, because a connection
+          # is an alert. Below 8, one of the fake services didn't start.
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'test "$(grep -c " 0A " /proc/net/tcp)" -ge 8']
+            initialDelaySeconds: 10
+            periodSeconds: 60
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [sh, -c, 'grep -q " 0A " /proc/net/tcp']
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/opencanaryd
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: keys # the fake SSH host key
+              mountPath: /var/tmp
+      volumes:
+        - name: config
+          configMap:
+            name: opencanary-config
+        - name: tmp
+          emptyDir: {sizeLimit: 16Mi}
+        - name: keys
+          emptyDir: {sizeLimit: 16Mi}

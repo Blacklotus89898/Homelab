@@ -1,0 +1,67 @@
+# Fake services. Every touch is logged to stdout (kept in OpenObserve) and pushed to
+# the ntfy topic "security". Not pushed: 1001 (start-up messages), and the SSH client
+# version, SSH password and telnet password events (4001, 4002, 6001), because the
+# connection itself was already pushed. Without that, password guessing would send one
+# push per guess. Guessed passwords are only in the log.
+# Every "enabled" service is counted by the readiness probe in deployment.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opencanary-config
+  namespace: opencanary
+data:
+  opencanary.conf: |
+    {
+      "device.node_id": "homelab-decoy",
+      "ip.ignorelist": [],
+      "logtype.ignorelist": [],
+      "ssh.enabled": true,
+      "ssh.port": 2222,
+      "ssh.version": "SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3",
+      "ftp.enabled": true,
+      "ftp.port": 21,
+      "ftp.banner": "FTP server ready",
+      "telnet.enabled": true,
+      "telnet.port": 23,
+      "telnet.banner": "",
+      "telnet.honeycreds": [],
+      "telnet.log_tcp_connection": true,
+      "http.enabled": true,
+      "http.port": 8080,
+      "http.banner": "Apache/2.4.62 (Debian)",
+      "http.skin": "nasLogin",
+      "mysql.enabled": true,
+      "mysql.port": 3306,
+      "mysql.banner": "5.7.44-log",
+      "mysql.log_connection_made": true,
+      "rdp.enabled": true,
+      "rdp.port": 3389,
+      "vnc.enabled": true,
+      "vnc.port": 5900,
+      "redis.enabled": true,
+      "redis.port": 6379,
+      "logger": {
+        "class": "PyLogger",
+        "kwargs": {
+          "formatters": {"plain": {"format": "%(message)s"}},
+          "handlers": {
+            "console": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout"},
+            "ntfy": {
+              "class": "opencanary.logger.WebhookHandler",
+              "url": "http://ntfy.monitoring.svc.cluster.local/security",
+              "method": "POST",
+              "data": "%(message)s",
+              "status_code": 200,
+              "ignore": ["\"logtype\": 1001", "\"logtype\": 4001", "\"logtype\": 4002", "\"logtype\": 6001"],
+              "headers": {
+                "X-Template": "yes",
+                "X-Title": "Decoy touched by {{.src_host}}",
+                "X-Message": "{{.src_host}} connected to the decoy on port {{.dst_port}} (event {{.logtype}}). Nothing real runs there. If this was not you, find that device.",
+                "X-Priority": "urgent",
+                "X-Tags": "rotating_light"
+              }
+            }
+          }
+        }
+      }
+    }
