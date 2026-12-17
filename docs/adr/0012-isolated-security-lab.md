@@ -1,6 +1,6 @@
 # ADR 0012 — An isolated security lab behind a firewall VM on Proxmox
 
-- **Status:** Proposed
+- **Status:** Accepted (stage 1 built 2026-12-17)
 - **Date:** 2026-12-06
 
 ## Context
@@ -60,3 +60,13 @@ Options considered:
 - The existing `vmbr1` forwarding setup is left as is and should be reviewed as its own change.
 - Reopen this decision if the lab needs to reach production services, if a rule test fails, or
   when a managed switch and firewall box are added (then: VLAN zones for home, IoT, guests).
+
+## Amendment 2026-12-17 — stage 1 as built
+
+- Built: `vmbr4`, OPNsense 26.7 (VM 110, WAN `192.168.0.110`, LAN `192.168.66.1`) and Kali (VM 106,
+  `192.168.66.10`, one NIC). Tested from Kali: internet works; the router, Pi-hole, Proxmox and both
+  k3s nodes show `filtered`. Vulnerable targets (stage 2) are not built.
+- IPv6 is off on `vmbr4`. Linux gives every bridge an `fe80::` address, and through it a lab VM
+  could have reached the Proxmox host without passing the firewall.
+- The firewall's admin page is open on the WAN to the desktop PC only. The lab cannot open it.
+- No RAM had to be freed: the host used 42 of 62 GiB, and the lab takes 6.

@@ -37,7 +37,7 @@ The full list with addresses is in the [README](../README.md#service-urls).
 
 ## Constraints (design in this order)
 
-- **Disk is #1.** One Proxmox host, nearly full. Prefer single-binary variants
+- **Disk is #1.** One Proxmox host; the k3s VMs share one slow SMR disk. Prefer single-binary variants
   (VictoriaMetrics, not kube-prometheus-stack), bound retention (logs 3d, metrics 30d),
   reclaim before adding. Check `df` before/after installs.
 - **One rule: all cluster changes via git → push → ArgoCD.** Diagnose with kubectl freely;

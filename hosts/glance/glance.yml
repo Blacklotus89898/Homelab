@@ -362,6 +362,9 @@ pages:
                   - title: Proxmox
                     url: https://192.168.0.115:8006/
                     icon: si:proxmox
+                  - title: Lab firewall (opens on the desktop PC only)
+                    url: https://192.168.0.110/ # link only: no status tile, the firewall must not answer Glance
+                    icon: si:opnsense
                   - title: Pi-hole
                     url: http://pihole.home/admin/
                     icon: di:pi-hole
