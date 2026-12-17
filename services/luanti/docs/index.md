@@ -33,6 +33,9 @@ kubectl -n argocd get app luanti        # Synced / Healthy
 kubectl -n luanti logs deploy/luanti    # joins, chat, errors
 ```
 
+**Lag:** the Grafana dashboard "Luanti" shows it next to saving, disk, mobs and CPU. The alert
+`LuantiLagging` goes to Warden and ntfy when players have had lag for about 5 minutes.
+
 In the game, the admin can type `/ban <name>`, `/kick <name>` and `/help all`.
 
 - **There is no automatic backup.** The world and accounts are on the worker's disk, and a

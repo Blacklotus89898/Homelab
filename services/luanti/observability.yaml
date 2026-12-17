@@ -32,3 +32,25 @@ spec:
     staticConfig:
       targets:
         - http://luanti-metrics.luanti.svc.cluster.local:30000/metrics
+---
+# "Server down" is covered by the front-door rules in infrastructure/blackbox-exporter/vmrule.yaml.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: luanti
+  namespace: luanti
+spec:
+  groups:
+    - name: luanti
+      rules:
+        - alert: LuantiLagging
+          # A step should take 0.05 s. Only while somebody plays: short stalls on an empty
+          # server bother nobody. keep_firing_for makes one bad evening one alert.
+          expr: avg_over_time(minetest_core_latency[5m]) > 0.3 and min_over_time(minetest_core_player_number[5m]) > 0
+          for: 5m
+          keep_firing_for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Luanti is lagging for its players"
+            description: "Server steps take {{ $value | humanize }} s on average (normal: 0.05 s). The Grafana dashboard \"Luanti\" shows whether saving, the disk, mobs or CPU goes up with it."

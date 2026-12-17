@@ -1,0 +1,297 @@
+# "Luanti" Grafana dashboard: lag, and the usual suspects next to it (saving, disk, mobs, CPU).
+# In this folder because Grafana only loads dashboards from its own namespace.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-luanti
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  luanti.json: |
+    {
+     "title": "Luanti",
+     "uid": "luanti",
+     "tags": [
+      "homelab"
+     ],
+     "timezone": "browser",
+     "schemaVersion": 39,
+     "refresh": "1m",
+     "time": {
+      "from": "now-24h",
+      "to": "now"
+     },
+     "graphTooltip": 1,
+     "templating": {
+      "list": [
+       {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "hide": 2
+       }
+      ]
+     },
+     "panels": [
+      {
+       "type": "timeseries",
+       "title": "Lag",
+       "id": 1,
+       "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+       },
+       "description": "Average time of one server step. Normal: 0.05 s. LuantiLagging fires above 0.3 s.",
+       "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+         },
+         "expr": "minetest_core_latency",
+         "legendFormat": "step",
+         "refId": "A"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "s",
+         "min": 0,
+         "custom": {
+          "lineWidth": 1,
+          "fillOpacity": 5,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {}
+      },
+      {
+       "type": "timeseries",
+       "title": "Players",
+       "id": 2,
+       "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+       },
+       "description": "",
+       "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+         },
+         "expr": "minetest_core_player_number",
+         "legendFormat": "players",
+         "refId": "A"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "short",
+         "min": 0,
+         "custom": {
+          "lineWidth": 1,
+          "fillOpacity": 5,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {}
+      },
+      {
+       "type": "timeseries",
+       "title": "Time spent saving the world",
+       "id": 3,
+       "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+       },
+       "description": "Share of each second. The game stands still while it saves.",
+       "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+         },
+         "expr": "rate(minetest_map_save_time[5m]) / 1e6",
+         "legendFormat": "saving",
+         "refId": "A"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "percentunit",
+         "min": 0,
+         "custom": {
+          "lineWidth": 1,
+          "fillOpacity": 5,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {}
+      },
+      {
+       "type": "timeseries",
+       "title": "Worker disk: time per flush",
+       "id": 4,
+       "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+       },
+       "description": "The whole worker, not only Luanti.",
+       "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+         },
+         "expr": "rate(node_disk_flush_requests_time_seconds_total{instance=\"192.168.0.108:9100\",device=\"sda\"}[5m]) / rate(node_disk_flush_requests_total{instance=\"192.168.0.108:9100\",device=\"sda\"}[5m])",
+         "legendFormat": "flush",
+         "refId": "A"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "s",
+         "min": 0,
+         "custom": {
+          "lineWidth": 1,
+          "fillOpacity": 5,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {}
+      },
+      {
+       "type": "timeseries",
+       "title": "Mobs and loaded area",
+       "id": 5,
+       "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+       },
+       "description": "Active objects are mobs, dropped items and arrows.",
+       "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+         },
+         "expr": "minetest_env_active_objects",
+         "legendFormat": "objects",
+         "refId": "A"
+        },
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+         },
+         "expr": "minetest_env_active_blocks",
+         "legendFormat": "blocks",
+         "refId": "B"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "short",
+         "min": 0,
+         "custom": {
+          "lineWidth": 1,
+          "fillOpacity": 5,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {}
+      },
+      {
+       "type": "timeseries",
+       "title": "CPU and memory, share of the limit",
+       "id": 6,
+       "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+       },
+       "description": "",
+       "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+       },
+       "targets": [
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+         },
+         "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"luanti\",container=\"luanti\"}[5m])) / 2",
+         "legendFormat": "CPU",
+         "refId": "A"
+        },
+        {
+         "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+         },
+         "expr": "max(container_memory_working_set_bytes{namespace=\"luanti\",container=\"luanti\"}) / 2147483648",
+         "legendFormat": "memory",
+         "refId": "B"
+        }
+       ],
+       "fieldConfig": {
+        "defaults": {
+         "unit": "percentunit",
+         "min": 0,
+         "custom": {
+          "lineWidth": 1,
+          "fillOpacity": 5,
+          "showPoints": "never"
+         }
+        },
+        "overrides": []
+       },
+       "options": {}
+      }
+     ]
+    }
