@@ -108,3 +108,28 @@ spec:
             hosts: ["games.lab.home", "games.lab.home:*"]
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/apple-touch-icon.png"]
+---
+# Login in front of Koillection (services/koillection, favourites). It has its own account,
+# but it serves photos without one, and the first visitor could create the admin account.
+# Outside the policy:
+#   /robots.txt   a static file, for the uptime probe.
+#   /outpost...   authentik's callback (koillection-authentik-outpost in routes.yaml).
+# Direct pod access is closed by services/koillection/networkpolicy.yaml.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: koillection-login
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      istio: gateway
+  action: CUSTOM
+  provider:
+    name: authentik
+  rules:
+    - to:
+        - operation:
+            hosts: ["collections.lab.home", "collections.lab.home:*"]
+            paths: ["/*"]
+            notPaths: ["/outpost.goauthentik.io/*", "/robots.txt"]

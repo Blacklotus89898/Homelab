@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: koillection-svc
+  namespace: koillection
+  labels:
+    app: koillection
+spec:
+  type: ClusterIP
+  selector:
+    app: koillection
+  ports:
+    - name: http # the HTTPRoute and probes use it
+      port: 8080
+      targetPort: http
+      protocol: TCP

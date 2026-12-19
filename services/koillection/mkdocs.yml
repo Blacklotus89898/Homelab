@@ -1,0 +1,5 @@
+site_name: koillection
+site_description: "Catalogue of favourites (Koillection)"
+docs_dir: docs
+plugins:
+  - techdocs-core

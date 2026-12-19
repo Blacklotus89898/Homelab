@@ -1,0 +1,61 @@
+# Service-direct front door: job front-doors feeds the 99%/30d SLO and burn-rate
+# alerts (infrastructure/blackbox-exporter/vmrule.yaml).
+# The login page goes through PHP and the database; it answers 500 if the database is down.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: koillection-front-door
+  namespace: koillection
+spec:
+  jobName: front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: http_2xx
+  targets:
+    staticConfig:
+      targets:
+        - http://koillection-svc.koillection.svc.cluster.local:8080/
+---
+# The real front door: DNS, gateway, lab-CA TLS, then the route (job
+# gateway-front-doors). One static file: every other path needs the login.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: koillection-gateway-front-door
+  namespace: koillection
+spec:
+  jobName: gateway-front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: https_lab
+  targets:
+    staticConfig:
+      targets:
+        - https://collections.lab.home/robots.txt
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: koillection
+  namespace: koillection
+spec:
+  groups:
+    - name: koillection
+      rules:
+        - alert: KoillectionBackupOld
+          # The second half covers a job that has never worked.
+          expr: |
+            time() - kube_cronjob_status_last_successful_time{namespace="koillection", cronjob="koillection-backup"} > 172800
+            or
+            (time() - kube_cronjob_created{namespace="koillection", cronjob="koillection-backup"} > 172800
+              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="koillection", cronjob="koillection-backup"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No good copy of the collections for 2 days"
+            description: "Look at `kubectl -n koillection get jobs` and `kubectl -n koillection logs -l app=koillection-backup --all-containers`. The usual cause is the media share: /mnt/smb_storage/koillection-backup must exist on the worker."

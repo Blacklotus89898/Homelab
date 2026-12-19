@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: koillection
+  description: "Catalogue of favourites: movies, music, restaurants, places (Koillection)"
+  links:
+    - url: https://collections.lab.home
+      title: Koillection
+    - url: https://github.com/koillection/koillection/wiki
+      title: Koillection wiki
+  annotations:
+    argocd/app-name: koillection
+    backstage.io/kubernetes-namespace: koillection
+    backstage.io/kubernetes-label-selector: 'app in (koillection,koillection-db,koillection-backup)'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/koillection
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab

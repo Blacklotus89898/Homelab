@@ -1,0 +1,25 @@
+# Both are on the worker's small disk and local-path does NOT enforce the sizes. Koillection
+# itself stops uploads at 512 MB per user. Both are copied every night (backup.yaml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: koillection-uploads # photos
+  namespace: koillection
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: koillection-db
+  namespace: koillection
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
