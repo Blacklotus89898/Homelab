@@ -1,0 +1,108 @@
+# Nightly encrypted copy to the media share (docs/index.md, Backup). It is another disk but
+# the same Proxmox host. A copy for one service; ADR 0003 (no Velero) stays as it is.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: budget-backup
+  namespace: budget
+spec:
+  schedule: "47 7 * * *" # UTC, so about 03:00 in Montréal; off-minute by house style
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800 # also ends a pod that waits for a missing share
+      template:
+        metadata:
+          labels:
+            app: budget-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            fsGroup: 1001
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: copy
+              image: ghcr.io/actualbudget/actual:26.12.0-alpine@sha256:a846c0e2696fb80ef7778def4997bdc906a85356148d4a38f62293b16d01b8bd
+              command: [node, /scripts/copy-data.mjs]
+              resources: &resources
+                requests: {cpu: 20m, memory: 64Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              securityContext:
+                runAsUser: 1001 # owner of the data
+                runAsGroup: 1001
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                - name: staging
+                  mountPath: /staging
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+          containers:
+            - name: store
+              image: docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              command: [/bin/sh, /scripts/store.sh]
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: /backup
+                - name: RESTIC_PASSWORD_FILE
+                  value: /etc/backup/password
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/cache
+              resources: *resources
+              securityContext:
+                runAsUser: 101000 # owner of the media share
+                runAsGroup: 101000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: staging
+                  mountPath: /staging
+                  readOnly: true
+                - name: backup
+                  mountPath: /backup
+                - name: password
+                  mountPath: /etc/backup
+                  readOnly: true
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: budget-data
+            - name: staging
+              emptyDir:
+                sizeLimit: 1Gi
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi
+            - name: scripts
+              configMap:
+                name: budget-scripts
+            - name: password
+              secret:
+                secretName: budget-backup
+                defaultMode: 0440 # read through fsGroup
+            - name: backup
+              hostPath:
+                # Type Directory: if the media disk is not mounted, the job fails instead of
+                # filling the worker's disk.
+                path: /mnt/smb_storage/budget-backup
+                type: Directory

@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: budget
+  description: "Expenses and wishlist (Actual Budget)"
+  links:
+    - url: https://budget.lab.home
+      title: Budget
+    - url: https://actualbudget.org/docs/
+      title: Actual Budget docs
+  annotations:
+    argocd/app-name: budget
+    backstage.io/kubernetes-namespace: budget
+    backstage.io/kubernetes-label-selector: 'app in (budget,budget-backup)'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/budget
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab

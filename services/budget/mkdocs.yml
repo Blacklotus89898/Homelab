@@ -1,0 +1,5 @@
+site_name: budget
+site_description: "Expenses and wishlist (Actual Budget)"
+docs_dir: docs
+plugins:
+  - techdocs-core

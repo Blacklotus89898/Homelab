@@ -11,6 +11,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | audiobookshelf | digest-only | no (suspended) | git | :30030 |
 | authentik | digest | yes | git | https://auth.lab.home |
 | backstage | CI sha tag | yes | git | https://backstage.lab.home |
+| budget | `26.12.0-alpine` + digest | yes | git + nightly copy on the media share | https://budget.lab.home |
 | burrow | commit-sha tag | yes | git | https://burrow.lab.home, http://192.168.0.108:30010 |
 | chat | `v1.167.0` + digest | yes | git (messages: no backup) | https://chat.blacklotus89898.ca:30020 |
 | grove | commit-sha tag | yes | git | https://grove.lab.home |
@@ -41,7 +42,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 Annotation truth lives on each catalog component (`homelab.io/image-pinned`,
 `homelab.io/has-slo`, `homelab.io/recovery`) - this table is the human-readable view.
 
-`Recovery: git` rebuilds the service, not its data: there are no backups (ADR 0003).
+`Recovery: git` rebuilds the service, not its data: there are no backups (ADR 0003), except for budget.
 
 ## Platform shape
 

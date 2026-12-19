@@ -1,0 +1,128 @@
+# Actual Budget: expenses and wishlist, https://budget.lab.home (docs/index.md).
+# It signs in to authentik itself (OpenID), not at the gateway: a gateway redirect breaks
+# its background sync when the session ends, and the phone apps can't follow one.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: budget
+  namespace: budget
+  labels:
+    app: budget
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: budget
+  strategy:
+    type: Recreate # one writer on the volume
+  template:
+    metadata:
+      labels:
+        app: budget
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001 # the image's user
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # An empty server without a login method lets the first visitor set a password and
+        # take it over. Actual starts like that if authentik is down, so a first start
+        # waits here. Later starts don't need authentik: the login is in the database.
+        - name: wait-for-login
+          image: &image ghcr.io/actualbudget/actual:26.12.0-alpine@sha256:a846c0e2696fb80ef7778def4997bdc906a85356148d4a38f62293b16d01b8bd
+          command: [node, /scripts/wait-for-login.mjs]
+          env: &env
+            - name: ACTUAL_LOGIN_METHOD
+              value: openid
+            - name: ACTUAL_ALLOWED_LOGIN_METHODS
+              value: openid
+            - name: ACTUAL_OPENID_ENFORCE
+              value: "true"
+            - name: ACTUAL_OPENID_DISCOVERY_URL
+              value: https://auth.lab.home/application/o/budget/.well-known/openid-configuration
+            - name: ACTUAL_OPENID_SERVER_HOSTNAME
+              value: https://budget.lab.home
+            - name: ACTUAL_OPENID_CLIENT_ID
+              value: budget
+            - name: ACTUAL_OPENID_CLIENT_SECRET_FILE
+              value: /etc/oidc/client-secret
+            - name: NODE_EXTRA_CA_CERTS
+              value: /etc/lab-ca/ca.crt
+          resources: &resources
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: lab-ca
+              mountPath: /etc/lab-ca
+              readOnly: true
+      containers:
+        - name: budget
+          image: *image
+          imagePullPolicy: IfNotPresent
+          env: *env
+          ports:
+            - name: http
+              containerPort: 5006
+              protocol: TCP
+          resources: *resources
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext: *locked
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            - name: lab-ca
+              mountPath: /etc/lab-ca
+              readOnly: true
+            - name: oidc
+              mountPath: /etc/oidc
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: budget-data
+        - name: scripts
+          configMap:
+            name: budget-scripts
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: lab-ca
+          secret:
+            secretName: budget-lab-ca
+            items:
+              - key: ca.crt
+                path: ca.crt
+        - name: oidc
+          secret:
+            secretName: budget-oidc

@@ -125,6 +125,7 @@ NodePorts below still work but are legacy; prefer the hostnames.
 | Grove | https://grove.lab.home | habits, health, finance; authentik login |
 | mtl | https://mtl.lab.home | Montréal transit and events; no login |
 | Paste | https://paste.lab.home | snippets and files; authentik login, except `/raw/<id>` links |
+| Budget | https://budget.lab.home | expenses and wishlist (Actual Budget); signs in with authentik itself |
 | RomM | https://games.lab.home | retro games; authentik login, then a RomM account |
 | Luanti | `luanti.lab.home`, UDP port 30000 | multiplayer game server; join from the Luanti app, with its own accounts |
 | Burrow | https://burrow.lab.home | own browser games (Burrow, Short Fuse) for up to 8; shared join password. Friends on WireGuard use http://192.168.0.108:30010 |
@@ -184,7 +185,7 @@ archive/            # Retired config (Jenkins, ARC)
 | -2  | Istio gateway, OTel operator, VictoriaMetrics |
 | -1  | OpenObserve, ntfy, uptime-kuma, heartbeat, argo-rollouts, pod-cleanup |
 |  0  | Gateways (routes, login), observability, opencost, authentik, petal, tulip, warden, kavita, linkding, audiobookshelf, cron jobs |
-|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat |
+|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat, budget |
 
 ---
 
@@ -216,7 +217,7 @@ ssh k3s-worker-01 "sudo cp /opt/cni/bin/istio-cni /var/lib/rancher/k3s/data/cni/
 
 **Namespaces NOT in the mesh (intentional):**
 - `petal` — NodePort access + DinD sidecar (mesh interference with Docker builds)
-- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`, `login-watch`, `chat`): not enrolled
+- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`, `login-watch`, `chat`, `budget`): not enrolled
 
 ---
 

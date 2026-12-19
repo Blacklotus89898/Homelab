@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: budget-backup
+  namespace: budget
+spec:
+  encryptedData:
+    password: AgBqngvANbYxluWHpAFaCCZ0bCtldO+6aA4nYQaiGsLDYvgyvszazMjQns/AIQYHF3YVmEq7wr/kaBQXlfaR+m7NTT/T5u6FRB4NxBhBFH4+s4vwDIcif3TiNsAg/375TmLyJlFiUBpGPLcGrZmirRlx//BcQojF8zIEyL8lJsdKncXm+H7KU2Kk7zymEQns1ZwMai+D9g5LBObZrDBN6KgSI9jiapUMrOf6UexjF8M7Nxw2+pl8cjywTB6z0aKWNXV1Czm0oNDeZeFOQXY1o6FCB6VMgtXSWX+Ypx9/is9nReoqMq4ySj+GDBEyQxGbHJzasycSenLtlc/ksi1hTQWUn5d8nbYZbA/sNPZHREMj9TmSCiOT5Gx6/Y/ojQs4tEsTXWCjqxNQazgU+tmp9dp0YTe+a3oTncHNnycCWa2JuwdkoDrhDS5R8fxL/ZzqQBF+kUwoCrnryCHUq32o73DrmAC/NchIARlENl9YD0kEBzg8MMyAn0HU9QaCoLqMCweizMoRCIHlxgq8S3Tv5VTeDids4edpahy6ftcjvWbnarK6w03QOly3rHHy87cX3uveYcz/qtugWbhYs914fivV2+o4YVvZkncHb1gR0jJKgqeEPSpJYpNOCP18TIpKxTYzNrRjiS9fQecbsmjnZRFDPqvS2ScuV9v8NC814S6uqfdQ0eHCXRdUawkuK1JexssRfPflhUJX2usD5my0XcdhWQWqxz/dGhdYGDXO5/9gMbhdiVX/CH+o8DIN
+  template:
+    metadata:
+      name: budget-backup
+      namespace: budget

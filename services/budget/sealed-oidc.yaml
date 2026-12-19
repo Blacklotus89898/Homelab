@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: budget-oidc
+  namespace: budget
+spec:
+  encryptedData:
+    client-secret: AgB7Z5987lbaRIt6OHDvUFOYeUcRf7DI/91K7Fy8YdDFk3Mzl4Yk/jsCS2+vgWR8ounUKKJ0lAkKh7UsQI5gGtkqVsEcP/EuodbYs4d59Hq2NE3KVUWfp2YGfwvR3sxxdmAzXZdMar9Knzp3mVx1xwtj4wzMiMtgWanizPwhvg/1EANhR3lvQ7dsqgJYnAgKukRTV2c64DlEpd08KrzwlAivzv8SK9pRpAw0Ak6/jAncG/0YiNl9mYwW2NWUwIZy8dQIWd5FjeyXBc8eAoTSoZPo8V259amcnOB28GbYNiddgSy9Auf5xur7g1P62JHbO9rM9hjFDiWGQlSR5K5dNnn06TpTUhaIMPTPrLWt7MKZZTjgxTm1BVqA46dkcmzGDVbdP+zQU4MFp7U+tDvf4VrGqpgcejGna6NrY/fpDwGMFbh39Q3CMnX4FpIu0fi9xyC31ykI4ZVpC2YE7mV7DJ+o2hkVMrnQ/BBI2Bgka9yASBZcYnZRHT9ZNiYeLExfu6xUMWkYPL3T9LZitqdu+XGGXRLH4OHiq0QHHjbRXtVeoxTsItFTtPJZasPP3yFv53w8MMIvOCx+/qP/ktcykALF8Gt2SAyoJfNQNVXK7TJ5A6JRqB+f8WKKhvAw6jPHZnaK5gyo5roP2AeJL+GVbx1qJ7I/m1htcfbfI3RRCiWepfiU87+EK9YSupuybWx3QRudy/8XR+YzBDoAPgy8VycqXgQO1lCNt4K4mjwRhDacDRsAoCC33Qm7Wh5J
+  template:
+    metadata:
+      name: budget-oidc
+      namespace: budget

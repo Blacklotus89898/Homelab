@@ -1,0 +1,60 @@
+# Service-direct front door: job front-doors feeds the 99%/30d SLO and burn-rate
+# alerts (infrastructure/blackbox-exporter/vmrule.yaml).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: budget-front-door
+  namespace: budget
+spec:
+  jobName: front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: http_2xx
+  targets:
+    staticConfig:
+      targets:
+        - http://budget-svc.budget.svc.cluster.local:5006/health
+---
+# The real front door: DNS, gateway, lab-CA TLS, then the route (job
+# gateway-front-doors).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: budget-gateway-front-door
+  namespace: budget
+spec:
+  jobName: gateway-front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: https_lab
+  targets:
+    staticConfig:
+      targets:
+        - https://budget.lab.home/health
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: budget
+  namespace: budget
+spec:
+  groups:
+    - name: budget
+      rules:
+        - alert: BudgetBackupOld
+          # The second half covers a job that has never worked.
+          expr: |
+            time() - kube_cronjob_status_last_successful_time{namespace="budget", cronjob="budget-backup"} > 172800
+            or
+            (time() - kube_cronjob_created{namespace="budget", cronjob="budget-backup"} > 172800
+              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="budget", cronjob="budget-backup"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No good copy of the budget for 2 days"
+            description: "Look at `kubectl -n budget get jobs` and `kubectl -n budget logs -l app=budget-backup --all-containers`. The usual cause is the media share: /mnt/smb_storage/budget-backup must exist on the worker."

@@ -1,0 +1,69 @@
+# In: the ingress gateway and blackbox-exporter. The selectors and the kubelet-probe
+# exception are explained in services/grove/networkpolicy.yaml.
+# Out: DNS, and https://auth.lab.home for the login. That name is the gateway: pods reach it
+# as the gateway pod, or as the node's address when kube-proxy doesn't shortcut it.
+# No internet: there is no bank sync.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: budget
+  namespace: budget
+spec:
+  podSelector:
+    matchLabels:
+      app: budget
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+          podSelector:
+            matchLabels:
+              istio: gateway
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app: blackbox-exporter
+      ports:
+        - protocol: TCP
+          port: 5006
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+          podSelector:
+            matchLabels:
+              istio: gateway
+        - ipBlock:
+            cidr: 192.168.0.108/32
+      ports:
+        - protocol: TCP
+          port: 443
+---
+# The backup job needs no network at all.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: budget-backup
+  namespace: budget
+spec:
+  podSelector:
+    matchLabels:
+      app: budget-backup
+  policyTypes: [Ingress, Egress]
