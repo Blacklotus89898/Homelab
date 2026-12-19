@@ -91,3 +91,20 @@ spec:
         - name: run
           emptyDir:
             sizeLimit: 8Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koillection-db
+  namespace: koillection
+  labels:
+    app: koillection-db
+spec:
+  type: ClusterIP
+  selector:
+    app: koillection-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+      protocol: TCP
