@@ -93,6 +93,11 @@ pages:
             title: Tasks
             id: main
 
+          # Stored in this browser only, like Tasks: each device has its own list.
+          - type: to-do
+            title: Wishlist
+            id: wishlist
+
       - size: full
         widgets:
           # Grove habits for today (bearer token, Grove ADR 0001). Full view on
@@ -161,6 +166,14 @@ pages:
                 url: https://paste.lab.home/
                 check-url: https://paste.lab.home/health
                 icon: mdi:content-paste
+              - title: Budget
+                url: https://budget.lab.home/
+                check-url: https://budget.lab.home/health
+                icon: di:actual-budget
+              - title: Collections
+                url: https://collections.lab.home/
+                check-url: https://collections.lab.home/robots.txt # every other path needs the login
+                icon: di:koillection
               - title: Retro games
                 url: https://games.lab.home/
                 check-url: https://games.lab.home/apple-touch-icon.png
@@ -263,6 +276,12 @@ pages:
                     url: https://grove.lab.home/
                   - title: Paste
                     url: https://paste.lab.home/
+                  - title: Budget
+                    url: https://budget.lab.home/
+                    icon: di:actual-budget
+                  - title: Collections (favourites)
+                    url: https://collections.lab.home/
+                    icon: di:koillection
                   - title: Chat (how to join)
                     url: https://backstage.lab.home/docs/default/component/chat
                   - title: Martlet
@@ -588,6 +607,7 @@ pages:
                 <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://worldle.teuteuf.fr/" target="_blank" rel="noreferrer">Worldle</a><div>Name the country from its outline</div></li>
                 <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://www.nytimes.com/games/connections" target="_blank" rel="noreferrer">Connections</a><div>Sort 16 words into 4 groups</div></li>
                 <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Quant</div><a class="size-h4 color-primary" href="https://brainstellar.com/" target="_blank" rel="noreferrer">Brainstellar</a><div>One probability or strategy puzzle from quant interviews</div></li>
                 <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer">LeetCode daily</a><div>The daily problem is marked in the calendar</div></li>
               </ul>
               {{ else if eq $day "Tuesday" }}
@@ -597,6 +617,7 @@ pages:
                 <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://timeguessr.com/" target="_blank" rel="noreferrer">TimeGuessr</a><div>Place and date five photos</div></li>
                 <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://www.minutecryptic.com/" target="_blank" rel="noreferrer">Minute Cryptic</a><div>One cryptic clue, with the reasoning explained</div></li>
                 <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Quant</div><a class="size-h4 color-primary" href="https://arithmetic.zetamac.com/" target="_blank" rel="noreferrer">Zetamac</a><div>Two minutes of mental arithmetic; note your score</div></li>
                 <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://regexcrossword.com/" target="_blank" rel="noreferrer">Regex Crossword</a><div>Crosswords solved with regular expressions</div></li>
               </ul>
               {{ else if eq $day "Wednesday" }}
@@ -606,6 +627,7 @@ pages:
                 <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://games.oec.world/en/tradle/" target="_blank" rel="noreferrer">Tradle</a><div>Name the country from its exports</div></li>
                 <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://cemantix.certitudes.org/" target="_blank" rel="noreferrer">Cémantix (FR)</a><div>Find the French word by meaning</div></li>
                 <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Quant</div><a class="size-h4 color-primary" href="https://www.quantguide.io/questions" target="_blank" rel="noreferrer">QuantGuide</a><div>One interview question, solved on paper first</div></li>
                 <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://www.codewars.com/" target="_blank" rel="noreferrer">Codewars</a><div>One kata, then read the best solutions</div></li>
               </ul>
               {{ else if eq $day "Thursday" }}
@@ -615,6 +637,7 @@ pages:
                 <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://metazooa.com/" target="_blank" rel="noreferrer">Metazooa</a><div>Find the animal through its taxonomy</div></li>
                 <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://www.nytimes.com/games/strands" target="_blank" rel="noreferrer">Strands</a><div>Find the words that share a theme</div></li>
                 <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Quant</div><a class="size-h4 color-primary" href="https://www.cut-the-knot.org/probability.shtml" target="_blank" rel="noreferrer">Cut the Knot</a><div>One probability problem, with the solution explained</div></li>
                 <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer">LeetCode daily</a><div>The daily problem is marked in the calendar</div></li>
               </ul>
               {{ else if eq $day "Friday" }}
@@ -624,6 +647,7 @@ pages:
                 <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://travle.earth/" target="_blank" rel="noreferrer">Travle</a><div>Link two countries through their neighbours</div></li>
                 <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://www.minutecryptic.com/" target="_blank" rel="noreferrer">Minute Cryptic</a><div>One cryptic clue, with the reasoning explained</div></li>
                 <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Quant</div><a class="size-h4 color-primary" href="https://thefiddler.substack.com/" target="_blank" rel="noreferrer">Fiddler on the Proof</a><div>New maths puzzles every Friday</div></li>
                 <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://overthewire.org/wargames/bandit/" target="_blank" rel="noreferrer">OverTheWire: Bandit</a><div>Learn Linux and security one level at a time</div></li>
               </ul>
               {{ else if eq $day "Saturday" }}
@@ -633,6 +657,7 @@ pages:
                 <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://catfishing.net/" target="_blank" rel="noreferrer">Catfishing</a><div>Name the Wikipedia article from its categories</div></li>
                 <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://semantle.com/" target="_blank" rel="noreferrer">Semantle</a><div>Find the word by meaning</div></li>
                 <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Quant</div><a class="size-h4 color-primary" href="https://www.figgie.com/" target="_blank" rel="noreferrer">Figgie</a><div>Card game that trains trading, by Jane Street</div></li>
                 <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://projecteuler.net/" target="_blank" rel="noreferrer">Project Euler</a><div>Maths problems you solve with code</div></li>
               </ul>
               {{ else if eq $day "Sunday" }}
@@ -642,6 +667,7 @@ pages:
                 <li><div class="size-h6 color-subdue">Knowledge</div><a class="size-h4 color-primary" href="https://wikitrivia.tomjwatson.com/" target="_blank" rel="noreferrer">Wikitrivia</a><div>Put historical events in order</div></li>
                 <li><div class="size-h6 color-subdue">Words</div><a class="size-h4 color-primary" href="https://sutom.nocle.fr/" target="_blank" rel="noreferrer">SUTOM (FR)</a><div>French Wordle with longer words</div></li>
                 <li><div class="size-h6 color-subdue">Chess</div><a class="size-h4 color-primary" href="https://lichess.org/training/daily" target="_blank" rel="noreferrer">Lichess daily puzzle</a><div>Calculate the whole line before you move</div></li>
+                <li><div class="size-h6 color-subdue">Quant</div><a class="size-h4 color-primary" href="https://www.janestreet.com/puzzles/current-puzzle/" target="_blank" rel="noreferrer">Jane Street puzzle</a><div>The current puzzle; a hard one, so take several Sundays</div></li>
                 <li><div class="size-h6 color-subdue">Stretch (optional)</div><a class="size-h4 color-primary" href="https://apps.ankiweb.net/" target="_blank" rel="noreferrer">Anki review</a><div>Make cards from what you missed this week</div></li>
               </ul>
               {{ end }}
@@ -741,6 +767,23 @@ pages:
                     url: https://overthewire.org/wargames/bandit/
                   - title: "Cryptopals"
                     url: https://cryptopals.com/
+              - title: Quant
+                color: 45 90 60
+                links:
+                  - title: "Brainstellar"
+                    url: https://brainstellar.com/
+                  - title: "QuantGuide"
+                    url: https://www.quantguide.io/questions
+                  - title: "OpenQuant questions"
+                    url: https://openquant.co/questions
+                  - title: "Cut the Knot (probability)"
+                    url: https://www.cut-the-knot.org/probability.shtml
+                  - title: "Jane Street puzzle"
+                    url: https://www.janestreet.com/puzzles/current-puzzle/
+                  - title: "Figgie (trading game)"
+                    url: https://www.figgie.com/
+                  - title: "Fiddler on the Proof"
+                    url: https://thefiddler.substack.com/
               - title: Memory & speed
                 color: 350 60 65
                 links:
@@ -859,6 +902,8 @@ pages:
               - pi-hole/FTL
               - NginxProxyManager/nginx-proxy-manager
               - sissbruecker/linkding
+              - actualbudget/actual
+              - koillection/koillection
               - Kareadita/Kavita
               - advplyr/audiobookshelf
               - qbittorrent/qBittorrent
