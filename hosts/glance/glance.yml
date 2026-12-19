@@ -93,6 +93,11 @@ pages:
             title: Tasks
             id: main
 
+          # Stored in this browser only, like Tasks: each device has its own list.
+          - type: to-do
+            title: Wishlist
+            id: wishlist
+
       - size: full
         widgets:
           # Grove habits for today (bearer token, Grove ADR 0001). Full view on
@@ -161,6 +166,14 @@ pages:
                 url: https://paste.lab.home/
                 check-url: https://paste.lab.home/health
                 icon: mdi:content-paste
+              - title: Budget
+                url: https://budget.lab.home/
+                check-url: https://budget.lab.home/health
+                icon: di:actual-budget
+              - title: Collections
+                url: https://collections.lab.home/
+                check-url: https://collections.lab.home/robots.txt # every other path needs the login
+                icon: di:koillection
               - title: Retro games
                 url: https://games.lab.home/
                 check-url: https://games.lab.home/apple-touch-icon.png
@@ -263,6 +276,12 @@ pages:
                     url: https://grove.lab.home/
                   - title: Paste
                     url: https://paste.lab.home/
+                  - title: Budget
+                    url: https://budget.lab.home/
+                    icon: di:actual-budget
+                  - title: Collections (favourites)
+                    url: https://collections.lab.home/
+                    icon: di:koillection
                   - title: Chat (how to join)
                     url: https://backstage.lab.home/docs/default/component/chat
                   - title: Martlet
@@ -859,6 +878,8 @@ pages:
               - pi-hole/FTL
               - NginxProxyManager/nginx-proxy-manager
               - sissbruecker/linkding
+              - actualbudget/actual
+              - koillection/koillection
               - Kareadita/Kavita
               - advplyr/audiobookshelf
               - qbittorrent/qBittorrent
