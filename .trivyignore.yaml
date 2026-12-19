@@ -10,6 +10,13 @@ misconfigurations:
       and its install sits inside that home (measured 2026-12-07; read-only
       broke the login, #99/#102). Reason and containment in the comment at
       readOnlyRootFilesystem in services/tulip/deployment.yaml.
+  - id: KSV-0014
+    paths:
+      - "services/koillection/deployment.yaml"
+    statement: >-
+      The image's start script writes its settings file, keys and cache between the
+      program files (1.9.1, read 2026-12-19). Contained: ordinary user, one capability,
+      NetworkPolicy, login at the gateway, and writes are gone when the container restarts.
   - id: KSV-0109
     paths:
       - "services/luanti/configmap.yaml"
