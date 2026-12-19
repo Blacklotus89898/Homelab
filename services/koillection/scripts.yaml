@@ -8,6 +8,16 @@ data:
   # First step: a consistent copy of the database while Koillection runs.
   dump.sh: |
     set -eu
+    # The network rules let a new pod reach the database only after about a second.
+    tries=0
+    until pg_isready -q -t 2; do
+      tries=$((tries + 1))
+      if [ "$tries" -ge 60 ]; then
+        echo "the database does not answer"
+        exit 1
+      fi
+      sleep 1
+    done
     pg_dump --format=custom --file=/staging/koillection.dump
     pg_restore --list /staging/koillection.dump > /dev/null
     ls -l /staging/koillection.dump
