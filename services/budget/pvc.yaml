@@ -1,0 +1,12 @@
+# On the worker's disk; local-path does NOT enforce the size. Copied every night (backup.yaml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: budget-data
+  namespace: budget
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi

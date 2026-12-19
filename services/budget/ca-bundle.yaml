@@ -1,0 +1,21 @@
+# Delivers the homelab root CA, so Actual can verify https://auth.lab.home. Same trick as
+# infrastructure/uptime-kuma/ca-bundle.yaml: only ca.crt is used, not the certificate itself.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: budget-lab-ca
+  namespace: budget
+spec:
+  secretName: budget-lab-ca
+  commonName: budget-svc.budget.svc
+  dnsNames:
+    - budget-svc.budget.svc
+  duration: 2160h
+  renewBefore: 360h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    kind: ClusterIssuer
+    name: lab-ca
+    group: cert-manager.io

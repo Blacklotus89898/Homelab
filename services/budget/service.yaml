@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: budget-svc
+  namespace: budget
+  labels:
+    app: budget
+spec:
+  type: ClusterIP
+  selector:
+    app: budget
+  ports:
+    - name: http # the HTTPRoute and probes use it
+      port: 5006
+      targetPort: http
+      protocol: TCP

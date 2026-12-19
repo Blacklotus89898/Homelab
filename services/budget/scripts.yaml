@@ -1,0 +1,83 @@
+# Small scripts for the pods in this folder. They run in Actual's own image, which has
+# Node and the SQLite library but no sqlite3 command.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: budget-scripts
+  namespace: budget
+data:
+  # deployment.yaml, init step: don't start an unclaimed server without a login.
+  wait-for-login.mjs: |
+    import { createRequire } from 'node:module';
+    import { existsSync } from 'node:fs';
+    const Database = createRequire('/app/app.js')('better-sqlite3');
+    const db = '/data/server-files/account.sqlite';
+
+    function hasLogin() {
+      if (!existsSync(db)) return false;
+      const d = new Database(db);
+      try {
+        return d.prepare("SELECT count(*) AS n FROM auth WHERE method = 'openid'").get().n > 0;
+      } catch {
+        return false; // no such table yet
+      } finally {
+        d.close();
+      }
+    }
+
+    if (hasLogin()) {
+      console.log('login already set up');
+      process.exit(0);
+    }
+    const url = process.env.ACTUAL_OPENID_DISCOVERY_URL;
+    for (;;) {
+      try {
+        const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+        if (r.ok && (await r.json()).authorization_endpoint) break;
+        console.log(`waiting for the authentik application: HTTP ${r.status}`);
+      } catch (e) {
+        console.log(`waiting for authentik: ${e.cause?.message ?? e.message}`);
+      }
+      await new Promise(resolve => setTimeout(resolve, 10000));
+    }
+    console.log('authentik answers');
+
+  # backup.yaml, first step: a consistent copy of /data in /staging while Actual runs.
+  copy-data.mjs: |
+    import { createRequire } from 'node:module';
+    import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
+    const Database = createRequire('/app/app.js')('better-sqlite3');
+
+    let files = 0;
+    for (const dir of ['server-files', 'user-files']) {
+      mkdirSync(`/staging/${dir}`, { recursive: true });
+      for (const f of readdirSync(`/data/${dir}`, { withFileTypes: true })) {
+        if (!f.isFile() || /-(wal|shm|journal)$/.test(f.name)) continue;
+        const [from, to] = [`/data/${dir}/${f.name}`, `/staging/${dir}/${f.name}`];
+        if (f.name.endsWith('.sqlite')) {
+          const d = new Database(from, { fileMustExist: true });
+          await d.backup(to);
+          d.close();
+        } else {
+          copyFileSync(from, to);
+        }
+        files++;
+      }
+    }
+    console.log(`copied ${files} files`);
+
+  # backup.yaml, second step: encrypt and store, keep 14 days.
+  store.sh: |
+    set -eu
+    code=0
+    restic cat config > /dev/null 2>&1 || code=$?
+    if [ "$code" = 10 ]; then # 10 = there is no repository yet
+      restic init
+    elif [ "$code" != 0 ]; then
+      echo "can't open the repository (restic exit code $code)"
+      exit 1
+    fi
+    cd /staging
+    restic backup --host budget server-files user-files
+    restic forget --host budget --group-by host --keep-daily 14 --prune
+    restic check
