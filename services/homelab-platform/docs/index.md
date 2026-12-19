@@ -15,6 +15,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | burrow | commit-sha tag | yes | git | https://burrow.lab.home, http://192.168.0.108:30010 |
 | chat | `v1.167.0` + digest | yes | git (messages: no backup) | https://chat.blacklotus89898.ca:30020 |
 | grove | commit-sha tag | yes | git | https://grove.lab.home |
+| koillection | `1.9.1` + digest | yes | git + nightly copy on the media share | https://collections.lab.home |
 | heartbeat | `alpine/git:2.54.0` | n/a (is the dead-man switch) | git | - |
 | jenkins | retired 2026-10-23 (ADR 0010) | - | git (`archive/apps/`) | - |
 | kavita | `0.9.1` + digest | yes | git | :30050 |
@@ -42,7 +43,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 Annotation truth lives on each catalog component (`homelab.io/image-pinned`,
 `homelab.io/has-slo`, `homelab.io/recovery`) - this table is the human-readable view.
 
-`Recovery: git` rebuilds the service, not its data: there are no backups (ADR 0003), except for budget.
+`Recovery: git` rebuilds the service, not its data: there are no backups (ADR 0003), except for budget and koillection.
 
 ## Platform shape
 

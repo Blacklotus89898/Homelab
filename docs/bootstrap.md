@@ -258,7 +258,8 @@ Take each one off this list then.
 Every PVC is `local-path` on the worker's disk: the authentik DB, Backstage DB, Grafana,
 VictoriaMetrics, OpenObserve, uptime-kuma, linkding, **Petal run history, Tulip journal, Warden
 journal, Grove's entries, Paste's pastes, RomM's database and game saves, Luanti's world and accounts, Burrow's world**.
-The budget (Actual) is the exception: nightly encrypted copies are on the media share (`services/budget/docs/index.md`).
+Budget and Koillection are the exceptions: nightly encrypted copies are on the media share
+(`services/budget/docs/index.md`, `services/koillection/docs/index.md`).
 
 The media on `/mnt/smb_storage` (kavita, audiobookshelf, RomM's game files) lives on the host and
 survives a cluster rebuild, but not a host loss.

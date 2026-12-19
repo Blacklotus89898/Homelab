@@ -1,0 +1,122 @@
+# Koillection: a catalogue of favourites, https://collections.lab.home (docs/index.md).
+# Login is at the gateway (platform/gateways/authz.yaml, koillection-login).
+# On a start it exits until the database answers; the restart policy retries.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koillection
+  namespace: koillection
+  labels:
+    app: koillection
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: koillection
+  strategy:
+    type: Recreate # one writer on the volume, and migrations run at start
+  template:
+    metadata:
+      labels:
+        app: koillection
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001 # koillection in the image
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: koillection
+          image: docker.io/koillection/koillection:1.9.1@sha256:f8d1bc787989d44baed7030c370dad00cbd13ca3ea8ed7a7948dc353702ce79e
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: FRANKENPHP_SERVER_NAME
+              value: ":8080"
+            - name: APP_SECRET # signs the "remember me" cookie: a new value signs everybody out
+              valueFrom:
+                secretKeyRef:
+                  name: koillection
+                  key: APP_SECRET
+            - name: JWT_PASSPHRASE # for the API, which the gateway login blocks anyway
+              valueFrom:
+                secretKeyRef:
+                  name: koillection
+                  key: JWT_PASSPHRASE
+            - name: DB_DRIVER
+              value: pdo_pgsql
+            - name: DB_HOST
+              value: koillection-db
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: koillection
+            - name: DB_USER
+              value: koillection
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: koillection
+                  key: DB_PASSWORD
+            - name: DB_VERSION
+              value: "17"
+            - name: HTTPS_ENABLED # secure cookies
+              value: "1"
+            - name: PHP_TZ
+              value: America/Toronto
+            - name: UPLOAD_MAX_FILESIZE
+              value: 20M
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources: # local test: about 220 MB idle, 560 MB while Chromium reads a web page
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          # A static file on purpose: a slow page import or a stopped database must not
+          # restart the pod. The uptime probe covers PHP and the database.
+          startupProbe: # migrations run first and must not be cut off: allow 60 minutes
+            httpGet:
+              path: /robots.txt
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 240
+          livenessProbe:
+            httpGet:
+              path: /robots.txt
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /robots.txt
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            # The start script writes its settings, keys and cache between the program files.
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: [ALL]
+              # The web server's file carries this capability, so Linux refuses to start it
+              # without, even on port 8080.
+              add: [NET_BIND_SERVICE]
+          volumeMounts:
+            - name: uploads
+              mountPath: /uploads
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: koillection-uploads
+        - name: tmp # sign-in sessions, uploads in progress, Chromium
+          emptyDir:
+            sizeLimit: 1Gi

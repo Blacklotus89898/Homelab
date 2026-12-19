@@ -1,0 +1,29 @@
+# The two steps of backup.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: koillection-scripts
+  namespace: koillection
+data:
+  # First step: a consistent copy of the database while Koillection runs.
+  dump.sh: |
+    set -eu
+    pg_dump --format=custom --file=/staging/koillection.dump
+    pg_restore --list /staging/koillection.dump > /dev/null
+    ls -l /staging/koillection.dump
+
+  # Second step: encrypt and store the database and the photos, keep 14 days.
+  store.sh: |
+    set -eu
+    code=0
+    restic cat config > /dev/null 2>&1 || code=$?
+    if [ "$code" = 10 ]; then # 10 = there is no repository yet
+      restic init
+    elif [ "$code" != 0 ]; then
+      echo "can't open the repository (restic exit code $code)"
+      exit 1
+    fi
+    cd /copy
+    restic backup --host koillection database uploads
+    restic forget --host koillection --group-by host --keep-daily 14 --prune
+    restic check

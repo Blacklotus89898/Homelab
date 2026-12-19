@@ -1,0 +1,121 @@
+# Nightly encrypted copy to the media share (docs/index.md, Backup). It is another disk but
+# the same Proxmox host. A copy for one service; ADR 0003 (no Velero) stays as it is.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: koillection-backup
+  namespace: koillection
+spec:
+  schedule: "17 8 * * *" # UTC, half an hour after budget's
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800 # also ends a pod that waits for a missing share
+      template:
+        metadata:
+          labels:
+            app: koillection-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            fsGroup: 1001 # same as the app's, so the photos keep their group
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: dump
+              image: docker.io/library/postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+              command: [/bin/sh, /scripts/dump.sh]
+              env:
+                - name: PGHOST
+                  value: koillection-db
+                - name: PGUSER
+                  value: koillection
+                - name: PGDATABASE
+                  value: koillection
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: koillection
+                      key: DB_PASSWORD
+              resources: &resources
+                requests: {cpu: 20m, memory: 64Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              securityContext:
+                runAsUser: 70
+                runAsGroup: 70
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: staging
+                  mountPath: /staging
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+          containers:
+            - name: store
+              image: docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              command: [/bin/sh, /scripts/store.sh]
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: /backup
+                - name: RESTIC_PASSWORD_FILE
+                  value: /etc/backup/password
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/cache
+              resources: *resources
+              securityContext:
+                runAsUser: 101000 # owner of the media share
+                runAsGroup: 101000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: staging
+                  mountPath: /copy/database
+                  readOnly: true
+                - name: uploads
+                  mountPath: /copy/uploads
+                  readOnly: true
+                - name: backup
+                  mountPath: /backup
+                - name: password
+                  mountPath: /etc/backup
+                  readOnly: true
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: uploads
+              persistentVolumeClaim:
+                claimName: koillection-uploads
+            - name: staging
+              emptyDir:
+                sizeLimit: 1Gi
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi
+            - name: scripts
+              configMap:
+                name: koillection-scripts
+            - name: password
+              secret:
+                secretName: koillection-backup
+                defaultMode: 0440 # read through fsGroup
+            - name: backup
+              hostPath:
+                # Type Directory: if the media disk is not mounted, the job fails instead of
+                # filling the worker's disk.
+                path: /mnt/smb_storage/koillection-backup
+                type: Directory

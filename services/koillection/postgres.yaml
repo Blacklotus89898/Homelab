@@ -1,0 +1,93 @@
+# Koillection's database: the account, collections, items, fields.
+# The password is applied only when the volume is empty; changing the secret later
+# also needs an ALTER USER. A new major version (18) needs a dump and restore.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koillection-db
+  namespace: koillection
+  labels:
+    app: koillection-db
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: koillection-db
+  strategy:
+    type: Recreate # one writer on the volume
+  template:
+    metadata:
+      labels:
+        app: koillection-db
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70 # postgres in the alpine image
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: docker.io/library/postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_USER
+              value: koillection
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: koillection
+                  key: DB_PASSWORD
+            - name: PGDATA # a subfolder, so that postgres owns it
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          resources: # about 70 MB in the local test
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          startupProbe: # first start creates the data files: slow disk, allow 30 minutes
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, koillection]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 180
+          livenessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, koillection]
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 4
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, koillection]
+            periodSeconds: 15
+            timeoutSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: tmp
+              mountPath: /tmp
+            - name: run
+              mountPath: /var/run/postgresql
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: koillection-db
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: run
+          emptyDir:
+            sizeLimit: 8Mi

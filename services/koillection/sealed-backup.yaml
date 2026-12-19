@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: koillection-backup
+  namespace: koillection
+spec:
+  encryptedData:
+    password: AgBDDJNXOdt1bx0i31yyuvEbtKs6A2qJ/0wT3Kpq0ov47M1KE+gQCR5wyOsrPdvfCh6k1+yy+6shA8ZRQaYc2ebvuNi58cP4HkJzYaLGxlYOJD3TntQYAplCugQDIUB7dbfZo9i+pIL7a63yp5dnsxCRasNk/vesXn/1zP2NbCHewftH+jtyClMydnTlB+uLDwzQO4qSz41pQzNJMKnwxmblkakSzIwdgM/hAmxWROmOfqof3iOehrV2lMysRqi6PQhi80iiyjFAY3phcOr8sU9F68DAtSAHon5CQNrfqmtWm4n6o4ourQSlYkn7WB9xLzdUVgV4vXPIcW/vv6LiqNLEoFr/gkjsOWQetbrNU1D1sqGy5BaDfusHHnnRcFpf9FFdErVLJjY/nxq7KIHEEpqbLQ4tDOesR5P0L6Ktvz/SwQhWaompbTkEjL3VTF8x9A4WncQ+SnRB9V7EnXJmB4vJwphqtDfWZo/ofrG79IxVFzk8H9Yu0l6Cde9OfSj7r7n4frfghZSgl6lJLBa/pR5kJVbUdEPTLWQmINwbgwViPZ+Cl/Ujd2ajOaQrlEyi9b1YzQshx4R+2YnYsDWeq9Uq/SZQi5ReCUsCfhJJ/yQBf+yED7Rm6dgJzsSAwBei1VPcoREGBPB//xiYMNl/jw+IlEA2rGcFadMH/b0J+xve3VOxXZMTgwrySReAaFoMhuxDGHcWQjk2AS+Ohg/ju6oLXAc9hNFCHWlK8ZSYEL46Srp9vsW/Ln9WH4wZgg==
+  template:
+    metadata:
+      name: koillection-backup
+      namespace: koillection
