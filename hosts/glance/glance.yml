@@ -18,6 +18,10 @@
 
 server:
   port: 8080
+  # Serves hosts/glance/assets under /assets/ (mounted at /app/assets in
+  # docker-compose.yml). Required for theme.custom-css-file below; without it
+  # the stylesheet link 404s silently.
+  assets-path: /app/assets
 
 theme:
   # Grove's own palette (Blacklotus89898/Grove web/src/app.css), converted to HSL.
