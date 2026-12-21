@@ -10,7 +10,7 @@
 #
 # Every homelab URL below was probed from the LAN before writing this file.
 # Prerequisites (see the notes at the bottom of this file):
-#   1. /root/glance/.env with GROVE_GLANCE_TOKEN (docker-compose env_file)
+#   1. ~/glance/.env (blacklotus@glance.home) with GROVE_GLANCE_TOKEN (docker-compose env_file)
 #   2. Trust the homelab CA inside this LXC so *.lab.home verifies TLS
 #   3. (optional) Pi-hole v6 app password for the DNS widget
 # k3s services are reached through the Istio gateway (*.lab.home) on 443.
@@ -901,7 +901,7 @@ pages:
               # Pi-hole v6 DNS stats — DISABLED until the app password exists.
               # Glance refuses to start on ANY unset dollar-brace variable — even in comments (it crash-looped on
               # 2026-10-21), so this stays commented until PIHOLE_APP_PASSWORD is
-              # in /root/glance/.env (see note 3 at bottom), then uncomment:
+              # in ~/glance/.env (see note 3 at bottom), then uncomment:
               # - type: dns-stats
               #   title: Pi-hole DNS
               #   service: pihole-v6
@@ -1274,7 +1274,7 @@ pages:
 # =============================================================================
 # One-time setup notes
 #
-# 1. Grove token: /root/glance/.env holds GROVE_GLANCE_TOKEN=<value> (same value
+# 1. Grove token: ~/glance/.env on the LXC (blacklotus@glance.home) holds GROVE_GLANCE_TOKEN=<value> (same value
 #    as the grove-glance-token SealedSecret; the operator keeps a copy in
 #    ~/.grove-glance-token). docker-compose.yml loads it via `env_file: .env`.
 #    Glance fails to START on an unset variable, so create .env BEFORE copying
