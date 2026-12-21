@@ -1,0 +1,15 @@
+/* Grove × Glance — a little of Grove's rounded, tracked-label character on
+   top of the theme colors in glance.yml. Deliberately tiny: only stable
+   selector names (.widget, .widget-header), so a Glance upgrade can't
+   break it silently. The theme presets carry the real identity (colors). */
+
+/* Cards: rounder corners, like Grove's 0.9rem cards. */
+.widget {
+    border-radius: 12px;
+}
+
+/* Widget titles: tracked uppercase labels, Grove's field-notes headers. */
+.widget-header h2 {
+    letter-spacing: 0.08em;
+    font-weight: 600;
+}

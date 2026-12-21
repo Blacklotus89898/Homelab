@@ -4,6 +4,9 @@
 # and Montréal pages; Homelab page for repos/releases; Markets + News & Finance
 # merged into Finance; Intelligence + Dev & Repos merged into Tech. Duplicate
 # widgets and feeds removed; nothing else dropped.
+# 2026-12-20: Grove theme (paper default, night in the picker's Dark slot) and
+# a small assets/grove.css; Grove widgets gained a progress bar and colored
+# habit dots (same look as the Grove app's Today page).
 #
 # Every homelab URL below was probed from the LAN before writing this file.
 # Prerequisites (see the notes at the bottom of this file):
@@ -17,7 +20,37 @@ server:
   port: 8080
 
 theme:
+  # Grove's own palette (Blacklotus89898/Grove web/src/app.css), converted to HSL.
+  # Default = Grove paper (warm cream, terracotta, sage). The theme picker's
+  # built-in Dark slot becomes Grove night (deep indigo, amber, sage) via the
+  # default-dark preset, and default-light mirrors the paper theme, so every
+  # picker option speaks Grove. Grove colors as hex: paper bg #faf7f2, ink
+  # #3d3a35, terracotta #d9703c, sage #8fae6b; night bg #141a30, amber
+  # #e08a45, sage #8fc1a9.
+  light: true
+  background-color: 38 44 96
+  primary-color: 20 67 54
+  positive-color: 88 29 55
+  negative-color: 10 65 52
+  # Cream background + warm text would read yellow; keep text near-neutral.
+  text-saturation-multiplier: 0.5
   contrast-multiplier: 1.1
+  custom-css-file: /assets/grove.css
+  presets:
+    default-light:
+      light: true
+      background-color: 38 44 96
+      primary-color: 20 67 54
+      positive-color: 88 29 55
+      negative-color: 10 65 52
+      text-saturation-multiplier: 0.5
+      contrast-multiplier: 1.1
+    default-dark:
+      background-color: 227 41 13
+      primary-color: 27 71 57
+      positive-color: 151 29 66
+      negative-color: 5 70 60
+      contrast-multiplier: 1.1
 
 branding:
   hide-footer: false
@@ -103,6 +136,7 @@ pages:
           # Grove habits for today (bearer token, Grove ADR 0001). Full view on
           # the Grove page. Tapping a habit opens Grove at /?check=<id>, which
           # checks it with the user's own sign-in (Glance cannot write).
+          # The progress bar and colored dots mirror the Grove app's Today page.
           - type: custom-api
             title: Grove · today
             title-url: https://grove.lab.home
@@ -115,9 +149,11 @@ pages:
                 <div class="size-h2 color-highlight">{{ .JSON.Int "done" }} / {{ .JSON.Int "total" }}</div>
                 <div class="size-h5 color-subdue">best streak {{ .JSON.Int "best_streak" }} d</div>
               </div>
+              {{ $total := .JSON.Int "total" }}{{ $done := .JSON.Int "done" }}{{ $pct := 0.0 }}{{ if gt $total 0 }}{{ $pct = mul (div (toFloat $done) (toFloat $total)) 100.0 }}{{ end }}
+              <div style="height:4px;border-radius:2px;background:var(--color-separator);margin-top:10px"><div style="height:4px;border-radius:2px;width:{{ printf "%.0f" $pct }}%;background:var(--color-primary)"></div></div>
               <ul class="list list-gap-2 collapsible-container margin-top-10" data-collapse-after="6">
               {{ range .JSON.Array "habits" }}{{ if not (.Bool "done") }}
-                <li><a class="flex items-center gap-10" href="https://grove.lab.home/?check={{ .Int "id" }}" title="Check in Grove"><span>○</span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
+                <li><a class="flex items-center gap-10" href="https://grove.lab.home/?check={{ .Int "id" }}" title="Check in Grove"><span style="width:10px;height:10px;border-radius:50%;background:{{ .String "color" }};flex-shrink:0"></span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
               {{ end }}{{ end }}
               </ul>
 
@@ -413,12 +449,14 @@ pages:
                 <div class="size-h2 color-highlight">{{ .JSON.Int "done" }} / {{ .JSON.Int "total" }}</div>
                 <div class="size-h5 color-subdue">best streak {{ .JSON.Int "best_streak" }} d</div>
               </div>
+              {{ $total := .JSON.Int "total" }}{{ $done := .JSON.Int "done" }}{{ $pct := 0.0 }}{{ if gt $total 0 }}{{ $pct = mul (div (toFloat $done) (toFloat $total)) 100.0 }}{{ end }}
+              <div style="height:4px;border-radius:2px;background:var(--color-separator);margin-top:10px"><div style="height:4px;border-radius:2px;width:{{ printf "%.0f" $pct }}%;background:var(--color-primary)"></div></div>
               <ul class="list list-gap-2 margin-top-10">
               {{ range .JSON.Array "habits" }}
                 {{ if .Bool "done" }}
-                <li class="flex items-center gap-10"><span>●</span><span class="color-subdue">{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></li>
+                <li class="flex items-center gap-10"><span style="width:10px;height:10px;border-radius:50%;background:{{ .String "color" }};flex-shrink:0;opacity:0.4"></span><span class="color-subdue">{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></li>
                 {{ else }}
-                <li><a class="flex items-center gap-10" href="https://grove.lab.home/?check={{ .Int "id" }}" title="Check in Grove"><span>○</span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
+                <li><a class="flex items-center gap-10" href="https://grove.lab.home/?check={{ .Int "id" }}" title="Check in Grove"><span style="width:10px;height:10px;border-radius:50%;background:{{ .String "color" }};flex-shrink:0"></span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
                 {{ end }}
               {{ end }}
               </ul>
@@ -427,6 +465,8 @@ pages:
         widgets:
           # tree_svg is built by Grove from numbers and #rrggbb colours only
           # (Grove internal/tree/svg.go), so it is safe to render unescaped.
+          # The SVG carries its own night background: frame it with rounded
+          # corners so it reads as a deliberate dark card on the page.
           - type: custom-api
             title: Life tree
             title-url: https://grove.lab.home
@@ -435,7 +475,7 @@ pages:
             headers:
               Authorization: Bearer ${GROVE_GLANCE_TOKEN}
             template: |
-              <div style="max-width:520px;margin:0 auto">{{ .JSON.String "tree_svg" | safeHTML }}</div>
+              <div style="max-width:520px;margin:0 auto;border-radius:10px;overflow:hidden;line-height:0">{{ .JSON.String "tree_svg" | safeHTML }}</div>
 
       - size: small
         widgets:
@@ -452,7 +492,7 @@ pages:
               {{ range .JSON.Array "categories" }}
                 <li>
                   <div class="flex justify-between"><span>{{ .String "name" }}</span><span class="color-highlight">{{ printf "%.0f" (mul (.Float "consistency") 100) }}%</span></div>
-                  <div style="height:4px;border-radius:2px;background:var(--color-separator);margin-top:4px"><div style="height:4px;border-radius:2px;width:{{ printf "%.0f" (mul (.Float "consistency") 100) }}%;background:var(--color-primary)"></div></div>
+                  <div style="height:4px;border-radius:2px;background:var(--color-separator);margin-top:4px"><div style="height:4px;border-radius:2px;width:{{ printf "%.0f" (mul (.Float "consistency") 100) }}%;background:{{ .String "color" }}"></div></div>
                 </li>
               {{ end }}
               </ul>
@@ -1248,4 +1288,9 @@ pages:
 # 3. Pi-hole DNS widget (v6): Pi-hole UI -> Settings -> Web interface / API ->
 #    "Configure app password" -> add PIHOLE_APP_PASSWORD=<value> to the same
 #    .env, `docker compose up -d`, then uncomment the dns-stats widget.
+#
+# 4. Theme: the Grove presets above need no setup. custom-css-file points at
+#    assets/grove.css, which deploy.sh ships alongside the config and compose
+#    (mounted read-only at /app/assets, served under /assets/). An old config
+#    simply ignores the file, so it is safe to leave in place on rollback.
 # =============================================================================

@@ -10,4 +10,5 @@ services:
       - "8080:8080"
     volumes:
       - ./config:/app/config
+      - ./assets:/app/assets:ro # grove.css, served under /assets/ (theme.custom-css-file)
       - ./lab-root-ca.crt:/etc/ssl/certs/homelab-root-ca.crt:ro
