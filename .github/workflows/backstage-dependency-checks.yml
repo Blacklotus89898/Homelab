@@ -11,21 +11,38 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
-        ref: [main, refs/pull/125/merge, refs/pull/129/merge, refs/pull/130/merge, refs/pull/127/merge]
+        ref: ['125 129 130 127 214', '214', '125 129', '130', '127']
     defaults:
       run:
         working-directory: backstage
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ matrix.ref }}
+          ref: ed72c984359764975bd6d1760ac7a7b88d761774
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: git log -1 --format='%H %P'
+      - name: Merge pinned candidates into the base in this runner only
+        env:
+          PICKS: ${{ matrix.ref }}
+        run: |
+          git config user.name 'Local test'
+          git config user.email 'test@example.invalid'
+          for number in $PICKS; do
+            case "$number" in
+              125) sha=f51181dd1ebea0d7ac9a170d01c13a2f1b67cdc2 ;;
+              129) sha=e465d0d85beb0b884d097942831376a23784fd28 ;;
+              130) sha=788ca993f4f5e91d48745c54e9ab0dfdc19d77c8 ;;
+              127) sha=7ff3715ebd18a1854a7b76c1bd3e2b0da3c994a0 ;;
+              214) sha=ffc9e70051610a62b35601484659e9cc476294b9 ;;
+              *) exit 1 ;;
+            esac
+            git merge --no-edit "$sha"
+          done
       - run: node .yarn/releases/yarn-*.cjs install --immutable
       - run: node .yarn/releases/yarn-*.cjs test --watchAll=false --runInBand
       - run: node .yarn/releases/yarn-*.cjs workspace app build
