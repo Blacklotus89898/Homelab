@@ -1,8 +1,8 @@
 backstage:
   # Post-workloadRef-migration, this chart Deployment is only a TEMPLATE shell:
   # services/backstage/rollout.yaml adopts it and runs every pod. Serving
-  # replicas live on the Rollout's own spec.replicas (= 2, canary-capable by
-  # replica ratio). 0 here + ArgoCD enforcement (no ignoreDifferences) keeps
+  # replicas live on the Rollout's own spec.replicas (= 1; an update adds one canary
+  # pod and splits traffic by replica ratio). 0 here + ArgoCD enforcement (no ignoreDifferences) keeps
   # the shell pod-less forever — syncs can never scale it back up mid-canary.
   replicas: 0
 
