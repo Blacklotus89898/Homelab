@@ -9373,8 +9373,8 @@ __metadata:
   linkType: hard
 
 "@roadiehq/backstage-plugin-argo-cd@npm:*":
-  version: 2.13.2
-  resolution: "@roadiehq/backstage-plugin-argo-cd@npm:2.13.2"
+  version: 2.14.0
+  resolution: "@roadiehq/backstage-plugin-argo-cd@npm:2.14.0"
   dependencies:
     "@backstage/catalog-model": "npm:^1.10.1"
     "@backstage/core-compat-api": "npm:^0.5.15"
@@ -9401,7 +9401,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/4037e3295bf56920d86f904cb5b3f3f741b5ea2c614f1a15592357163ce7a614158dd3224670be23ffdd82e88a4110d37e9f570be0564eb95f9140aaa9e91d84
+  checksum: 10c0/dc17a0080f0e9330892b906b364ff311a79226f78df74fb11c1d98510d13fd7cf4ce55b1f20f248edcd37cf4d500433b6efbc4c62f417cec71029f02302b2f44
   languageName: node
   linkType: hard
 
