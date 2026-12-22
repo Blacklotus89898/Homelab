@@ -72,7 +72,7 @@ flowchart TB
       ABS["audiobookshelf :30030"]
     end
     subgraph own["one namespace each — NOT in mesh"]
-      OWN["warden · tulip · sprout<br/>grove · mtl · paste"]
+      OWN["warden · tulip · sprout<br/>grove · mtl · paste<br/>budget · koillection"]
       ROMM["romm + MariaDB<br/>games on VirtioFS"]
       LUA["luanti<br/>game server, UDP :30000"]
       BUR["burrow<br/>browser games, :30010"]
@@ -83,7 +83,7 @@ flowchart TB
 
   AUTH["authentik :30080<br/>(GitOps-adopted 2026-10-01)"]
 
-  USER -->|"https://*.lab.home"| GW --> ARGO & BACK & OO & LINK & KAV & ABS & PP & OWN & ROMM
+  USER -->|"https://*.lab.home"| GW --> ARGO & BACK & OO & LINK & KAV & ABS & PP & OWN & ROMM & BUR
   USER -->|"UDP"| LUA
   PP --- PDIND --- PSTEP
   PGIT --> PP
@@ -120,12 +120,19 @@ app picks it up on the next sync. See `guides/onboarding-a-service.md`.
 
 ## Sync waves
 
-Resources inside each app are annotated with `argocd.argoproj.io/sync-wave` so the
-bootstrap order is deterministic:
+The root app applies the [child manifests](../apps/) in sync-wave order.
+The annotation belongs to the Application or ApplicationSet. Unannotated objects
+use wave 0. This orders the root sync and does not guarantee workload readiness.
 
 ```mermaid
-flowchart LR
-  Wm10["wave -10<br/>ArgoCD self-mgmt"] --> Wm5["wave -5<br/>namespaces<br/>(ambient labels here)"] --> Wm4["wave -4<br/>sealed-secrets<br/>cert-manager<br/>gateway-api CRDs"] --> Wm3["wave -3<br/>Istio ambient<br/>cluster-dns<br/>victoria-metrics-infra"] --> Wm2["wave -2<br/>istio-gateway<br/>OTel operator<br/>victoria-metrics"] --> Wm1["wave -1<br/>OpenObserve · ntfy<br/>uptime-kuma · heartbeat<br/>argo-rollouts · pod-cleanup"] --> W0["wave 0<br/>gateways (routes, login)<br/>observability · opencost<br/>authentik · petal · tulip · warden<br/>kavita · linkding · audiobookshelf"] --> W1["wave 1<br/>Backstage · sprout · grove<br/>mtl · paste · romm · luanti"]
+flowchart TB
+  Wm10["−10 · argocd"] --> Wm5["−5 · namespaces"]
+  Wm5 --> Wm4["−4 · sealed-secrets · cert-manager · gateway-api"]
+  Wm4 --> Wm3["−3 · istio · cluster-dns · victoria-metrics-infra"]
+  Wm3 --> Wm2["−2 · istio-gateway · otel-operator · victoria-metrics"]
+  Wm2 --> Wm1["−1 · openobserve · ntfy · uptime-kuma<br/>heartbeat · argo-rollouts · pod-cleanup"]
+  Wm1 --> W0["0 · gateways · platform-observability · opencost<br/>authentik · petal · tulip · warden · backstage-k8s-rbac<br/>kavita · linkding · audiobookshelf · blackbox-exporter<br/>kube-bench · node-prune · staging-overlays"]
+  W0 --> W1["1 · backstage · sprout · grove · mtl · paste<br/>romm · luanti · burrow · chat · budget · koillection<br/>opencanary · lan-watch · dns-watch · login-watch"]
 ```
 
 Namespaces carry their Istio ambient label at creation time (wave -5) so pods in
@@ -266,6 +273,7 @@ flowchart LR
   subgraph oons["namespace: openobserve (ambient)"]
     OO["OpenObserve<br/>20Gi PVC · :30500"]
   end
+  BBX -->|public-sites| CF["Cloudflare Workers<br/>home and portfolio"]
   subgraph gh["GitHub (outside the cluster)"]
     BR["orphan heartbeat branch"]
     WD["watchdog workflow · hourly :23"]
