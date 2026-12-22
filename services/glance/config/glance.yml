@@ -227,8 +227,8 @@ pages:
                 url: https://burrow.lab.home/
                 check-url: https://burrow.lab.home/health
                 icon: mdi:bomb
-              - title: Chat # used from the Element X app; its own address has no page, so link the guide
-                url: https://backstage.lab.home/docs/default/component/chat
+              - title: Chat # Element X on phones; in a browser, Element Web
+                url: https://element.lab.home/
                 check-url: https://chat.blacklotus89898.ca:30020/health
                 icon: si:matrix
               - title: OpenCost
@@ -327,6 +327,8 @@ pages:
                   - title: Collections (favourites)
                     url: https://collections.lab.home/
                     icon: di:koillection
+                  - title: Chat (Element Web)
+                    url: https://element.lab.home/
                   - title: Chat (how to join)
                     url: https://backstage.lab.home/docs/default/component/chat
                   - title: Martlet
