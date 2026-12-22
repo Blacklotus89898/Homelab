@@ -1,0 +1,139 @@
+# In: the ingress gateway (login there) and blackbox-exporter. The selectors and the
+# kubelet-probe exception are explained in services/grove/networkpolicy.yaml.
+# Out: what the status tiles and widgets in config/glance.yml call, and nothing else:
+#   - *.lab.home: the gateway. Pods reach it as the gateway pod, or as a node's
+#     address when kube-proxy doesn't shortcut it (as in services/budget).
+#   - Chat's /health on NodePort 30020: chat-web, which admits only this pod of all
+#     pods (services/chat/networkpolicy.yaml).
+#   - the home-network tiles, one address and port each. Not the firewall (.110),
+#     the router or the work laptop (.103): they are links only.
+#   - the internet on 80 and 443: feeds (some plain http), markets, GitHub, weather.
+# A new tile on another LAN address shows "down" until it is added here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: glance
+  namespace: glance
+spec:
+  podSelector:
+    matchLabels:
+      app: glance
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+          podSelector:
+            matchLabels:
+              istio: gateway
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app: blackbox-exporter
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # *.lab.home (and chat's name) through the gateway
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+          podSelector:
+            matchLabels:
+              istio: gateway
+        - ipBlock:
+            cidr: 192.168.0.108/32
+        - ipBlock:
+            cidr: 192.168.0.112/32
+      ports:
+        - protocol: TCP
+          port: 443
+    # Chat: https://chat.blacklotus89898.ca:30020/health
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: chat
+          podSelector:
+            matchLabels:
+              app: chat-web
+      ports:
+        - protocol: TCP
+          port: 8443
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.108/32
+        - ipBlock:
+            cidr: 192.168.0.112/32
+      ports:
+        - protocol: TCP
+          port: 30020
+    # Home-network tiles ("Apps & Home Network" in config/glance.yml)
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.115/32 # Proxmox
+      ports:
+        - protocol: TCP
+          port: 8006
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.53/32 # Pi-hole
+        - ipBlock:
+            cidr: 192.168.0.119/32 # jellyfin.lan (NPM)
+      ports:
+        - protocol: TCP
+          port: 80
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.126/32 # Immich
+      ports:
+        - protocol: TCP
+          port: 2283
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.200/32 # Nextcloud
+      ports:
+        - protocol: TCP
+          port: 443
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.50/32 # qBittorrent
+      ports:
+        - protocol: TCP
+          port: 8080
+    - to:
+        - ipBlock:
+            cidr: 192.168.0.201/32 # WireGuard UI
+      ports:
+        - protocol: TCP
+          port: 10086
+    # Internet
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443

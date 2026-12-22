@@ -25,6 +25,12 @@ Identity provider and SSO. Workloads live in the `default` namespace (historical
 user, token or password. Look at the events under Admin interface → Events → Logs. Every login shows
 the gateway's address, so authentik can't tell where somebody is.
 
+`app-logins.yaml` is the second blueprint: gateway logins (proxy provider, application, binding,
+and the embedded outpost's provider list). The outpost's list there is the whole list, so a provider
+added only in the UI is removed at the next hourly run: add new services to the file instead.
+So far it holds Glance; the older logins (grove, koillection, paste, romm, warden-console) were made
+in the UI and are only listed in the outpost.
+
 ## Operations
 
 ```bash

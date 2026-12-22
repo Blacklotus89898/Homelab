@@ -1,0 +1,5 @@
+site_name: glance
+site_description: "The start page (Glance)"
+docs_dir: docs
+plugins:
+  - techdocs-core

@@ -16,6 +16,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | chat | `v1.167.0` + digest | yes | git (messages: no backup) | https://chat.blacklotus89898.ca:30020 |
 | grove | commit-sha tag | yes | git | https://grove.lab.home |
 | koillection | `1.9.1` + digest | yes | git + nightly copy on the media share | https://collections.lab.home |
+| glance | `v0.8.8` tag | yes | git (Tasks and Wishlist boxes: in each browser) | https://glance.lab.home |
 | heartbeat | `alpine/git:2.54.0` | n/a (is the dead-man switch) | git | - |
 | jenkins | retired 2026-10-23 (ADR 0010) | - | git (`archive/apps/`) | - |
 | kavita | `0.9.1` + digest | yes | git | :30050 |

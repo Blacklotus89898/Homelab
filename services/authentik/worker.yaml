@@ -67,9 +67,13 @@ spec:
               name: login-alerts
               readOnly: true
       volumes:
-        - name: login-alerts
-          configMap:
-            name: authentik-login-alerts
+        - name: login-alerts # all blueprints in /blueprints/homelab, one ConfigMap each
+          projected:
+            sources:
+              - configMap:
+                  name: authentik-login-alerts
+              - configMap:
+                  name: authentik-app-logins # app-logins.yaml: gateway logins
         - name: media
           persistentVolumeClaim:
             claimName: authentik-media-pvc

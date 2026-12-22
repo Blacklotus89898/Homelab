@@ -345,5 +345,5 @@ pushes). No keyring restored, so phase 5 ran as [If the keyring is lost](#if-the
 | Hand-made Secrets (Phase 8) | cluster | **no** |
 | ArgoCD initial admin, chart-repo registrations | cluster | recreated by Phase 6 |
 | UI state (authentik providers, phone subscriptions, Renovate dashboard) | each app / device | no |
-| Glance dashboard | LXC 116 | yes (`hosts/glance/`) |
+| Glance dashboard | k3s (`services/glance`); old copy on LXC 116 | yes (config in `services/glance/config/`) |
 | PV data | worker disk | no, accepted loss (ADR 0003) |
