@@ -54,6 +54,8 @@ flowchart LR
   AR --> PEs & TUs & WAs
   GHCR -.->|pulled| PEs & TUs & WAs
   DV -.->|git-synced KB| WAs
+  AR --> BBX[blackbox-exporter]
+  BBX -->|public-sites| CF["Cloudflare Workers<br/>home and portfolio"]
   AM[alertmanager] -->|webhook| WAs
 ```
 
@@ -131,7 +133,7 @@ NodePorts below still work but are legacy; prefer the hostnames.
 | Luanti | `luanti.lab.home`, UDP port 30000 | multiplayer game server; join from the Luanti app, with its own accounts |
 | Burrow | https://burrow.lab.home | own browser games (Burrow, Short Fuse) for up to 8; shared join password. Friends on WireGuard use http://192.168.0.108:30010 |
 | Chat | https://chat.blacklotus89898.ca:30020 | private messages for family and friends (Matrix); use it from the Element X app, at home or over WireGuard |
-| Public websites | https://blacklotus89898.ca, https://portfolio.blacklotus89898.ca | startup site and portfolio; hosted on Cloudflare, not in this cluster (repo `lotus-sites`). Only watched from here |
+| Public websites | https://blacklotus89898.ca, https://portfolio.blacklotus89898.ca | startup site and portfolio; hosted on Cloudflare, not in this cluster (repo `lotus-sites`). [Probe configuration](infrastructure/blackbox-exporter/vmprobe-public-sites.yaml) · [Site source](https://github.com/Blacklotus89898/lotus-sites) |
 | OpenCanary | `192.168.0.108`, ports 21, 23, 2222, 3306, 3389, 5900, 6379, 8080 | decoy, not a real service: connecting sends a push to ntfy topic `security` |
 | lan-watch | no port | pushes to ntfy topic `security` when an unknown device joins the LAN |
 | dns-watch | no port | pushes to ntfy topic `security` when a device looks up a known dangerous site (needs Pi-hole) |
@@ -185,7 +187,7 @@ archive/            # Retired config (Jenkins, ARC)
 | -3  | Istio (ambient umbrella chart), cluster-dns, victoria-metrics-infra |
 | -2  | Istio gateway, OTel operator, VictoriaMetrics |
 | -1  | OpenObserve, ntfy, uptime-kuma, heartbeat, argo-rollouts, pod-cleanup |
-|  0  | Gateways (routes, login), observability, opencost, authentik, petal, tulip, warden, kavita, linkding, audiobookshelf, cron jobs |
+|  0  | Gateways (routes, login), observability, opencost, authentik, petal, tulip, warden, kavita, linkding, audiobookshelf, backstage-k8s-rbac, blackbox-exporter, kube-bench, node-prune, staging-overlays (ApplicationSet) |
 |  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat, budget, koillection |
 
 ---

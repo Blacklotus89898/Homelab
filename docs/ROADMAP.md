@@ -14,15 +14,15 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
 
 ## Status (updated 2026-10-23)
 
-- [x] **Phase 0 — clear the backlog** ✅ DONE 2026-09-28/29 (commits 4705da3, 160c6d7, 9bfb1f9, cc8c3ef)
+- [ ] **Phase 0 — clear the backlog** (September 2026 work recorded below, reboot confirmations outstanding)
   - [x] cert-manager sync Unknown → removed schema-invalid `revisionHistoryLimit` (runbooks/cert-manager-sync-unknown.md)
   - [x] cainjector OOMKilled 33 restarts → limit 128Mi (runbooks/cert-manager-cainjector-oom.md)
   - [x] istio webhook sync ping-pong → `ignoreDifferences` jsonPointers on `caBundle`+`failurePolicy` (runbooks/argocd-empty-diff-sync-loop.md — benign 5-min no-op apply remains, documented)
   - [x] paperless disabled (scaled to 0, PVCs kept — revival: solutions/paperless-disabled.md)
   - [x] Daily audit live: Task Scheduler 08:23 → `.claude/scripts/daily-audit.ps1` → `~/homelab-audits/`
   - [x] Disk reclaim: worker 73%→65% (image prune ~3.9G), debian journal 207M
-  - [ ] debian reboot (186d uptime; `sudo systemctl reboot` permitted — needs user window)
-  - [ ] worker reboot (no sudo there — user must run it)
+  - [ ] Confirm whether the planned debian reboot took place. The uptime recorded in September is historical.
+  - [ ] Confirm whether the planned worker reboot took place.
   - [x] Proxmox host disk audit (2026-09-29, read-only; tools/plink-headless-password-ssh.md) — findings:
     - **`hard_drive` (1.9T, 94%) is the crisis; it's user data, not cruft**: `smb_data` 1.61T (media/downloads served by CT 112 smb, consumed by jellyfin 114 + qbittorrent 113 via qb-data CIFS = same disk), `images` 152G (VMs 100/103/104), `template` 13G. Zero ISOs/dumps/snapshots. Reclaim = user curation or a new disk. **2026-11-28: new disk added** — `smb_data` moved to a 4.5T USB disk (`/mnt/pve/media`); see decision log 2026-11-29.
     - **local-lvm pool fine** (794G, 41% actual). But 4 CT rootfs nearly FULL (will break): jellyfin 114 @99.8%/16G, npm 120 @96.6%/8G, immich 134 @93.5%/30G, qbittorrent 113 @92.5%/20G → resize via `pct resize <ct> rootfs +8G` (**pending user OK**).
@@ -45,8 +45,8 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
     - First-run admin + monitor list + native ntfy provider wiring = UI tasks (suggested list in KB). Known gap "whole alert path is in-cluster, cluster-down pages nobody" → **closed 2026-10-15** — beats landing on schedule (see Phase 2 dead-man item).
     - Gotcha solved: ArgoCD ignoreDifferences does NOT honor `*` wildcards — STS stuck OutOfSync until pointers matched openobserve's numeric-index style. KB: solutions/uptime-kuma.md.
   - [x] ~~Velero backups + restore drill~~ ✅ DECLINED by user 2026-09-29 ("no backup") — DR posture = this git repo is the source of truth; PV contents accepted as non-recoverable. Do not re-propose without user asking. (For the record, disk survey that informed it: debian root 11.1G free, worker root 12.0G, /mnt/smb_storage 116.4G on the 94%-full Proxmox disk.)
-  - [ ] Renovate on Homelab repo (auto-PR chart/image bumps; kills the `:latest` incident class) — **config pushed 2026-09-29** (`.github/renovate.json5`, hosted GitHub App, weekly, PRs-not-automerge; petal + arc excluded by rule); remaining `:latest` pins pushed same day (kavita 0.9.1, linkding 1.46.2, audiobookshelf digest-only — running image predates all version tags, pod-cleanup → official `registry.k8s.io/kubectl:v1.34.5` replacing bitnami float). **Pending: user installs the Renovate app** → https://github.com/apps/renovate → first PR run completes this item.
-- [x] **Phase 2 — delivery hardening** ✅ (all items done — dates/commits on the item lines)
+  - [x] Renovate opened dependency PRs. See the 2026-10-21 decision log, [configuration](../renovate.json) and [PR #132](https://github.com/Blacklotus89898/Homelab/pull/132).
+- [ ] **Phase 2 — delivery hardening** (ArgoCD OIDC and RBAC remain open below)
   - [x] PR CI: yamllint + kubeconform + Kyverno policy check; branch protection ✅ DONE 2026-09-30 (commits 08361c3, b4a8eb7, d150752)
     - `Validate PR` = 8 jobs, all-green on push/PR/dispatch: yamllint (relaxed `.yamllint`), kubeconform v0.8.0 pinned, kyverno CLI v1.19.1 `apply` over an ArgoCD-shaped render (kustomize dirs rendered, bare dirs flat; gateway-api excluded), + existing Helm/TechDocs/NodePort/Trivy. KB: solutions/ci-validation.md (incl. anonymous check-run-annotations diagnostics, krew-index trick, watch-by-workflow-name).
     - `argocd app diff` preview **deferred** — needs cluster creds in CI (secret) + argocd CLI re-auth locally; revisit on request. Branch protection = **user UI step** (gh CLI unauthenticated here): require `Validate PR` on main at Settings → Branches; also decide whether direct pushes to main should move to PRs.
