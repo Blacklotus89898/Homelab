@@ -924,6 +924,7 @@ pages:
                     load: true
 
           - type: repository
+            cache: 4h # GitHub allows 60 calls an hour per address without a token
             repository: Blacklotus89898/Homelab
             pull-requests-limit: 5
             issues-limit: 5
@@ -961,7 +962,7 @@ pages:
 
           - type: rss
             title: r/homelab + r/selfhosted
-            cache: 2h # one multi-subreddit feed = one request; Reddit rate-limits anonymous RSS hard (JSON API is 403)
+            cache: 6h # one multi-subreddit feed = one request; Reddit rate-limits anonymous RSS hard (JSON API is 403), and two Glance copies share one address
             limit: 15
             collapse-after: 6
             feeds:
@@ -972,30 +973,35 @@ pages:
         widgets:
           # Your own projects (Grove is private: the widget needs a token, so link only)
           - type: repository
+            cache: 4h # GitHub allows 60 calls an hour per address without a token
             repository: Blacklotus89898/Petal
             pull-requests-limit: 5
             issues-limit: 5
             commits-limit: 5
 
           - type: repository
+            cache: 4h # GitHub allows 60 calls an hour per address without a token
             repository: Blacklotus89898/DaVinci
             pull-requests-limit: 5
             issues-limit: 5
             commits-limit: 5
 
           - type: repository
+            cache: 4h # GitHub allows 60 calls an hour per address without a token
             repository: Blacklotus89898/Tulip
             pull-requests-limit: 5
             issues-limit: 5
             commits-limit: 5
 
           - type: repository
+            cache: 4h # GitHub allows 60 calls an hour per address without a token
             repository: Blacklotus89898/Warden
             pull-requests-limit: 5
             issues-limit: 5
             commits-limit: 5
 
           - type: repository
+            cache: 4h # GitHub allows 60 calls an hour per address without a token
             repository: Blacklotus89898/Sprout
             pull-requests-limit: 5
             issues-limit: 5
@@ -1085,7 +1091,7 @@ pages:
 
           - type: rss
             title: r/stocks + r/investing + r/wallstreetbets
-            cache: 2h # one multi-subreddit feed = one request; Reddit rate-limits anonymous RSS hard (JSON API is 403)
+            cache: 6h # one multi-subreddit feed = one request; Reddit rate-limits anonymous RSS hard (JSON API is 403), and two Glance copies share one address
             limit: 15
             collapse-after: 6
             feeds:
@@ -1214,7 +1220,7 @@ pages:
 
               - type: rss
                 title: r/programming + r/kubernetes + r/devops
-                cache: 2h # one multi-subreddit feed = one request; Reddit rate-limits anonymous RSS hard (JSON API is 403)
+                cache: 6h # one multi-subreddit feed = one request; Reddit rate-limits anonymous RSS hard (JSON API is 403), and two Glance copies share one address
                 limit: 15
                 collapse-after: 6
                 feeds:
@@ -1250,6 +1256,7 @@ pages:
         widgets:
           - type: rss
             title: Engineering & Blogs
+            cache: 6h # it includes a Reddit feed (see the Reddit note above)
             limit: 25
             collapse-after: 8
             feeds:

@@ -24,16 +24,11 @@ whose names carry a hash, so ArgoCD rolls the pod; nothing to run by hand.
 | `/outpost.goauthentik.io/*` | routed to authentik (login callback) |
 | everything else | authentik login (`glance-login`, `platform/gateways/authz.yaml`) |
 
-## Setup (once)
+## Login setup
 
-In authentik (<https://auth.lab.home>), as for Koillection:
-
-1. **Provider:** Proxy provider, *Forward auth (single application)*, external host
-   `https://glance.lab.home`.
-2. **Application:** name and slug `glance`, with that provider; bind it to your own user.
-3. **Outpost:** add the application to the embedded outpost.
-
-Until then the page answers with an error; the old copy keeps working.
+Nothing to click: the authentik provider and application `glance`, its binding to `akadmin` and its
+place in the embedded outpost are in `services/authentik/app-logins.yaml` (a blueprint the worker
+applies within the hour).
 
 ## Data
 
