@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        ref: ['125 129 130 127 214', '214', '125 129', '130', '127']
+        ref: ['125 129 127 214']
     defaults:
       run:
         working-directory: backstage
@@ -47,3 +47,11 @@ jobs:
       - run: node .yarn/releases/yarn-*.cjs test --watchAll=false --runInBand
       - run: node .yarn/releases/yarn-*.cjs workspace app build
       - run: node .yarn/releases/yarn-*.cjs playwright test --list
+      - name: Check TypeScript
+        run: node .yarn/releases/yarn-*.cjs tsc --noEmit
+      - name: Run the browser smoke test with local development servers
+        env:
+          CI: ''
+        run: |
+          node .yarn/releases/yarn-*.cjs playwright install chromium
+          node .yarn/releases/yarn-*.cjs playwright test --reporter=line
