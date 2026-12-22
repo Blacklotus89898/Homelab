@@ -4,7 +4,7 @@ metadata:
   name: linkding
   description: Self-hosted bookmark manager
   links:
-    - url: http://192.168.0.108:30090
+    - url: https://linkding.lab.home
       title: Linkding UI
   annotations:
     argocd/app-name: linkding

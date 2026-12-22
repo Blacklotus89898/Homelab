@@ -4,7 +4,7 @@ metadata:
   name: openobserve
   description: Unified logs, metrics, and traces
   links:
-    - url: http://192.168.0.108:30500
+    - url: https://openobserve.lab.home
       title: OpenObserve UI
   annotations:
     argocd/app-name: openobserve

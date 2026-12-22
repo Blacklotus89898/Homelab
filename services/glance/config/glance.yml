@@ -240,7 +240,7 @@ pages:
             cache: 1m
             sites:
               - title: Proxmox
-                url: https://192.168.0.115:8006/
+                url: https://proxmox.home:8006/
                 icon: si:proxmox
                 allow-insecure: true # PVE self-signed cert
               - title: Pi-hole
@@ -421,10 +421,10 @@ pages:
                 color: 190 70 55
                 links:
                   - title: Router
-                    url: http://192.168.0.1:8080/
+                    url: http://router.home:8080/
                     icon: si:tplink
                   - title: Proxmox
-                    url: https://192.168.0.115:8006/
+                    url: https://proxmox.home:8006/
                     icon: si:proxmox
                   - title: Lab firewall (opens on the desktop PC only)
                     url: https://192.168.0.110/ # link only: no status tile, the firewall must not answer Glance

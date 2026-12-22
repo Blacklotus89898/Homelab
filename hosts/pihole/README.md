@@ -67,7 +67,7 @@ Groups and clients: recreate by hand from `groups.txt` / `clients.txt` if anythi
 the Default group exists.
 
 Check: `nslookup worker.home 192.168.0.53` and `nslookup grafana.lab.home 192.168.0.53`
-should both return 192.168.0.108, and `pct exec 107 -- pihole-FTL --config dns.hosts | tr ',' '\n' | wc -l` should give 35.
+should both return 192.168.0.108, and `pct exec 107 -- pihole-FTL --config dns.hosts | tr ',' '\n' | wc -l` should give 32.
 
 ## Istio and the cluster
 

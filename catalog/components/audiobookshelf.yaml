@@ -4,7 +4,7 @@ metadata:
   name: audiobookshelf
   description: Self-hosted audiobook and podcast server
   links:
-    - url: http://192.168.0.108:30030
+    - url: https://audiobookshelf.lab.home
       title: Audiobookshelf UI
   annotations:
     argocd/app-name: audiobookshelf

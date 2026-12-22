@@ -4,7 +4,7 @@ metadata:
   name: petal
   description: Pipeline orchestrator (Petal ADR 0003) — step-runner on a DinD sidecar, git-synced pipelines
   links:
-    - url: http://192.168.0.108:30990
+    - url: https://petal.lab.home
       title: Petal
   annotations:
     argocd/app-name: petal

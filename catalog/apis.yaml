@@ -5,7 +5,7 @@ metadata:
   name: openobserve-api
   description: OpenObserve REST API — logs, metrics, traces ingestion and query
   links:
-    - url: http://192.168.0.108:30500/swagger/
+    - url: https://openobserve.lab.home/swagger/
       title: Swagger UI
 spec:
   type: openapi
@@ -22,7 +22,7 @@ metadata:
   name: argocd-api
   description: ArgoCD REST API — application sync, health, and resource management
   links:
-    - url: http://192.168.0.108:31991/swagger-ui
+    - url: https://argocd.lab.home/swagger-ui
       title: Swagger UI
 spec:
   type: openapi
