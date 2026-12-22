@@ -4,7 +4,7 @@ metadata:
   name: argocd
   description: GitOps continuous deployment
   links:
-    - url: http://192.168.0.108:31991
+    - url: https://argocd.lab.home
       title: ArgoCD UI
   annotations:
     argocd/app-name: argocd

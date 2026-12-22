@@ -105,22 +105,22 @@ gateway at `https://<name>.lab.home` (TLS, local CA; `http://` 301s to https) �
 (Tulip also has NodePort 30995). Needs the Pi-hole wildcard (`docs/bootstrap.md` ledger) and the CA trusted
 once per device: `kubectl -n cert-manager get secret lab-root-ca -o jsonpath='{.data.ca\.crt}' | base64 -d > lab-root-ca.crt`.
 traefik is disabled (2026-10-22) — the gateway owns 80/443 via k3s ServiceLB. The raw
-NodePorts below still work but are legacy; prefer the hostnames.
+NodePorts (listed under Known issues) still work but are legacy; prefer the hostnames.
 
 | Service | URL | Notes |
 |---|---|---|
-| ArgoCD | http://192.168.0.108:31991 | admin / see argocd secret |
+| ArgoCD | https://argocd.lab.home | admin / see argocd secret |
 | Backstage | https://backstage.lab.home | GitHub OAuth |
-| OpenObserve | http://192.168.0.108:30500 | creds: `kubectl -n openobserve get secret openobserve-auth -o jsonpath='{.data.password}' \| base64 -d` (rotation pending — see [Sealed Secrets](#sealed-secrets)) |
-| Kavita | http://192.168.0.108:30050 | ns: kavita; hostPath /mnt/smb_storage (VirtioFS) |
-| Linkding | http://192.168.0.108:30090 | ns: linkding; data in PVC linkding-pvc |
-| Petal | http://192.168.0.108:30990 | ns: petal; pipeline orchestrator (step-runner via DinD sidecar) |
-| Audiobookshelf | http://192.168.0.108:30030 | ns: audiobookshelf |
-| Authentik | http://192.168.0.108:30080 | GitOps-managed since 2026-10-01 (services/authentik/) |
-| Grafana | http://192.168.0.108:30300 | ns: monitoring; admin creds in SealedSecret `grafana-admin-credentials` |
-| ntfy | http://192.168.0.108:30310 | push alerts; topic `homelab-alerts`; reading needs the `phone` login |
-| uptime-kuma | http://192.168.0.108:30320 | external prober |
-| OpenCost | http://192.168.0.108:30330 | cost view; reads vmsingle as its Prometheus |
+| OpenObserve | https://openobserve.lab.home | creds: `kubectl -n openobserve get secret openobserve-auth -o jsonpath='{.data.password}' \| base64 -d` (rotation pending — see [Sealed Secrets](#sealed-secrets)) |
+| Kavita | https://kavita.lab.home | ns: kavita; hostPath /mnt/smb_storage (VirtioFS) |
+| Linkding | https://linkding.lab.home | ns: linkding; data in PVC linkding-pvc |
+| Petal | https://petal.lab.home | ns: petal; pipeline orchestrator (step-runner via DinD sidecar) |
+| Audiobookshelf | https://audiobookshelf.lab.home | ns: audiobookshelf |
+| Authentik | https://auth.lab.home | GitOps-managed since 2026-10-01 (services/authentik/) |
+| Grafana | https://grafana.lab.home | ns: monitoring; admin creds in SealedSecret `grafana-admin-credentials` |
+| ntfy | https://ntfy.lab.home | push alerts; the phone app uses http://192.168.0.108:30310; topic `homelab-alerts`; reading needs the `phone` login |
+| uptime-kuma | https://uptime.lab.home | external prober |
+| OpenCost | https://opencost.lab.home | cost view; reads vmsingle as its Prometheus |
 | Warden | https://warden.lab.home | gateway only; `/` → `/map`. LAN-open: `/map`, `/services`, `/health`; `/console` behind authentik. `/investigations`, `/metrics` stay in-cluster |
 | Tulip | https://tulip.lab.home | gateway only; `/` → `/charts`. Also `/scorecard`; `/approve/…` and `/killswitch` are the operator's (Tulip ADR 0002) |
 | Sprout | https://sprout.lab.home | language learning (Mandarin first) |
@@ -145,8 +145,8 @@ NodePorts below still work but are legacy; prefer the hostnames.
 The full ordered procedure — Proxmox VMs, node config (`bootstrap/nodes/`), k3s, **restoring
 the sealed-secrets keyring before ArgoCD**, ArgoCD install, `bootstrap/root-app.yaml` — and the
 ledger of everything git cannot restore live in **[docs/bootstrap.md](docs/bootstrap.md)**.
-After that, everything is `git push` → ArgoCD auto-sync. ArgoCD UI: http://192.168.0.108:31991
-(NodePort — k3s 1.34 port-forward is unreliable here); `argocd login 192.168.0.108:31991 --insecure`.
+After that, everything is `git push` → ArgoCD auto-sync. ArgoCD UI: https://argocd.lab.home
+(the CLI still uses the NodePort — k3s 1.34 port-forward is unreliable here): `argocd login 192.168.0.108:31991 --insecure`.
 
 ---
 
@@ -297,7 +297,7 @@ echo -n "admin@homelab.local:NEWPASSWORD" | base64
 ### Deployment (this repo)
 
 - Manifests: `services/petal/` (deployment, service, PVC, LimitRange) + `apps/petal/application.yaml`; namespace `petal` (excluded from Istio ambient)
-- URL: http://192.168.0.108:30990
+- URL: https://petal.lab.home (NodePort 30990 still works)
 - One pod, three containers:
 
 ```mermaid

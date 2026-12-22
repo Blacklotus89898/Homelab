@@ -4,7 +4,7 @@ metadata:
   name: kavita
   description: Self-hosted manga and comic reader
   links:
-    - url: http://192.168.0.108:30050
+    - url: https://kavita.lab.home
       title: Kavita UI
   annotations:
     argocd/app-name: kavita
