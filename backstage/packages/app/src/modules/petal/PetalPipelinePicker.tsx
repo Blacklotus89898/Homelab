@@ -7,8 +7,8 @@
  * for a pipeline on a branch, or when Petal can't be reached.
  */
 import { useEffect, useState } from 'react';
-import { TextField } from '@material-ui/core';
-import Autocomplete from '@material-ui/lab/Autocomplete';
+import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
 import {
   discoveryApiRef,
   fetchApiRef,
@@ -80,19 +80,19 @@ function PetalPipelinePickerComponent(
 
   return (
     <Autocomplete
+      id={idSchema?.$id}
       freeSolo
       options={pipelines.map(p => p.name)}
       value={formData ?? ''}
       onChange={(_, v) => onChange((v as string | null) ?? '')}
       onInputChange={(_, v) => onChange(v)}
-      renderOption={name => {
+      renderOption={(optionProps, name) => {
         const d = describe(name);
-        return d ? `${name} — ${d}` : name;
+        return <li {...optionProps}>{d ? `${name} — ${d}` : name}</li>;
       }}
       renderInput={params => (
         <TextField
           {...params}
-          id={idSchema?.$id}
           label={schema.title ?? 'Pipeline'}
           required={required}
           error={(rawErrors?.length ?? 0) > 0}
