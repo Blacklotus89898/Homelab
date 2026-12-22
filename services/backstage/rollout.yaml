@@ -20,7 +20,7 @@ metadata:
   name: backstage
   namespace: backstage
 spec:
-  replicas: 2
+  replicas: 1 # 2026-12-22: one serving pod (rarely used); an update briefly adds a canary pod (maxSurge 1)
   revisionHistoryLimit: 3 # disk-conscious: RS/Revision history is pod-template copies
   selector:
     matchLabels:
@@ -44,7 +44,7 @@ spec:
           - name: target
             value: http://backstage.backstage.svc.cluster.local:7007
       steps:
-        - setWeight: 50 # no mesh: traffic splits by replica ratio (1 of 2)
+        - setWeight: 50 # no mesh: traffic splits by replica ratio (1 canary + 1 stable while it runs)
         - pause:
             duration: 5m
   progressDeadlineSeconds: 1800 # 30m: startupProbe alone allows ~5m per pod
