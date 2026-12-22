@@ -23,7 +23,7 @@ Two nodes. The control plane is cordoned (`SchedulingDisabled`) — every worklo
 flowchart TB
   subgraph net["LAN 192.168.0.0/24"]
     USER["Users / browser"]
-    GH["GitHub<br/>Blacklotus89898 org"]
+    GH["GitHub<br/>Blacklotus89898"]
   end
 
   subgraph debian["node: debian — control-plane (SchedulingDisabled)"]
@@ -97,19 +97,22 @@ flowchart TB
 
 ## GitOps flow
 
-Everything is declared in this repo; ArgoCD reconciles it. The root app-of-apps
-(`bootstrap/root-app.yaml`, applied once by hand) watches `apps/` — each subdir is an
-Application that points either at this repo (raw manifests or Helm-with-git-values) or
-at an upstream Helm/OCI chart.
+The [root Application](../bootstrap/root-app.yaml) reads `apps/` recursively over HTTPS.
+It reconciles child Applications and the [staging ApplicationSet](../apps/staging/applicationset.yaml).
+The ApplicationSet controller generates an Application for each listed overlay.
 
 ```mermaid
 flowchart LR
   DEV["git push"] --> REPO["GitHub<br/>Blacklotus89898/Homelab"]
-  REPO -->|"SSH repo connection<br/>(id_ed25519)"| ROOT["root-app<br/>watches apps/*"]
-  ROOT -->|"creates/updates"| APPS["ArgoCD Applications<br/>one per apps/ subdir"]
+  REPO -->|HTTPS| ROOT["Root Application<br/>apps/ recursive"]
+  ROOT --> APPS["Child Applications"]
+  ROOT --> SET["staging-overlays ApplicationSet"]
+  SET --> STAGE["Generated staging Applications"]
+  STAGE --> OVER["environments/staging overlays"]
+  OVER --> SYNC
   APPS -->|"native Helm chart<br/>argocd, istio,<br/>backstage, otel, cert-manager,<br/>sealed-secrets"| CHARTS["Upstream Helm repos"]
   APPS -->|"git source"| LOCAL["This repo:<br/>services/* (one folder<br/>per service)<br/>infrastructure/namespaces"]
-  CHARTS & LOCAL --> SYNC["ArgoCD sync<br/>automated · selfHeal<br/>ServerSideApply"]
+  CHARTS & LOCAL --> SYNC["ArgoCD sync<br/>desired state to cluster"]
   SYNC --> K8S["k3s cluster"]
 ```
 
@@ -247,7 +250,7 @@ Two stacks, split by disk cost (see `docs/ROADMAP.md` standing constraints):
 
 - **Logs**: OTel collector → OpenObserve (SQLite single-node, 20Gi PVC, 3-day retention since 2026-10-15 — v0.14.6 panics at boot below a 3-day floor, `:30500`). Traces (Petal Phase C) are the next leg.
 - **Metrics + alerting** (2026-09-29, VictoriaMetrics single-binary — NOT kube-prometheus-stack): vmagent scrapes → vmsingle (PVC capped 8Gi, 30d retention) → Grafana `:30300`. vmalert rules (OOMKill, disk >80%, node NotReady etc.) fire via vmalertmanager → **ntfy** `:30310`, topic `homelab-alerts` (max 3 per alert, send_resolved; structural false-positives blackholed). E2E-verified.
-- **Front-door SLOs** (2026-10-08): blackbox-exporter probes every service directly, every 30s via VMProbes (job `front-doors`). A second job, `gateway-front-doors`, checks the whole path through DNS, the gateway and TLS. A third job, `public-sites`, checks the two public websites on Cloudflare (repo `lotus-sites`). New services declare their own probes in `services/<name>/observability.yaml`. Luanti's probe sees its server process, not the UDP path. `VmRule front-door-slo` tracks a 99%/30d availability objective plus p99 latency <1s, and pages multiwindow burn-rate alerts (14.4× fast-burn critical, 6× slow-burn warning, hard-down critical) on the same ntfy topic. vmalert/vmagent pick up any-namespace VM CRs automatically (`selectAllByDefault`). The same `probe_success` is also the **canary gate** for Backstage (see below) — SLOs and progressive delivery share one measurement system.
+- **Front-door SLOs** (2026-10-08): blackbox-exporter probes configured HTTP targets, every 30s via VMProbes (job `front-doors`). A second job, `gateway-front-doors`, checks the whole path through DNS, the gateway and TLS. `public-sites` checks the two Cloudflare sites from `lotus-sites`. `staging-front-doors` tracks rehearsals separately. New services declare their own probes in `services/<name>/observability.yaml`. Luanti's probe sees its server process, not the UDP path. `VmRule front-door-slo` tracks a 99%/30d availability objective plus p99 latency <1s, and pages multiwindow burn-rate alerts (14.4× fast-burn critical, 6× slow-burn warning, hard-down critical) on the same ntfy topic. vmalert/vmagent pick up any-namespace VM CRs automatically (`selectAllByDefault`). The same `probe_success` is also the **canary gate** for Backstage (see below) — SLOs and progressive delivery share one measurement system.
 - **Cost/capacity view** (2026-10-13, OpenCost): one pod in `monitoring` (exporter + UI containers) queries **vmsingle directly** as its Prometheus datasource — no second TSDB, no PVC, ~1G of images. Shadow-cloud pricing lives in git (`customPricing.costModel`) so the numbers survive restarts: the frame is "what would this cluster cost on public cloud" (~$5.5/day at on-demand rates). UI on `:30330`; API + MCP ports are auto-assigned NodePorts. Known benign log noise: the exporter looks for Kubecost's network-egress metrics, which we don't collect (egress priced $0) — it logs a warn and continues.
 - **Backstage canary** (2026-10-13, Argo Rollouts — workloadRef, no mesh): ArgoCD has no helm post-renderer, so `services/backstage/rollout.yaml` *adopts* the chart's Deployment instead of replacing it — the chart stays the single pod-template source (bump the image/env/probes there), the Rollout owns the pods and runs the dance on every template change: `setWeight 50` (1:1 replica-ratio split behind the existing Service), background AnalysisRun against `front-door-success-rate` (avg probe_success ≥ 0.9, abort = auto-rollback), 5m pause, promote. The chart Deployment itself is pinned at `replicas: 0` — a pod-less template shell (git-enforced; serving replicas live on the Rollout alone). petal is excluded: single SQLite writer on RWO PVC.
 - **Quarterly drills** (2026-10-13): a git-tracked **kube-bench** CronJob (kube-system, 04:23 UTC on the 14th of Jan/Apr/Jul/Oct) runs the CIS k3s-cis-1.9 benchmark on the control-plane node and posts its summary line to the same ntfy topic — findings are data (`--exit-code 0`), so a completed scan never pages as an outage. First baseline (2026-10-13): 32 PASS / 28 FAIL / 56 WARN / 14 INFO, triaged in `runbooks/kube-bench-cis-drill.md` (mostly k3s embedded-flag false-positives). The **restore drill** is a git-rebuild rehearsal (repo = source of truth; no backup product by user decision): git↔live parity + floating-workload sweep per `runbooks/cluster-rebuild-from-git.md`. Blameless postmortems file under `runbooks/postmortem-*.md`.
