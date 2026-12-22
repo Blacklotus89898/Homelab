@@ -5,7 +5,7 @@ One-page orientation. Plan → `ROADMAP.md`; shape → `architecture.md`; rebuil
 
 ## What this is
 
-A single-node-pair k3s cluster (control-plane `debian`, worker `k3s-worker-01`) on one
+A two-node k3s cluster (control-plane `debian`, worker `k3s-worker-01`) on one
 Proxmox host, managed entirely through GitOps: ArgoCD app-of-apps from this repo
 (`bootstrap/root-app.yaml` is the entry point). It is a deliberately small platform built
 as a real DevOps/SRE project — CI-gated changes, SLOs, canaries, rehearsal lane, dead-man
@@ -20,6 +20,8 @@ paging — where every component has to earn its disk.
 | Messages | chat (Matrix server for family and friends, used from the Element X app) |
 | Automation | petal (pipelines), warden (alert investigation), tulip (paper trading) |
 | Platform | ArgoCD, Backstage, authentik, Istio gateway, VictoriaMetrics + Grafana, OpenObserve, ntfy, uptime-kuma, OpenCost |
+
+The [home page and portfolio](https://github.com/Blacklotus89898/lotus-sites) run on Cloudflare Workers. The cluster [checks both over HTTPS](../infrastructure/blackbox-exporter/vmprobe-public-sites.yaml) every 30 seconds. ArgoCD does not publish them.
 
 The full list with addresses is in the [README](../README.md#service-urls).
 
