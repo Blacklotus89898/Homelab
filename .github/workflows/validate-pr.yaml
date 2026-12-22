@@ -12,7 +12,7 @@ jobs:
     name: YAML lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # yamllint replaces the old safe_load syntax check (strict superset:
       # parse errors + duplicate keys + tabs/trailing spaces). Relaxed ruleset
@@ -26,7 +26,7 @@ jobs:
     name: Kubernetes manifests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install kubeconform
         run: |
@@ -74,7 +74,7 @@ jobs:
     name: Kyverno policies
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install kyverno CLI
         run: |
@@ -114,7 +114,7 @@ jobs:
     name: Helm templates
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Helm
         uses: azure/setup-helm@v5
@@ -145,7 +145,7 @@ jobs:
     name: TechDocs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install techdocs-core
         run: pip install mkdocs-techdocs-core
@@ -163,7 +163,7 @@ jobs:
     name: NodePort conflicts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check for duplicate NodePorts
         run: |
@@ -188,7 +188,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Scan manifests for misconfigurations
         id: trivy
