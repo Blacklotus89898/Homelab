@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: glance
+  description: "The start page: habits, lab health, links, feeds (Glance)"
+  links:
+    - url: https://glance.lab.home
+      title: Glance
+    - url: https://github.com/glanceapp/glance/blob/main/docs/configuration.md
+      title: Glance configuration
+  annotations:
+    argocd/app-name: glance
+    backstage.io/kubernetes-namespace: glance
+    backstage.io/kubernetes-label-selector: 'app=glance'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/glance
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab

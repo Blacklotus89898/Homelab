@@ -1,0 +1,21 @@
+# Delivers the homelab root CA, so Glance verifies TLS to *.lab.home. Same trick as
+# infrastructure/uptime-kuma/ca-bundle.yaml: only ca.crt is used, not the certificate itself.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: glance-lab-ca
+  namespace: glance
+spec:
+  secretName: glance-lab-ca
+  commonName: glance-svc.glance.svc
+  dnsNames:
+    - glance-svc.glance.svc
+  duration: 2160h
+  renewBefore: 360h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    kind: ClusterIssuer
+    name: lab-ca
+    group: cert-manager.io

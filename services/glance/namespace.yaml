@@ -1,0 +1,9 @@
+# Per-service namespace, owned by this app (golden path). Not in the ambient
+# mesh: Glance's status tiles are probes, and ztunnel answers every TCP connect
+# itself (same reason as uptime-kuma, infrastructure/uptime-kuma/statefulset.yaml).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: glance
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"

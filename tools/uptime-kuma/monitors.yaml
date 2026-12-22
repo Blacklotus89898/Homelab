@@ -85,6 +85,7 @@ groups:
       - {name: paste.lab.home, type: http, url: "https://paste.lab.home/health"}
       - {name: budget.lab.home, type: http, url: "https://budget.lab.home/health"}
       - {name: collections.lab.home, type: http, url: "https://collections.lab.home/robots.txt", note: "Koillection; every other path needs the login"}
+      - {name: glance.lab.home, type: http, url: "https://glance.lab.home/api/healthz", note: "the start page; every other path needs the login"}
       - {name: games.lab.home, type: http, url: "https://games.lab.home/apple-touch-icon.png", note: "RomM; every other path needs the login"}
       - {name: burrow.lab.home, type: http, url: "https://burrow.lab.home/health"}
       - {name: warden.lab.home, type: http, url: "https://warden.lab.home/map"} # routed: /map(.json), /services(.json), /services/history.json, /console (authentik)

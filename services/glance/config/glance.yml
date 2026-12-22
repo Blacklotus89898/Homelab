@@ -9,9 +9,14 @@
 # habit dots (same look as the Grove app's Today page).
 #
 # Every homelab URL below was probed from the LAN before writing this file.
+# 2026-12-22: runs in k3s at https://glance.lab.home (services/glance); the old
+# LXC (hosts/glance/deploy.sh) reads this same file until it is switched off.
+# In k3s, a status tile on a new home-network address also needs a line in
+# services/glance/networkpolicy.yaml, or it shows "down".
 # Prerequisites (see the notes at the bottom of this file):
-#   1. ~/glance/.env (blacklotus@glance.home) with GROVE_GLANCE_TOKEN (docker-compose env_file)
-#   2. Trust the homelab CA inside this LXC so *.lab.home verifies TLS
+#   1. GROVE_GLANCE_TOKEN and NTFY_GLANCE_TOKEN in the environment (k3s: the
+#      glance-tokens SealedSecret; LXC: ~/glance/.env, written by deploy.sh)
+#   2. The homelab CA trusted, so *.lab.home verifies TLS
 #   3. (optional) Pi-hole v6 app password for the DNS widget
 # k3s services are reached through the Istio gateway (*.lab.home) on 443.
 # =============================================================================
@@ -908,12 +913,12 @@ pages:
               #   url: http://pihole.home
               #   password: <dollar>{PIHOLE_APP_PASSWORD}   <- write it as dollar + braces when uncommenting
 
-              # type: local = the machine Glance runs on, i.e. this LXC (not the
-              # Proxmox host). Host-level stats live in Grafana / uptime-kuma.
+              # type: local = the machine Glance runs on: the k3s worker, or the old
+              # LXC (not the Proxmox host). Host-level stats live in Grafana / uptime-kuma.
               - type: server-stats
                 servers:
                   - type: local
-                    name: Glance LXC
+                    name: Glance host # the k3s worker, or the old LXC
                     cpu: true
                     memory: true
                     load: true
@@ -1273,6 +1278,9 @@ pages:
 
 # =============================================================================
 # One-time setup notes
+#
+# In k3s (services/glance) notes 1 and 2 are done by the glance-tokens SealedSecret
+# and the glance-lab-ca Certificate; the notes below are for the old LXC.
 #
 # 1. Grove token: ~/glance/.env on the LXC (blacklotus@glance.home) holds GROVE_GLANCE_TOKEN=<value> (same value
 #    as the grove-glance-token SealedSecret; the operator keeps a copy in

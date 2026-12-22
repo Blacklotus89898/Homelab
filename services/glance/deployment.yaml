@@ -1,0 +1,87 @@
+# glance: the start page (glanceapp/glance). It keeps no data: the config is a
+# ConfigMap, and the Tasks and Wishlist boxes live in each browser.
+# Login is at the gateway (platform/gateways/authz.yaml, glance-login); Glance has
+# none, so networkpolicy.yaml closes direct pod access.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: glance
+  namespace: glance
+  labels:
+    app: glance
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: glance
+  template:
+    metadata:
+      labels:
+        app: glance
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532 # the image has no user; Glance only reads its files (tested 2026-12-22)
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: glance
+          image: glanceapp/glance:v0.8.8 # pinned; bump deliberately
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            # Go reads every file in these folders: the image's CAs plus the lab CA.
+            - name: SSL_CERT_DIR
+              value: /etc/ssl/certs:/etc/lab-ca
+          envFrom:
+            - secretRef:
+                name: glance-tokens # GROVE_GLANCE_TOKEN, NTFY_GLANCE_TOKEN; Glance won't start without them
+          resources:
+            requests: {cpu: 20m, memory: 48Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          livenessProbe:
+            httpGet:
+              path: /api/healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/healthz
+              port: http
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              readOnly: true
+            - name: assets
+              mountPath: /app/assets # server.assets-path in glance.yml
+              readOnly: true
+            - name: lab-ca
+              mountPath: /etc/lab-ca
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: glance-config
+        - name: assets
+          configMap:
+            name: glance-assets
+        - name: lab-ca
+          secret:
+            secretName: glance-lab-ca
+            items:
+              - key: ca.crt
+                path: ca.crt

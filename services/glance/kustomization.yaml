@@ -1,0 +1,26 @@
+# Glance, the start page (https://glance.lab.home). config/glance.yml and
+# assets/grove.css are the only copies: the old LXC (hosts/glance/deploy.sh)
+# reads them from here too until it is switched off.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - ca-bundle.yaml
+  - sealed-tokens.yaml
+  - deployment.yaml
+  - service.yaml
+  - route.yaml
+  - networkpolicy.yaml
+  - observability.yaml
+
+# The name gets a hash of the content, so a config change rolls the pod.
+configMapGenerator:
+  - name: glance-config
+    namespace: glance
+    files:
+      - config/glance.yml
+  - name: glance-assets
+    namespace: glance
+    files:
+      - assets/grove.css
