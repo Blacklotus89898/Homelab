@@ -1,0 +1,81 @@
+# element: Element Web, the browser client for the Matrix server (services/chat).
+# It serves static files; the browser then talks to https://chat.blacklotus89898.ca:30020
+# directly, and signs in there with the Matrix account. No gateway login: the files hold
+# nothing private, and a second login would only get in the way.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: element
+  namespace: element
+  labels:
+    app: element
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: element
+  template:
+    metadata:
+      labels:
+        app: element
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101 # the image's nginx user
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: element
+          image: ghcr.io/element-hq/element-web:v1.12.38@sha256:12705b22eedb9345ea42b882e6296730b4c335e4dc02b7831ca2abeb79a9b99f
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ELEMENT_WEB_PORT # the image's nginx template listens here
+              value: "8080"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 200m, memory: 64Mi}
+          livenessProbe:
+            httpGet:
+              path: /version
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /version
+              port: http
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # nginx writes only to the three emptyDirs (tested 2026-12-22)
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /app/config.json
+              subPath: config.json # the hash-named ConfigMap rolls the pod on change
+              readOnly: true
+            - name: conf-d # the entrypoint writes default.conf from its template
+              mountPath: /etc/nginx/conf.d
+            - name: cache
+              mountPath: /var/cache/nginx
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: element-config
+        - name: conf-d
+          emptyDir: {sizeLimit: 1Mi}
+        - name: cache
+          emptyDir: {sizeLimit: 16Mi}
+        - name: tmp
+          emptyDir: {sizeLimit: 16Mi}

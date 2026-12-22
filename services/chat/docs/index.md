@@ -16,6 +16,7 @@ Give the person their user name and password in person or by phone call.
 2. Install **Element X** from the App Store or Google Play.
 3. Choose to sign in, change the account provider to `chat.blacklotus89898.ca:30020`,
    and enter the user name and password.
+   On a computer, use <https://element.lab.home> in the browser instead (`services/element`).
 4. Turn on **Recovery** in the settings and save the recovery key in a password manager.
    **Without it, a new or reset phone can't read old messages.** Nobody can recover it.
 

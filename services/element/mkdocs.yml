@@ -1,0 +1,5 @@
+site_name: element
+site_description: "Element Web, the browser client for chat"
+docs_dir: docs
+plugins:
+  - techdocs-core

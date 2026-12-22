@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: element
+  description: "Element Web: the chat in a browser, for the Matrix server in chat"
+  links:
+    - url: https://element.lab.home
+      title: Element Web
+  annotations:
+    argocd/app-name: element
+    backstage.io/kubernetes-namespace: element
+    backstage.io/kubernetes-label-selector: 'app=element'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/element
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab
+  dependsOn:
+    - component:chat

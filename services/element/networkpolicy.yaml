@@ -1,0 +1,30 @@
+# In: the ingress gateway and blackbox-exporter (selectors explained in
+# services/grove/networkpolicy.yaml). Out: nothing. It only serves files; the browser,
+# not this pod, talks to the Matrix server.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: element
+  namespace: element
+spec:
+  podSelector:
+    matchLabels:
+      app: element
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+          podSelector:
+            matchLabels:
+              istio: gateway
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app: blackbox-exporter
+      ports:
+        - protocol: TCP
+          port: 8080

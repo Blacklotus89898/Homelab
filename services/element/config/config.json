@@ -1,0 +1,19 @@
+{
+  "default_server_config": {
+    "m.homeserver": {
+      "base_url": "https://chat.blacklotus89898.ca:30020",
+      "server_name": "chat.blacklotus89898.ca"
+    }
+  },
+  "disable_custom_urls": true,
+  "disable_guests": true,
+  "disable_3pid_login": true,
+  "default_country_code": "CA",
+  "show_labs_settings": false,
+  "setting_defaults": {
+    "UIFeature.registration": false,
+    "UIFeature.passwordReset": false,
+    "UIFeature.thirdPartyId": false,
+    "UIFeature.shareSocial": false
+  }
+}
