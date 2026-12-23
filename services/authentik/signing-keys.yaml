@@ -1,0 +1,108 @@
+# Puts the RS256 signing key back on the providers whose apps check the login token
+# themselves (Grove, the Warden console), and sends a push when it had to.
+#
+# Why: authentik 2025.2 clears `signing_key` on EVERY proxy provider when the worker
+# starts (startup task proxy_set_defaults -> ProxyProvider.set_oauth_defaults), and on
+# every save through the UI, the API or a blueprint. Without the key, authentik signs
+# with HS256 and Grove/Warden refuse every login (worker restarts 2026-12-17 and
+# 2026-12-22). A direct database save is the only write that keeps the key, so this
+# runs `manage shell` with the worker's image and settings. It changes nothing when
+# the keys are in place.
+#
+# Add a provider here only if its app verifies X-Authentik-Jwt against the JWKS.
+# Apps that rely on the gateway alone (paste, romm, koillection, glance) need no key.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: authentik-signing-keys
+  namespace: default
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata:
+          labels:
+            app: authentik-signing-keys
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: keys
+              image: docker.io/beryju/authentik@sha256:36233579415aa2e2e52a6b0c45736cb871fe71460bfe0cf95d83f67528fb1182 # same digest as worker.yaml: bump both together
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "manage", "shell", "-c"]
+              args:
+                - |
+                  import json, urllib.request
+                  from authentik.crypto.models import CertificateKeyPair
+                  from authentik.providers.proxy.models import ProxyProvider
+                  WANTED = {"grove": "grove-signing", "warden-console": "warden-console-signing"}
+                  for name, key_name in WANTED.items():
+                      provider = ProxyProvider.objects.filter(name=name).first()
+                      key = CertificateKeyPair.objects.filter(name=key_name).first()
+                      if not provider or not key:
+                          print(json.dumps({"signing_keys": "missing", "provider": name, "key": key_name}))
+                          continue
+                      if provider.signing_key_id == key.pk:
+                          print(json.dumps({"signing_keys": "ok", "provider": name}))
+                          continue
+                      provider.signing_key = key
+                      provider.save()  # plain model save: keeps the key, and tells the outpost
+                      print(json.dumps({"signing_keys": "restored", "provider": name}))
+                      msg = (f"authentik had dropped the signing key of {name} (it does that when its "
+                             "worker restarts). Logins work again within a minute. Nothing to do.")
+                      req = urllib.request.Request(
+                          "http://ntfy.monitoring.svc.cluster.local/homelab-alerts", data=msg.encode(),
+                          headers={"Title": f"Login key restored: {name}", "Priority": "3", "Tags": "key"})
+                      try:
+                          urllib.request.urlopen(req, timeout=10)
+                      except Exception as exc:
+                          print(json.dumps({"signing_keys": "push failed", "error": str(exc)}))
+              envFrom:
+                - configMapRef:
+                    name: authentik-config
+              env:
+                - name: AUTHENTIK_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: authentik-credentials
+                      key: SECRET_KEY
+                - name: AUTHENTIK_POSTGRESQL__PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: authentik-credentials
+                      key: POSTGRES_PASSWORD
+                - name: TMPDIR
+                  value: /tmp
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 256Mi
+                limits:
+                  cpu: "1"
+                  memory: 768Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi
