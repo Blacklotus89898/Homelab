@@ -1,0 +1,31 @@
+name: Call graphs (Backstage)
+
+# Maps call paths from the Backstage app's entry points (CallTree) and shows
+# them on the run's summary page. Nothing is committed: main requires checks.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backstage/**'
+      - '.github/workflows/calltree-backstage.yaml'
+  pull_request:
+    paths:
+      - 'backstage/**'
+      - '.github/workflows/calltree-backstage.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  calltree:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Call graphs
+        uses: Blacklotus89898/CallTree@v1
+        with:
+          path: backstage
+          out: ${{ runner.temp }}/calltree
