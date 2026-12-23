@@ -54,3 +54,26 @@ spec:
           annotations:
             summary: "Luanti is lagging for its players"
             description: "Server steps take {{ $value | humanize }} s on average (normal: 0.05 s). The Grafana dashboard \"Luanti\" shows whether saving, the disk, mobs or CPU goes up with it."
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: luanti-backup
+  namespace: luanti
+spec:
+  groups:
+    - name: luanti-backup
+      rules:
+        - alert: LuantiBackupOld
+          # The second half covers a job that has never worked.
+          expr: |
+            time() - kube_cronjob_status_last_successful_time{namespace="luanti", cronjob="luanti-backup"} > 172800
+            or
+            (time() - kube_cronjob_created{namespace="luanti", cronjob="luanti-backup"} > 172800
+              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="luanti", cronjob="luanti-backup"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No good copy of luanti for 2 days"
+            description: "Look at `kubectl -n luanti get jobs` and `kubectl -n luanti logs -l app=luanti-backup --all-containers`. The usual cause is the media share: /mnt/smb_storage/luanti-backup must exist on the worker."

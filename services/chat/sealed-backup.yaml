@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: chat-backup
+  namespace: chat
+spec:
+  encryptedData:
+    password: AgAr/moe4Qt9xlYsrGK44qsm4HxojtXOMSIgFAwohf+F0GEfYVPeHC/GcIfhsgIUxJ09Fmz/eqY3Q6iuF9kV299mE8nPmhXraIsHZA8TTgFB8KywNCXEJVZfr5ICl//FbWPjEpvrnt8D+9qKizQMlbqBKMjNbxeoxjJaVZJkpMg7t0TRPypwcQfqcbue/27xiGxHW1U+ArVlNPvtPBrjPD9kzVMLaevNtaP++L+fMFkBB48G6o7x12PLYUsfWiN4f7s7HX3RX8S7p/7BwM9AVanTL6nWTA2CB0pNKBtnmB2jlHOPQrtrZql8eqaE7T4JGzBYDQ7kPfgKKEted1ZN/nc0G+NMnRR7/r7XRJf0BptUws5QElYhF7Gm70NlrNmu+EJU4urkV3h4y9jJtkKCFhywdGwWPs85n4508uty8OGLPCJ+JBGNzlsGEUUm76poEBnr0iwVOdYlL3uPp1YWpw4sFi1VdgdtY+SbGKn9SKVOiDERHhpGOHYPEO3jTPlp8oK9Sni/3+Xg2Qjzvb6zgPNU7t6Q4nNfV0Zcxd9NOuHsfYENnnXanobTbcpWln+9trU6Wq5q42CZl8teERpgOh/8TXzbBBxocPEQgmL3wpc36rgnFZjuU+ah5virei5/8DFewcFT+BN7AyEnyHqkQt/gdMVm+D+a4JLLSKLqHwuDXLXfp9H9p5YgvwG19Ob3cpkUWhnXKNIbwV87IWF1ALjIxFXtT/JmE74C+myiwqVCuJvEkAP3fnGCrsBy
+  template:
+    metadata:
+      name: chat-backup
+      namespace: chat

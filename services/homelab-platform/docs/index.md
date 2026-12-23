@@ -13,7 +13,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | backstage | CI sha tag | yes | git | https://backstage.lab.home |
 | budget | `26.12.0-alpine` + digest | yes | git + nightly copy on the media share | https://budget.lab.home |
 | burrow | commit-sha tag | yes | git | https://burrow.lab.home, http://192.168.0.108:30010 |
-| chat | `v1.167.0` + digest | yes | git (messages: no backup) | https://chat.blacklotus89898.ca:30020 |
+| chat | `v1.167.0` + digest | yes | git + nightly copy on the media share | https://chat.blacklotus89898.ca:30020 |
 | grove | commit-sha tag | yes | git + nightly copy on the media share | https://grove.lab.home |
 | koillection | `1.9.1` + digest | yes | git + nightly copy on the media share | https://collections.lab.home |
 | element | `v1.12.38` + digest | yes | git (keys: in each browser) | https://element.lab.home |
@@ -23,7 +23,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | kavita | `0.9.1` + digest | yes | git | :30050 |
 | linkding | `1.47.0` + digest | yes | git | :30090 |
 | lotus-home, lotus-portfolio | n/a (Cloudflare, not in the cluster) | yes | git (repo `lotus-sites`) | https://blacklotus89898.ca, https://portfolio.blacklotus89898.ca |
-| luanti | `5.18.1` + digest | yes (server process, not the UDP path) | git | `luanti.lab.home:30000` (UDP) |
+| luanti | `5.18.1` + digest | yes (server process, not the UDP path) | git + nightly copy on the media share | `luanti.lab.home:30000` (UDP) |
 | monitoring-stack | chart `0.95.0` | yes (grafana) | git | https://grafana.lab.home |
 | mtl | commit-sha tag | yes | git | https://mtl.lab.home |
 | ntfy | `v2.28.0` | yes | git | https://ntfy.lab.home |
@@ -36,7 +36,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | paperless | no (deprecated) | no | git (PVs = accepted loss) | - |
 | paste | commit-sha tag | yes | git | https://paste.lab.home |
 | petal | commit-sha tag | yes | git | :30990 |
-| romm | `5.5.2` + digest | yes | git | https://games.lab.home |
+| romm | `5.5.2` + digest | yes | git + nightly copy of the saves on the media share | https://games.lab.home |
 | sprout | commit-sha tag | yes | git | https://sprout.lab.home |
 | tulip | commit-sha tag | yes | git | https://tulip.lab.home |
 | uptime-kuma | `2.1.2` | yes | git | https://uptime.lab.home |
@@ -45,7 +45,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 Annotation truth lives on each catalog component (`homelab.io/image-pinned`,
 `homelab.io/has-slo`, `homelab.io/recovery`) - this table is the human-readable view.
 
-`Recovery: git` rebuilds the service, not its data: there are no backups (ADR 0003), except for budget, koillection and grove.
+`Recovery: git` rebuilds the service, not its data: there are no backups (ADR 0003), except for budget, koillection, grove, chat, luanti and the RomM saves.
 
 ## Platform shape
 

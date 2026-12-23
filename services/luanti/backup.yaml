@@ -1,0 +1,166 @@
+# Nightly encrypted copy of the world to the media share (docs/index.md, Backup). Another disk,
+# same Proxmox host. Same shape as services/budget/backup.yaml; ADR 0003 (no Velero) stays.
+# The first step copies each .sqlite file with SQLite's online backup (consistent while the
+# server runs; Luanti's image has no sqlite3, Python's standard library has it) and the other
+# files as they are. The copy holds the players' password hashes: the repository is encrypted.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: luanti-backup
+  namespace: luanti
+spec:
+  schedule: "27 9 * * *" # UTC, about 04:30 in Montréal, when nobody plays
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800 # also ends a pod that waits for a missing share
+      template:
+        metadata:
+          labels:
+            app: luanti-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            fsGroup: 30000 # the server's, already the world's group: nothing is changed
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: copy
+              image: docker.io/library/python:3.14.11-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
+              command: [python, -I, /scripts/copy-world.py]
+              env:
+                - name: PYTHONDONTWRITEBYTECODE
+                  value: "1"
+              resources: &resources
+                requests: {cpu: 20m, memory: 64Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              securityContext:
+                runAsUser: 30000 # owner of the world
+                runAsGroup: 30000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: data # not readOnly: SQLite may need to roll back a hot journal
+                  mountPath: /data
+                - name: staging
+                  mountPath: /staging
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+          containers:
+            - name: store
+              image: docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              command: [/bin/sh, /scripts/store.sh]
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: /backup
+                - name: RESTIC_PASSWORD_FILE
+                  value: /etc/backup/password
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/cache
+              resources: *resources
+              securityContext:
+                runAsUser: 101000 # owner of the media share
+                runAsGroup: 101000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: staging
+                  mountPath: /staging
+                  readOnly: true
+                - name: backup
+                  mountPath: /backup
+                - name: password
+                  mountPath: /etc/backup
+                  readOnly: true
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: luanti-data
+            - name: staging
+              emptyDir:
+                sizeLimit: 2Gi
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi
+            - name: scripts
+              configMap:
+                name: luanti-backup-scripts
+            - name: password
+              secret:
+                secretName: luanti-backup
+                defaultMode: 0440 # read through fsGroup
+            - name: backup
+              hostPath:
+                # Type Directory: if the media disk is not mounted, the job fails instead of
+                # filling the worker's disk.
+                path: /mnt/smb_storage/luanti-backup
+                type: Directory
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: luanti-backup-scripts
+  namespace: luanti
+data:
+  # First step: /data/world to /staging/world. Databases through the online backup, each
+  # copy checked; other files as they are; journals left out.
+  copy-world.py: |
+    import os, shutil, sqlite3, sys
+
+    src, dst = "/data/world", "/staging/world"
+    if not os.path.isfile(os.path.join(src, "world.mt")):
+        sys.exit(f"no world in {src}")
+    dbs = files = 0
+    for root, _, names in os.walk(src):
+        out = os.path.join(dst, os.path.relpath(root, src))
+        os.makedirs(out, exist_ok=True)
+        for name in names:
+            a, b = os.path.join(root, name), os.path.join(out, name)
+            if name.endswith(("-journal", "-wal", "-shm")):
+                continue
+            if name.endswith(".sqlite"):
+                with sqlite3.connect(f"file:{a}?mode=ro", uri=True, timeout=30) as s, \
+                        sqlite3.connect(b) as d:
+                    s.backup(d)
+                    ok = d.execute("PRAGMA integrity_check(1)").fetchone()[0]
+                if ok != "ok":
+                    sys.exit(f"{name}: the copy failed the integrity check: {ok}")
+                dbs += 1
+            else:
+                shutil.copy2(a, b)
+                files += 1
+    print(f"copied {dbs} databases and {files} other files")
+
+  # Second step: encrypt and store; 14 daily, 8 weekly, 6 monthly.
+  store.sh: |
+    set -eu
+    code=0
+    restic cat config > /dev/null 2>&1 || code=$?
+    if [ "$code" = 10 ]; then # 10 = there is no repository yet
+      restic init
+    elif [ "$code" != 0 ]; then
+      echo "can't open the repository (restic exit code $code)"
+      exit 1
+    fi
+    cd /staging
+    restic backup --host luanti world
+    restic forget --host luanti --group-by host --keep-daily 14 --keep-weekly 8 --keep-monthly 6 --prune
+    restic check

@@ -80,3 +80,15 @@ spec:
       ports:
         - protocol: TCP
           port: 3306
+---
+# The backup job (backup.yaml) needs no network at all.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: romm-backup
+  namespace: romm
+spec:
+  podSelector:
+    matchLabels:
+      app: romm-backup
+  policyTypes: [Ingress, Egress]

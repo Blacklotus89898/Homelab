@@ -1,0 +1,163 @@
+# Nightly encrypted copy to the media share (docs/index.md, Backup): the Postgres database
+# (accounts, rooms, encrypted messages) and the uploaded media. Another disk, same Proxmox
+# host. Same shape as services/koillection/backup.yaml; ADR 0003 (no Velero) stays as it is.
+# The signing key is not here: it is in sealed-secret.yaml (git + the sealed-secrets keyring).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: chat-backup
+  namespace: chat
+spec:
+  schedule: "7 9 * * *" # UTC, about 04:00 in Montréal; after grove's
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800 # also ends a pod that waits for a missing share
+      template:
+        metadata:
+          labels:
+            app: chat-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            fsGroup: 991 # synapse's, already the media's group: nothing is changed
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: dump
+              image: docker.io/library/postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+              command: [/bin/sh, /scripts/dump.sh]
+              env:
+                - name: PGHOST
+                  value: chat-db
+                - name: PGUSER
+                  value: synapse
+                - name: PGDATABASE
+                  value: synapse
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: chat
+                      key: DB_PASSWORD
+              resources: &resources
+                requests: {cpu: 20m, memory: 64Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              securityContext:
+                runAsUser: 70
+                runAsGroup: 70
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: staging
+                  mountPath: /staging
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+          containers:
+            - name: store
+              image: docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              command: [/bin/sh, /scripts/store.sh]
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: /backup
+                - name: RESTIC_PASSWORD_FILE
+                  value: /etc/backup/password
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/cache
+              resources: *resources
+              securityContext:
+                runAsUser: 101000 # owner of the media share
+                runAsGroup: 101000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: staging
+                  mountPath: /copy/database
+                  readOnly: true
+                - name: synapse-data
+                  mountPath: /copy/synapse
+                  readOnly: true
+                - name: backup
+                  mountPath: /backup
+                - name: password
+                  mountPath: /etc/backup
+                  readOnly: true
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: synapse-data
+              persistentVolumeClaim:
+                claimName: synapse-data
+            - name: staging
+              emptyDir:
+                sizeLimit: 2Gi
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi
+            - name: scripts
+              configMap:
+                name: chat-backup-scripts
+            - name: password
+              secret:
+                secretName: chat-backup
+                defaultMode: 0440 # read through fsGroup
+            - name: backup
+              hostPath:
+                # Type Directory: if the media disk is not mounted, the job fails instead of
+                # filling the worker's disk.
+                path: /mnt/smb_storage/chat-backup
+                type: Directory
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chat-backup-scripts
+  namespace: chat
+data:
+  # First step: a consistent copy of the database while Synapse runs.
+  dump.sh: |
+    set -eu
+    # The network rules let a new pod reach the database only after about a second.
+    tries=0
+    until pg_isready -q -t 2; do
+      tries=$((tries + 1))
+      if [ "$tries" -ge 60 ]; then
+        echo "the database does not answer"
+        exit 1
+      fi
+      sleep 1
+    done
+    pg_dump --format=custom --file=/staging/synapse.dump
+    pg_restore --list /staging/synapse.dump > /dev/null
+    ls -l /staging/synapse.dump
+
+  # Second step: encrypt and store the database and the media; 14 daily, 8 weekly, 6 monthly.
+  store.sh: |
+    set -eu
+    code=0
+    restic cat config > /dev/null 2>&1 || code=$?
+    if [ "$code" = 10 ]; then # 10 = there is no repository yet
+      restic init
+    elif [ "$code" != 0 ]; then
+      echo "can't open the repository (restic exit code $code)"
+      exit 1
+    fi
+    cd /copy
+    restic backup --host chat database synapse/media
+    restic forget --host chat --group-by host --keep-daily 14 --keep-weekly 8 --keep-monthly 6 --prune
+    restic check
