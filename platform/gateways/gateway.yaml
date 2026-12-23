@@ -6,6 +6,13 @@
 #
 # URLs: https://<svc>.lab.home. The http listener only carries the 301 redirect
 # (http-redirect.yaml); service routes attach to the https listener.
+#
+# Trusted names (2026-12-23): https://<svc>.lab.blacklotus89898.ca on listener
+# https-public, with a Let's Encrypt wildcard, so no device needs the lab CA.
+# Pi-hole answers *.lab.blacklotus89898.ca with the worker; there is no public
+# record, and Let's Encrypt checks the name over DNS (letsencrypt.yaml). Services
+# move one at a time: a route attaches to https-public only once its login rule
+# (authz.yaml) and authentik host carry the new name too.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -27,6 +34,27 @@ spec:
   issuerRef:
     kind: ClusterIssuer
     name: lab-ca
+    group: cert-manager.io
+---
+# Only the wildcard is in the public certificate logs, never a service name.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab-public-wildcard
+  namespace: istio-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  secretName: lab-public-wildcard-tls
+  dnsNames:
+    - "*.lab.blacklotus89898.ca"
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-dns
     group: cert-manager.io
 ---
 apiVersion: gateway.networking.k8s.io/v1
@@ -59,6 +87,26 @@ spec:
           - group: "" # API-server default, stated so ArgoCD's diff stays Synced
             kind: Secret
             name: lab-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: http-public
+      port: 80
+      protocol: HTTP
+      hostname: "*.lab.blacklotus89898.ca"
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-public
+      port: 443
+      protocol: HTTPS
+      hostname: "*.lab.blacklotus89898.ca"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - group: ""
+            kind: Secret
+            name: lab-public-wildcard-tls
       allowedRoutes:
         namespaces:
           from: All

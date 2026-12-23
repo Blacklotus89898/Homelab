@@ -1404,7 +1404,8 @@
   # Allowed values are:
   #     Array of valid dnsmasq config line options
   dnsmasq_lines = [
-    "address=/lab.home/192.168.0.108"
+    "address=/lab.home/192.168.0.108",
+    "address=/lab.blacklotus89898.ca/192.168.0.108"
   ] ### CHANGED, default = []
 
   # Log additional information about queries and replies to pihole.log

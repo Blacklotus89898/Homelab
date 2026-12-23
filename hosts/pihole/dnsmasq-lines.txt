@@ -1,3 +1,5 @@
 # Pi-hole FTL `misc.dnsmasq_lines`, captured 2026-11-05.
 # Wildcard for the Istio gateway front door (*.lab.home -> worker, ADR 0009).
 address=/lab.home/192.168.0.108
+# Trusted names (2026-12-23): Let's Encrypt wildcard on the same gateway, LAN-only answer.
+address=/lab.blacklotus89898.ca/192.168.0.108
