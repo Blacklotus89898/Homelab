@@ -134,8 +134,9 @@ spec:
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/robots.txt"]
 ---
-# Login in front of Glance (services/glance, the start page). Glance has no login of
-# its own, and its page shows habits, alerts and home-network links.
+# Login in front of Glance (services/glance, the start page), on both names: the login rule
+# names glance.lab.blacklotus89898.ca before any route serves it there (2026-12-23 move).
+# Glance has no login of its own, and its page shows habits, alerts and home-network links.
 # Outside the policy:
 #   /api/healthz  the health check, for the uptime probes.
 #   /outpost...   authentik's callback (glance-authentik-outpost in routes.yaml).
@@ -155,6 +156,6 @@ spec:
   rules:
     - to:
         - operation:
-            hosts: ["glance.lab.home", "glance.lab.home:*"]
+            hosts: ["glance.lab.home", "glance.lab.home:*", "glance.lab.blacklotus89898.ca", "glance.lab.blacklotus89898.ca:*"]
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/api/healthz"]
