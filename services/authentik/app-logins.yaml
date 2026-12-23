@@ -1,9 +1,12 @@
 # Gateway logins (forward auth) as a blueprint, so a new service's login comes with its PR
-# instead of clicks in the admin UI. The worker reads it from /blueprints/homelab and applies
-# it again every hour.
+# instead of clicks in the admin UI. The worker reads it from /blueprints/homelab; authentik
+# checks the folder every hour but applies a file only when its content changed (or the
+# worker restarts).
 # The embedded outpost's provider list below is the WHOLE list: a provider added only in the
-# UI is removed at the next hourly run. Add new ones here (provider, application, binding,
-# and a line in the outpost's list).
+# UI is removed the next time this file is applied. Add new ones here (provider, application,
+# binding, and a line in the outpost's list).
+# Do NOT put the grove or warden-console providers in a blueprint: every blueprint save
+# clears their signing key (signing-keys.yaml puts it back, up to 10 minutes later).
 apiVersion: v1
 kind: ConfigMap
 metadata:
