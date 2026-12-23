@@ -40,7 +40,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: grove
-          image: ghcr.io/blacklotus89898/grove:661a104c8965aa7a57b62865e89924f01ce1428a
+          image: ghcr.io/blacklotus89898/grove:dfdca6907c9a202597576f4c9627af1b59a67201
           imagePullPolicy: IfNotPresent
           env:
             # Process TZ (log timestamps). Day boundaries don't use it: Grove fixes
