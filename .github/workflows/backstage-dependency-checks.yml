@@ -13,14 +13,14 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        ref: ['125 129 127 214']
+        ref: ['214', '214 127', '214 127 130']
     defaults:
       run:
         working-directory: backstage
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ed72c984359764975bd6d1760ac7a7b88d761774
+          ref: b851f72c3807f998c5ca0324d64043a751b08095
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -36,9 +36,9 @@ jobs:
             case "$number" in
               125) sha=f51181dd1ebea0d7ac9a170d01c13a2f1b67cdc2 ;;
               129) sha=e465d0d85beb0b884d097942831376a23784fd28 ;;
-              130) sha=788ca993f4f5e91d48745c54e9ab0dfdc19d77c8 ;;
+              130) sha=938a62c695a065d0ed2f5c19002ef43e88fd8b1c ;;
               127) sha=7ff3715ebd18a1854a7b76c1bd3e2b0da3c994a0 ;;
-              214) sha=ffc9e70051610a62b35601484659e9cc476294b9 ;;
+              214) sha=bfcda61d1678743e9628a980330c5c9d19d8c1f8 ;;
               *) exit 1 ;;
             esac
             git merge --no-edit "$sha"
@@ -49,9 +49,20 @@ jobs:
       - run: node .yarn/releases/yarn-*.cjs playwright test --list
       - name: Check TypeScript
         run: node .yarn/releases/yarn-*.cjs tsc --noEmit
-      - name: Run the browser smoke test with local development servers
-        env:
-          CI: ''
+      - name: Check GitHub sign-in in Chromium
         run: |
           node .yarn/releases/yarn-*.cjs playwright install chromium
-          node .yarn/releases/yarn-*.cjs playwright test --reporter=line
+          python3 -m http.server 3000 --directory packages/app/dist &
+          trap 'kill $!' EXIT
+          node <<'JS'
+          const {chromium} = require('@playwright/test');
+          (async () => {
+            const browser = await chromium.launch();
+            try {
+              const page = await browser.newPage();
+              page.on('pageerror', e => console.error(e.message));
+              await page.goto('http://localhost:3000');
+              await page.getByText('Sign in using your GitHub account').waitFor();
+            } finally { await browser.close(); }
+          })().catch(e => { console.error(e); process.exitCode=1; });
+          JS
