@@ -1,6 +1,7 @@
 # Login in front of the Warden console (ADR 0011 amendment 2026-11-24).
 # The gateway asks authentik (ext_authz provider "authentik", apps/istio
-# values) before forwarding /console on warden.lab.home. /map, /services and
+# values) before forwarding /console on warden.lab.blacklotus89898.ca (warden.lab.home only
+# redirects and serves the open pages; services/warden routes). /map, /services and
 # /health stay public on the LAN as before; authentik's own callback paths
 # (/outpost.goauthentik.io/*) are routed to authentik and must stay outside
 # this policy or the login loop never completes.
@@ -23,7 +24,7 @@ spec:
   rules:
     - to:
         - operation:
-            hosts: ["warden.lab.home", "warden.lab.home:*", "warden.lab.blacklotus89898.ca", "warden.lab.blacklotus89898.ca:*"]
+            hosts: ["warden.lab.blacklotus89898.ca", "warden.lab.blacklotus89898.ca:*"]
             paths: ["/console", "/console/*"]
 ---
 # Login in front of all of Grove (habit tracker, services/grove). Unlike
@@ -51,7 +52,7 @@ spec:
   rules:
     - to:
         - operation:
-            hosts: ["grove.lab.home", "grove.lab.home:*", "grove.lab.blacklotus89898.ca", "grove.lab.blacklotus89898.ca:*"]
+            hosts: ["grove.lab.blacklotus89898.ca", "grove.lab.blacklotus89898.ca:*"]
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/health", "/metrics", "/api/glance/*"]
 ---
