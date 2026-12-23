@@ -4,7 +4,7 @@ metadata:
   name: grove
   description: "Daily habit tracker (Grove): today's checklist, streaks and history, installable as an iPhone PWA" # dump = JSON-quoted: free text may contain ": "
   links:
-    - url: https://grove.lab.home
+    - url: https://grove.lab.blacklotus89898.ca
       title: grove
     - url: https://github.com/Blacklotus89898/Grove
       title: Source

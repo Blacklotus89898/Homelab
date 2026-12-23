@@ -4,7 +4,7 @@ metadata:
   name: warden
   description: "Read-only SRE investigator: turns firing alerts into evidence bundles (ADR 0011)"
   links:
-    - url: https://warden.lab.home/map
+    - url: https://warden.lab.blacklotus89898.ca/map
       title: Status map
     - url: https://github.com/Blacklotus89898/Warden
       title: Source

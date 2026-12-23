@@ -379,9 +379,9 @@ spec:
       kind: Gateway
       name: lab
       namespace: istio-system
-      sectionName: https # http is redirect-only (http-redirect.yaml)
+      sectionName: https-public # http-public is redirect-only (http-redirect.yaml)
   hostnames:
-    - warden.lab.home
+    - warden.lab.blacklotus89898.ca
   rules:
     - matches: # bare host lands on the status map
         - path:
@@ -423,13 +423,15 @@ spec:
             type: Exact
             value: /health # LAN-open liveness (ADR 0011 amendment 2026-11-24 (2)); /investigations and /metrics stay in-cluster
 ---
-# authentik's outpost paths on warden.lab.home: the login callback and the
-# sign-out URL live under the protected app's own host in forward-auth mode.
+# The old name, warden.lab.home: the LAN-open pages are still served here for the probes
+# (blackbox, Uptime Kuma; pods resolve only the home and lan zones). Everything else,
+# /console and the bare host included, redirects to warden.lab.blacklotus89898.ca, and no
+# login rule covers this name (authentik's provider knows only the new host).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: warden-authentik-outpost
-  namespace: default
+  name: warden-old-name
+  namespace: warden
   annotations:
     argocd.argoproj.io/sync-wave: "5"
 spec:
@@ -445,6 +447,60 @@ spec:
     - backendRefs:
         - group: ""
           kind: Service
+          name: warden
+          port: 8080
+          weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /map
+        - path:
+            type: Exact
+            value: /map.json
+        - path:
+            type: Exact
+            value: /services
+        - path:
+            type: Exact
+            value: /services.json
+        - path:
+            type: Exact
+            value: /services/history.json
+        - path:
+            type: Exact
+            value: /health
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            hostname: warden.lab.blacklotus89898.ca
+            statusCode: 301
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+---
+# authentik's outpost paths on warden.lab.blacklotus89898.ca: the login callback and the
+# sign-out URL live under the protected app's own host in forward-auth mode.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: warden-authentik-outpost
+  namespace: default
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public
+  hostnames:
+    - warden.lab.blacklotus89898.ca
+  rules:
+    - backendRefs:
+        - group: ""
+          kind: Service
           name: authentik
           port: 9000
           weight: 1
@@ -453,7 +509,7 @@ spec:
             type: PathPrefix
             value: /outpost.goauthentik.io
 ---
-# authentik's outpost paths on grove.lab.home (same reason as Warden's above):
+# authentik's outpost paths on grove.lab.blacklotus89898.ca (same reason as Warden's above):
 # without it the login callback hits Grove's SPA and sign-in loops. Here, in
 # default, because the authentik Service is here (no ReferenceGrant needed).
 apiVersion: gateway.networking.k8s.io/v1
@@ -469,9 +525,9 @@ spec:
       kind: Gateway
       name: lab
       namespace: istio-system
-      sectionName: https
+      sectionName: https-public
   hostnames:
-    - grove.lab.home
+    - grove.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""

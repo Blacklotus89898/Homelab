@@ -14,7 +14,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | budget | `26.12.0-alpine` + digest | yes | git + nightly copy on the media share | https://budget.lab.home |
 | burrow | commit-sha tag | yes | git | https://burrow.lab.home, http://192.168.0.108:30010 |
 | chat | `v1.167.0` + digest | yes | git + nightly copy on the media share | https://chat.blacklotus89898.ca:30020 |
-| grove | commit-sha tag | yes | git + nightly copy on the media share | https://grove.lab.home |
+| grove | commit-sha tag | yes | git + nightly copy on the media share | https://grove.lab.blacklotus89898.ca |
 | koillection | `1.9.1` + digest | yes | git + nightly copy on the media share | https://collections.lab.home |
 | element | `v1.12.38` + digest | yes | git (keys: in each browser) | https://element.lab.home |
 | glance | `v0.8.8` tag | yes | git (Tasks and Wishlist boxes: in each browser) | https://glance.lab.blacklotus89898.ca |
@@ -40,7 +40,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | sprout | commit-sha tag | yes | git | https://sprout.lab.home |
 | tulip | commit-sha tag | yes | git | https://tulip.lab.home |
 | uptime-kuma | `2.1.2` | yes | git | https://uptime.lab.home |
-| warden | commit-sha tag | yes | git | https://warden.lab.home/map |
+| warden | commit-sha tag | yes | git | https://warden.lab.blacklotus89898.ca/map |
 
 Annotation truth lives on each catalog component (`homelab.io/image-pinned`,
 `homelab.io/has-slo`, `homelab.io/recovery`) - this table is the human-readable view.
