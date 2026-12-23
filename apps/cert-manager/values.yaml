@@ -1,6 +1,13 @@
 crds:
   enabled: true
 
+# DNS-01 checks (letsencrypt-dns) ask public resolvers, not the cluster's DNS: Pi-hole
+# answers *.lab.blacklotus89898.ca with the LAN gateway (split horizon), which must
+# never hide the _acme-challenge TXT record from cert-manager's own check.
+extraArgs:
+  - --dns01-recursive-nameservers-only
+  - --dns01-recursive-nameservers=1.1.1.1:53,9.9.9.9:53
+
 resources:
   requests:
     cpu: 10m

@@ -1,6 +1,7 @@
-# Public certificates for names that must work without the lab CA (chat). Let's Encrypt checks
-# the name over DNS, so nothing has to be open to the internet. The token may only edit the DNS
-# of that one zone (sealed-dns-token.yaml).
+# Public certificates for names that must work without the lab CA (chat, and the
+# *.lab.blacklotus89898.ca wildcard in gateway.yaml). Let's Encrypt checks the name over DNS, so
+# nothing has to be open to the internet. The token may only edit the DNS of that one zone
+# (sealed-dns-token.yaml).
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
