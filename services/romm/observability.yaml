@@ -35,3 +35,26 @@ spec:
     staticConfig:
       targets:
         - https://games.lab.home/apple-touch-icon.png
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: romm-backup
+  namespace: romm
+spec:
+  groups:
+    - name: romm-backup
+      rules:
+        - alert: RommBackupOld
+          # The second half covers a job that has never worked.
+          expr: |
+            time() - kube_cronjob_status_last_successful_time{namespace="romm", cronjob="romm-backup"} > 172800
+            or
+            (time() - kube_cronjob_created{namespace="romm", cronjob="romm-backup"} > 172800
+              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="romm", cronjob="romm-backup"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No good copy of romm for 2 days"
+            description: "Look at `kubectl -n romm get jobs` and `kubectl -n romm logs -l app=romm-backup --all-containers`. The usual cause is the media share: /mnt/smb_storage/romm-backup must exist on the worker."

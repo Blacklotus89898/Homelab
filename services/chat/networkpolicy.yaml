@@ -132,6 +132,41 @@ spec:
         - podSelector:
             matchLabels:
               app: synapse
+        - podSelector:
+            matchLabels:
+              app: chat-backup # backup.yaml, the pg_dump step
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+# The backup job (backup.yaml): DNS and the database, nothing else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: chat-backup
+  namespace: chat
+spec:
+  podSelector:
+    matchLabels:
+      app: chat-backup
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              app: chat-db
       ports:
         - protocol: TCP
           port: 5432

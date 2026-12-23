@@ -21,8 +21,25 @@ Cartridge consoles (NES, SNES, Game Boy, Mega Drive) need none.
 Saves and save states are on the server, so you can continue on another device.
 Use **Save state** in the player before you close the page.
 
-**There is no backup.** Saves and the database are on the worker's disk. Games are
-on the media disk.
+**Backup:** every night at 09:47 UTC, `backup.yaml` stores each user's **saves**
+(`assets/users/*/saves`) encrypted with restic in `romm-backup` on the media share: 14 daily,
+8 weekly, 6 monthly copies. Save states, screenshots and the database are not copied (owner's
+choice, 2026-12-23); games are on the media disk already. `RommBackupOld` alerts after 2 days
+without a good copy. Same Proxmox host: a lost host takes both.
+
+```bash
+kubectl -n romm create job --from=cronjob/romm-backup backup-now   # a copy right now
+kubectl -n romm logs job/backup-now --all-containers
+```
+
+**Restore** to a folder on a PC (Docker, the share, and the password from the password manager):
+
+```bash
+docker run --rm -it -v <share>/romm-backup:/backup -v "$PWD/restore:/out" \
+  restic/restic:0.20.0 -r /backup restore latest --target /out
+```
+
+The result is one folder per user with `saves/<platform>/...`. Upload a save again from the game's page in RomM.
 
 ## iPhone
 
@@ -65,8 +82,8 @@ kubectl -n romm logs deploy/romm
 
 - **Upgrade:** read the [release notes](https://github.com/rommapp/romm/releases), then
   set the new tag and digest in `deployment.yaml` in a PR. Do it at least monthly:
-  RomM had several serious security fixes in 2026. Migrations run at start and there
-  is no backup, so going back to an older version may not work.
+  RomM had several serious security fixes in 2026. Migrations run at start and the
+  database has no backup, so going back to an older version may not work.
 - **Errors after sign-in, or signed out at every restart:** look for `MISCONF` in the
   log. The cache folder (`/redis-data`) is then not writable.
 - **Upload temp files** are in `games/.romm-tmp` on the media share. RomM cleans it.

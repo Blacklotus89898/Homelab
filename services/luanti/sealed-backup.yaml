@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: luanti-backup
+  namespace: luanti
+spec:
+  encryptedData:
+    password: AgBMRhxi9lbA7MQ0B6f5uoHhXMX53pCaVpCZ3b8FLuAW2bqI42OYDaTlFjiKSQ3TNlufzB5c9YPNxE/7qhfc9xi9w0c5Vy8ePxxnPZamOxks9PVPm6uqhGy2eAUWpPujEvC+cMeRTfjcKc1hiaWprwznSiUlhCgnVjlpEuIWcwKwvGuY9W+lQUiSCtZLo5+6CZuom3/ku780wb1XPyBVN9gUIC6pH26Szh08WVsxump6dk4PCwPeAt9lPrWgcU08sY48aS1XUJsRwn8h4kG9tJAq89Zu4aiY0xogmU7eShCeH9CHFByFwdRQBrYYFkeAgzqndlctLAWgw26/ShG0O8I5/iaY14gdUGJudLmrV0QLCwY5nu0wLjCmEjrzy7XM74EY3uugXIJM7+kwARurnhkOS2VrfNu+vtib4VS1ouK4Vbcw2706dnU++oV8e5IELtK5UqBkpC+xEOypuGJThYt2Wq3zvPmgw76IEWHMR2+8V8nDZ95hM6ih2WlMR09x5pvWsgmaSHYNopcGKTo3jyWybnyOJVfSWvfA+y0CPCnXJq6Odub+DOPwS6OEq96zwHup1By2/1grtxMiW1oWGzEpV035ukfW5UtGD7ae4sWEB4px6Gay84kqYuvPw86ecrn1di9LZ+r/UCEqnYszqdhCiDxCOJcyrXI5b2GL3q8y7UcKfIb4fvowESu3THGAL0/9irtBSzdDlfTcOR6VIVNIjegv00sO306d+q4RmgAen8izT7gcmP49iB75
+  template:
+    metadata:
+      name: luanti-backup
+      namespace: luanti

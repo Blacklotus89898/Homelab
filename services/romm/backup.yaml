@@ -1,0 +1,116 @@
+# Nightly encrypted copy of the game saves to the media share (docs/index.md, Backup).
+# Only assets/users/*/saves: save states, screenshots and the database are left out (the
+# owner's choice, 2026-12-23). The ROM files are on the share already. Same shape as
+# services/budget/backup.yaml; ADR 0003 (no Velero) stays. RomM and restic both run as the
+# share's owner, so one step reads the volume directly.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: romm-backup
+  namespace: romm
+spec:
+  schedule: "47 9 * * *" # UTC, about 04:45 in Montréal
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800 # also ends a pod that waits for a missing share
+      template:
+        metadata:
+          labels:
+            app: romm-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            fsGroup: 101000 # RomM's, already the volume's group: nothing is changed
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: store
+              image: docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              command: [/bin/sh, /scripts/store.sh]
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: /backup
+                - name: RESTIC_PASSWORD_FILE
+                  value: /etc/backup/password
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/cache
+              resources:
+                requests: {cpu: 20m, memory: 64Mi}
+                limits: {cpu: "1", memory: 512Mi}
+              securityContext:
+                runAsUser: 101000 # owner of the share and of RomM's files
+                runAsGroup: 101000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: data
+                  mountPath: /romm
+                  readOnly: true
+                - name: backup
+                  mountPath: /backup
+                - name: password
+                  mountPath: /etc/backup
+                  readOnly: true
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: romm-data
+            - name: tmp
+              emptyDir:
+                sizeLimit: 256Mi
+            - name: scripts
+              configMap:
+                name: romm-backup-scripts
+            - name: password
+              secret:
+                secretName: romm-backup
+                defaultMode: 0440 # read through fsGroup
+            - name: backup
+              hostPath:
+                # Type Directory: if the media disk is not mounted, the job fails instead of
+                # filling the worker's disk.
+                path: /mnt/smb_storage/romm-backup
+                type: Directory
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: romm-backup-scripts
+  namespace: romm
+data:
+  # Encrypt and store each user's saves; 14 daily, 8 weekly, 6 monthly.
+  store.sh: |
+    set -eu
+    code=0
+    restic cat config > /dev/null 2>&1 || code=$?
+    if [ "$code" = 10 ]; then # 10 = there is no repository yet
+      restic init
+    elif [ "$code" != 0 ]; then
+      echo "can't open the repository (restic exit code $code)"
+      exit 1
+    fi
+    cd /romm/assets/users
+    set -- */saves
+    if [ ! -d "$1" ]; then
+      echo "no saves yet: nothing to store"
+      exit 0
+    fi
+    restic backup --host romm "$@"
+    restic forget --host romm --group-by host --keep-daily 14 --keep-weekly 8 --keep-monthly 6 --prune
+    restic check

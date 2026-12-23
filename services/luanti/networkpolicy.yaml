@@ -64,3 +64,15 @@ spec:
       ports:
         - protocol: TCP
           port: 443
+---
+# The backup job (backup.yaml) needs no network at all.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: luanti-backup
+  namespace: luanti
+spec:
+  podSelector:
+    matchLabels:
+      app: luanti-backup
+  policyTypes: [Ingress, Egress]

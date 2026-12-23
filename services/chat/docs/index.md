@@ -50,9 +50,29 @@ Nobody can sign up by themselves. After five wrong passwords, that person has to
 
 ## Operations
 
-**There is no backup.** Accounts, encrypted messages and photos are only on the worker's
-disk; the keys to read them are on the phones. Losing the disk loses the accounts and
-all history that is not on a phone.
+**Backup:** every night at 09:07 UTC, `backup.yaml` dumps the database (accounts, rooms,
+encrypted messages) and copies the uploaded media, then stores both encrypted with restic in
+`chat-backup` on the media share: 14 daily, 8 weekly, 6 monthly copies. `ChatBackupOld` alerts
+after 2 days without a good copy. Same Proxmox host: a lost host takes both. The server's signing
+key is in `sealed-secret.yaml`, so it comes back with git and the sealed-secrets keyring. The keys
+to read the messages stay on the phones.
+
+```bash
+kubectl -n chat create job --from=cronjob/chat-backup backup-now   # a copy right now
+kubectl -n chat logs job/backup-now --all-containers
+```
+
+**Restore** to a folder on a PC (Docker, the share, and the password from the password manager):
+
+```bash
+docker run --rm -it -v <share>/chat-backup:/backup -v "$PWD/restore:/out" \
+  restic/restic:0.20.0 -r /backup restore latest --target /out
+```
+
+The result has `database/synapse.dump` and `synapse/media`. To put it back: stop Synapse through git
+(`replicas: 0`), restore the dump into an empty `synapse` database with
+`pg_restore --clean --if-exists --no-owner -d synapse synapse.dump`, copy the media into the
+`synapse-data` volume as user 991 (`/data/media`), and start Synapse again.
 
 ```bash
 kubectl -n chat get pods,certificate

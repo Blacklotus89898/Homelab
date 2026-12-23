@@ -34,3 +34,26 @@ spec:
     staticConfig:
       targets:
         - https://chat.blacklotus89898.ca:30020/health
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: chat-backup
+  namespace: chat
+spec:
+  groups:
+    - name: chat-backup
+      rules:
+        - alert: ChatBackupOld
+          # The second half covers a job that has never worked.
+          expr: |
+            time() - kube_cronjob_status_last_successful_time{namespace="chat", cronjob="chat-backup"} > 172800
+            or
+            (time() - kube_cronjob_created{namespace="chat", cronjob="chat-backup"} > 172800
+              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="chat", cronjob="chat-backup"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No good copy of chat for 2 days"
+            description: "Look at `kubectl -n chat get jobs` and `kubectl -n chat logs -l app=chat-backup --all-containers`. The usual cause is the media share: /mnt/smb_storage/chat-backup must exist on the worker."

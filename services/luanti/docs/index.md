@@ -38,10 +38,29 @@ kubectl -n luanti logs deploy/luanti    # joins, chat, errors
 
 In the game, the admin can type `/ban <name>`, `/kick <name>` and `/help all`.
 
-- **There is no automatic backup.** The world and accounts are on the worker's disk, and a
-  power cut can damage them (`sqlite_synchronous = 0` in `configmap.yaml`: without it, every
-  save stopped the game). Make a copy now and then, when nobody is playing (in Git Bash;
-  about 17 MB after the first evening). It holds the players' password hashes: keep it private.
+- **Backup:** every night at 09:27 UTC, `backup.yaml` copies the world (each `.sqlite` through
+  SQLite's online backup, checked) and stores it encrypted with restic in `luanti-backup` on
+  the media share: 14 daily, 8 weekly, 6 monthly copies. `LuantiBackupOld` alerts after 2 days
+  without a good copy. Same Proxmox host: a lost host takes both. A power cut can still damage
+  the live world (`sqlite_synchronous = 0` in `configmap.yaml`: without it, every save stopped
+  the game); then restore last night's copy. It holds the players' password hashes.
+
+  ```bash
+  kubectl -n luanti create job --from=cronjob/luanti-backup backup-now   # a copy right now
+  kubectl -n luanti logs job/backup-now --all-containers
+  ```
+
+  **Restore** to a folder on a PC (Docker, the share, and the password from the password manager):
+
+  ```bash
+  docker run --rm -it -v <share>/luanti-backup:/backup -v "$PWD/restore:/out" \
+    restic/restic:0.20.0 -r /backup restore latest --target /out
+  ```
+
+  The result is the `world` folder. To put it back: stop the server through git (`replicas: 0`), replace
+  `/var/lib/minetest/world` in the volume as user 30000, start it again.
+
+  A quick copy by hand, when nobody is playing (in Git Bash):
 
     ```bash
     kubectl -n luanti exec deploy/luanti -c luanti -- \

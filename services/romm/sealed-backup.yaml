@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: romm-backup
+  namespace: romm
+spec:
+  encryptedData:
+    password: AgAr614Wk/N7lVoZ8ydmawUfMiIJPGsIPKmeZbLSEu6TfE/Eq51DOCjFT4VbFTE7VHADNhV10NWaOyScYaDuRHECx8oC0bQ3n8XlAcpyaJmJ237ip/ALFAGQ7vgP4lTWGh9YrICyTFcgiHnYw8Pp6QQbLnelvRu0qk0ZLzvYqm3Hf7cMrP3g0AkISGUUIGVPWsYX0/yTsFEV03ZNfTBjhqNIHVlwmx+HUFqqmZpvt+QlieVf5nlWmZb/1GPJF0iaJmM+EI3yWgo1EERySGm9SNGZSLVygZ+l5Zt9BhogEOLrOhdlg+aoQAuQRJSn5d8MtgRkFp3YPGJewv9//DFtqrPFhrut9Ndxl/AMDf0LuKO5xfmILcXiiU3pRrZWn8F7/NuueXPEaL8mHhEA8sDi8VO28ic+wJQra9rWEaQILeaQe1u62WvX+29OEUx5BdjEili6B+Qq4hC4a65JlN+yIPxhBA2eBoixeno4tb4kwlgJsH8Q4sb7yDEv3i3xgdk543syQDVpOnOz0DHS61hBqlCmCeCig5ZIEtXBaGt04rIPzBHdKAAkj/mUHNdhSkkK57e3THQwRfD3o0OdbmqFc53S81oRWHN9HIgNCm6R2j2KA5xHjIYJlxXVNTiyPE347Ps5FFw/2vzUpB5DLvHYj1iaOjCVvsYsYLl+K6MsVz+E/j1tl9PwnB9PMquMeJJyt93kT6de3YZGZUY4IfdN3TQq0vQWROcrOp6nIuGnCMxqBJ0TwgTZsqf87jVZ
+  template:
+    metadata:
+      name: romm-backup
+      namespace: romm
