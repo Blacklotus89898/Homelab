@@ -36,7 +36,7 @@ jobs:
             case "$number" in
               125) sha=f51181dd1ebea0d7ac9a170d01c13a2f1b67cdc2 ;;
               129) sha=e465d0d85beb0b884d097942831376a23784fd28 ;;
-              130) sha=db3c0a61057545dbf0b30c2448ff35f38b80fbb3 ;;
+              130) sha=7e2d3310ce987bf21c7401906dfb9ae1c434dfbb ;;
               127) sha=7ff3715ebd18a1854a7b76c1bd3e2b0da3c994a0 ;;
               214) sha=bfcda61d1678743e9628a980330c5c9d19d8c1f8 ;;
               *) exit 1 ;;
