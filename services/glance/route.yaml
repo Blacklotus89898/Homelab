@@ -1,5 +1,7 @@
-# https://glance.lab.home on the lab gateway (ADR 0009). The Gateway's
-# https listener allows routes from all namespaces, so the route lives with its app.
+# https://glance.lab.blacklotus89898.ca on the lab gateway (ADR 0009), listener https-public:
+# a Let's Encrypt certificate, so no device needs the lab CA. The Gateway's listeners allow
+# routes from all namespaces, so the route lives with its app. Login: glance-login in
+# platform/gateways/authz.yaml, which names this host.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -11,7 +13,36 @@ spec:
       kind: Gateway
       name: lab
       namespace: istio-system
-      sectionName: https # http is redirect-only (http-redirect.yaml)
+      sectionName: https-public # http-public is redirect-only (http-redirect.yaml)
+  hostnames:
+    - glance.lab.blacklotus89898.ca
+  rules:
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: glance-svc
+          port: 8080
+          weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+---
+# The old name, glance.lab.home: every page redirects to the new name, so old bookmarks keep
+# working. Only /api/healthz is still served here, for the in-cluster probes (pods resolve
+# only the home and lan zones). Nothing else is served on this name, so it needs no login.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: glance-old-name
+  namespace: glance
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https
   hostnames:
     - glance.lab.home
   rules:
@@ -21,6 +52,15 @@ spec:
           name: glance-svc
           port: 8080
           weight: 1
+      matches:
+        - path:
+            type: Exact
+            value: /api/healthz
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            hostname: glance.lab.blacklotus89898.ca
+            statusCode: 301
       matches:
         - path:
             type: PathPrefix

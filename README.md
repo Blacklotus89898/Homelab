@@ -129,7 +129,7 @@ NodePorts (listed under Known issues) still work but are legacy; prefer the host
 | Paste | https://paste.lab.home | snippets and files; authentik login, except `/raw/<id>` links |
 | Budget | https://budget.lab.home | expenses and wishlist (Actual Budget); signs in with authentik itself |
 | Koillection | https://collections.lab.home | catalogue of favourites (movies, music, restaurants, places); authentik login, then a Koillection account |
-| Glance | https://glance.lab.home | the start page; authentik login. The old copy at http://glance.home:8080 runs until it is switched off |
+| Glance | https://glance.lab.blacklotus89898.ca | the start page; authentik login; trusted certificate (`glance.lab.home` redirects). The old copy at http://glance.home:8080 runs until it is switched off |
 | Element | https://element.lab.home | the chat in a browser (Element Web); signs in with the Matrix account |
 | RomM | https://games.lab.home | retro games; authentik login, then a RomM account |
 | Luanti | `luanti.lab.home`, UDP port 30000 | multiplayer game server; join from the Luanti app, with its own accounts |
