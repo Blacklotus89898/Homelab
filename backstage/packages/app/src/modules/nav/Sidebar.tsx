@@ -16,7 +16,7 @@ import { SidebarSearchModal } from '@backstage/plugin-search';
 import { NotificationsSidebarItem } from '@backstage/plugin-notifications';
 import { UserSettingsSignInAvatar } from '@backstage/plugin-user-settings';
 
-export const SidebarContent = NavContentBlueprint.make({
+export const SidebarContent: ReturnType<typeof NavContentBlueprint.make> = NavContentBlueprint.make({
   params: {
     component: ({ navItems }) => {
       const nav = navItems.withComponent(item => (
