@@ -5,7 +5,7 @@ Daily habit tracker (Grove): today's checklist, streaks and history, installable
 | Field | Value |
 |---|---|
 | Namespace | `grove` |
-| Image | `ghcr.io/blacklotus89898/grove:ed17d89cc26ce2ea059499a61d45de2098faad22` |
+| Image | `ghcr.io/blacklotus89898/grove:51af21f9e75b64bd6f5f3be25e691c66df36a56a` |
 | URL | https://grove.lab.home |
 | Health | `/health` |
 | Storage | 1Gi at `/data` (rollout: Recreate) |
@@ -130,6 +130,40 @@ Grove keeps the latest 5 copies of its database in `/data/backups`, made before
 every import, restore and schema upgrade. If that copy fails, an upgrade stops
 and Grove does not start. Copies share the volume with the database: only an
 export (Settings → Your data) kept elsewhere survives a lost disk.
+
+## Nightly backup
+
+Every night at 08:37 UTC, `backup.yaml` makes a copy and stores it encrypted with
+[restic](https://restic.readthedocs.io) in `grove-backup` on the media share. It keeps 14 daily,
+8 weekly and 12 monthly copies. The first step runs Grove's own image with
+`-snapshot`: it opens the live database read-only (no migration), copies it with
+`VACUUM INTO` and checks the copy. `GroveBackupOld` alerts after 2 days without a good copy.
+
+It is a different disk but **the same Proxmox host**: a lost host takes both. For a copy
+somewhere else, use Settings → **Your data → Export** now and then.
+
+Once, before the first run: create the folder `grove-backup` on the media share, and save the
+content of `~/.grove-backup-password` in the password manager (without it the copies can't be
+opened). Then delete that file from the PC.
+
+When you bump the image in `deployment.yaml`, bump it in `backup.yaml` too, in the same PR.
+
+```bash
+kubectl -n grove create job --from=cronjob/grove-backup backup-now   # a copy right now
+kubectl -n grove logs job/backup-now --all-containers
+```
+
+**Restore** to a folder on a PC (Docker, the share, and the password from the password manager):
+
+```bash
+docker run --rm -it -v <share>/grove-backup:/backup -v "$PWD/restore:/out" \
+  restic/restic:0.20.0 -r /backup restore latest --target /out
+```
+
+The result is `grove.db`. The easy way back: Settings → **Your data → Import** checks the file,
+shows the counts and saves a copy of the current data first. If Grove can't start, stop it through
+git (`replicas: 0`), put the file into the volume as `/data/grove.db` (user 65532), remove any
+`grove.db-wal` and `grove.db-shm` beside it, and start it again.
 
 ## Before merge (operator, once)
 

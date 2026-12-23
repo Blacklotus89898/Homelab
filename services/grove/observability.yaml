@@ -50,3 +50,26 @@ spec:
     staticConfig:
       targets:
         - https://grove.lab.home/health
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: grove
+  namespace: grove
+spec:
+  groups:
+    - name: grove
+      rules:
+        - alert: GroveBackupOld
+          # The second half covers a job that has never worked.
+          expr: |
+            time() - kube_cronjob_status_last_successful_time{namespace="grove", cronjob="grove-backup"} > 172800
+            or
+            (time() - kube_cronjob_created{namespace="grove", cronjob="grove-backup"} > 172800
+              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="grove", cronjob="grove-backup"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No good copy of Grove for 2 days"
+            description: "Look at `kubectl -n grove get jobs` and `kubectl -n grove logs -l app=grove-backup --all-containers`. The usual cause is the media share: /mnt/smb_storage/grove-backup must exist on the worker."
