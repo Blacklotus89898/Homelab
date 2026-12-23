@@ -56,6 +56,7 @@ spec:
               volumeMounts:
                 - name: data
                   mountPath: /romm
+                  subPath: romm # as in deployment.yaml
                   readOnly: true
                 - name: backup
                   mountPath: /backup
