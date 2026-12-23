@@ -24,7 +24,7 @@ data:
         identifiers: {name: glance}
         attrs:
           mode: forward_single
-          external_host: https://glance.lab.home
+          external_host: https://glance.lab.blacklotus89898.ca
           authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
       - model: authentik_core.application
@@ -33,7 +33,7 @@ data:
         attrs:
           name: Glance
           provider: !KeyOf glance-provider
-          meta_launch_url: https://glance.lab.home
+          meta_launch_url: https://glance.lab.blacklotus89898.ca
       - model: authentik_policies.policybinding
         identifiers:
           target: !KeyOf glance-app

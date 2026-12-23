@@ -4,7 +4,7 @@ metadata:
   name: glance
   description: "The start page: habits, lab health, links, feeds (Glance)"
   links:
-    - url: https://glance.lab.home
+    - url: https://glance.lab.blacklotus89898.ca
       title: Glance
     - url: https://github.com/glanceapp/glance/blob/main/docs/configuration.md
       title: Glance configuration

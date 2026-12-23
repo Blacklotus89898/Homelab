@@ -1,6 +1,8 @@
 # glance
 
-The start page: <https://glance.lab.home>, on the home network or over WireGuard. It is
+The start page: <https://glance.lab.blacklotus89898.ca>, on the home network or over WireGuard.
+Its certificate is from Let's Encrypt, so no device needs the lab CA. The old name
+`glance.lab.home` redirects there, and still serves `/api/healthz` for the in-cluster probes. It is
 [Glance](https://github.com/glanceapp/glance) with the pages Home, Grove, Montréal, Career, Brain,
 Homelab, Finance and Tech.
 
@@ -32,9 +34,9 @@ applies within the hour).
 
 ## Data
 
-None in the cluster. The **Tasks** and **Wishlist** boxes are kept by each browser, per address:
-on `glance.lab.home` they start empty, so copy the items over from `http://glance.home:8080`
-by hand. Clearing the browser's site data deletes them.
+None in the cluster. The **Tasks** and **Wishlist** boxes are kept by each browser, per address,
+so a new address starts empty. Items from `glance.lab.home` were copied by hand at the move to
+`glance.lab.blacklotus89898.ca` (2026-12-23). Clearing the browser's site data deletes them.
 
 ## Tokens
 

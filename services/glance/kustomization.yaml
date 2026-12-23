@@ -1,4 +1,4 @@
-# Glance, the start page (https://glance.lab.home). config/glance.yml and
+# Glance, the start page (https://glance.lab.blacklotus89898.ca). config/glance.yml and
 # assets/grove.css are the only copies: the old LXC (hosts/glance/deploy.sh)
 # reads them from here too until it is switched off.
 apiVersion: kustomize.config.k8s.io/v1beta1

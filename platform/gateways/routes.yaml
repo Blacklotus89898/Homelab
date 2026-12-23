@@ -599,7 +599,7 @@ spec:
             type: PathPrefix
             value: /
 ---
-# authentik's outpost paths on glance.lab.home (same reason as Grove's above).
+# authentik's outpost paths on glance.lab.blacklotus89898.ca (same reason as Grove's above).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -613,9 +613,9 @@ spec:
       kind: Gateway
       name: lab
       namespace: istio-system
-      sectionName: https
+      sectionName: https-public
   hostnames:
-    - glance.lab.home
+    - glance.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
