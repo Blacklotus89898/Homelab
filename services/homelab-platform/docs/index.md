@@ -14,7 +14,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | budget | `26.12.0-alpine` + digest | yes | git + nightly copy on the media share | https://budget.lab.home |
 | burrow | commit-sha tag | yes | git | https://burrow.lab.home, http://192.168.0.108:30010 |
 | chat | `v1.167.0` + digest | yes | git (messages: no backup) | https://chat.blacklotus89898.ca:30020 |
-| grove | commit-sha tag | yes | git | https://grove.lab.home |
+| grove | commit-sha tag | yes | git + nightly copy on the media share | https://grove.lab.home |
 | koillection | `1.9.1` + digest | yes | git + nightly copy on the media share | https://collections.lab.home |
 | element | `v1.12.38` + digest | yes | git (keys: in each browser) | https://element.lab.home |
 | glance | `v0.8.8` tag | yes | git (Tasks and Wishlist boxes: in each browser) | https://glance.lab.home |
@@ -45,7 +45,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 Annotation truth lives on each catalog component (`homelab.io/image-pinned`,
 `homelab.io/has-slo`, `homelab.io/recovery`) - this table is the human-readable view.
 
-`Recovery: git` rebuilds the service, not its data: there are no backups (ADR 0003), except for budget and koillection.
+`Recovery: git` rebuilds the service, not its data: there are no backups (ADR 0003), except for budget, koillection and grove.
 
 ## Platform shape
 

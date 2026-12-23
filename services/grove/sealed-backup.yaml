@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: grove-backup
+  namespace: grove
+spec:
+  encryptedData:
+    password: AgCJPeK73QvGGEv3AWCA6xLSI61/2VAIzd62W7G5e3Np5BcqkLzYBumSBk/5t67E4tg80AyHI2NkYqMx7I5pwNJf3K3qnZibjfndQyfCgjnGfqWo6V4MpH9z1cfefo8/8pbvNoxiNtrGVloFPid94kbe4c9D2sSVKfdo4RQd7HUccOrZ1YQyM6ly5LhaQXbL8GTXRoBt+D9oEJuum8MNoZ5TwvTW78SQ/LsivxNS23cWvIEqJPfMYPAE6neuPn69aDZz6G9qjJevHSFqYjE10oBoKKrarS2N+K51YJiaqkCz9OwjwxxpIBftU5KgReLM/P2h9YFMmkrAOFQYls7XDKyYNA/1YZ6lY+adaTdn6vGhplxls6xrjiaBVuY+GUsscPrNkmkExr7F/sXkM1CIxcI1rzc24hRbESwzsQKKSUvW8jguzA1vKemB4q8g0x2dAUdfNj793X2BrS3SewqLf2LH/F5/4hC5aa2nBxr0zNNOMZhr2wzK+dfxv3CwNCOvbLTRX9BE1Z1tnwB6mP8DI30dez8bqre0tJo/LzfrXjyMJ0g1tFoji4/Yl51mhXnfdjAhsc4+OhNdsiWB919dXs31VnOKYVvHClByuv2AeODSgDjENWkXedXfjl+huTy9pu043JQYA9O/icTfmhQ10xQux7HdS5lDiWOd1uKgF6GdYycmBHUGo1rU8Nlzx04SzNiUilVJZKRuhZAxZTmu1at4IIY7112da0PDa1/5gGRvC9rcTvzTHkGG75sK
+  template:
+    metadata:
+      name: grove-backup
+      namespace: grove
