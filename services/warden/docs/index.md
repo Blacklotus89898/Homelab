@@ -15,7 +15,7 @@ Read-only SRE investigator (ADR 0011). Alertmanager routes warning/critical aler
 | Field | Value |
 |---|---|
 | Namespace | `warden` |
-| URL | https://warden.lab.home/map (routed: `/map`, `/services`, `/health`, and `/console` behind authentik; `/investigations` and `/metrics` stay in-cluster) |
+| URL | https://warden.lab.blacklotus89898.ca/map, trusted certificate (`warden.lab.home` redirects, but still serves `/map`, `/services` and `/health` for the probes) (routed: `/map`, `/services`, `/health`, and `/console` behind authentik; `/investigations` and `/metrics` stay in-cluster) |
 | Boundary | SA can get/list pods, logs, events, nodes, applications; no secrets, exec, delete or patch |
 
 ## Operations
@@ -35,7 +35,7 @@ kubectl logs -n warden deployment/warden -f
 
 ## Console (operator)
 
-`https://warden.lab.home/console` — sign in with authentik. Investigation
+`https://warden.lab.blacklotus89898.ca/console` — sign in with authentik. Investigation
 pages, "investigate now", and per namespace: what changed, blast radius,
 traffic. Every phone push on `warden` opens its investigation here.
 
@@ -44,7 +44,7 @@ To redo it (e.g. after losing authentik's database):
 
 1. Providers → Create → **Proxy Provider**: name `warden-console`,
    **Forward auth (single application)**, external host
-   `https://warden.lab.home`, **Intercept header authentication** on (lets a
+   `https://warden.lab.blacklotus89898.ca` (was `warden.lab.home` until 2026-12-23), **Intercept header authentication** on (lets a
    terminal client sign in with an app password; ADR 0011 amendment
    2026-11-25). Leave header auth off on every other provider.
 2. A **dedicated signing key**: System → Certificates → Generate

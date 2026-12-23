@@ -121,10 +121,10 @@ NodePorts (listed under Known issues) still work but are legacy; prefer the host
 | ntfy | https://ntfy.lab.home | push alerts; the phone app uses http://192.168.0.108:30310; topic `homelab-alerts`; reading needs the `phone` login |
 | uptime-kuma | https://uptime.lab.home | external prober |
 | OpenCost | https://opencost.lab.home | cost view; reads vmsingle as its Prometheus |
-| Warden | https://warden.lab.home | gateway only; `/` → `/map`. LAN-open: `/map`, `/services`, `/health`; `/console` behind authentik. `/investigations`, `/metrics` stay in-cluster |
+| Warden | https://warden.lab.blacklotus89898.ca (`warden.lab.home` redirects, open pages kept for probes) | gateway only; `/` → `/map`. LAN-open: `/map`, `/services`, `/health`; `/console` behind authentik. `/investigations`, `/metrics` stay in-cluster |
 | Tulip | https://tulip.lab.home | gateway only; `/` → `/charts`. Also `/scorecard`; `/approve/…` and `/killswitch` are the operator's (Tulip ADR 0002) |
 | Sprout | https://sprout.lab.home | language learning (Mandarin first) |
-| Grove | https://grove.lab.home | habits, health, finance; authentik login |
+| Grove | https://grove.lab.blacklotus89898.ca (`grove.lab.home` redirects) | habits, health, finance; authentik login |
 | mtl | https://mtl.lab.home | Montréal transit and events; no login |
 | Paste | https://paste.lab.home | snippets and files; authentik login, except `/raw/<id>` links |
 | Budget | https://budget.lab.home | expenses and wishlist (Actual Budget); signs in with authentik itself |

@@ -59,7 +59,7 @@ spec:
             - name: GROVE_NTFY_URL
               value: http://ntfy.monitoring.svc/grove
             - name: GROVE_PUBLIC_URL # opened by a tap on a notification
-              value: https://grove.lab.home/
+              value: https://grove.lab.blacklotus89898.ca/
             # Finance tab: Tulip's paper portfolios, read only. Address without a
             # path; Grove asks only for /charts.json and /us/charts.json.
             - name: GROVE_TULIP_URL

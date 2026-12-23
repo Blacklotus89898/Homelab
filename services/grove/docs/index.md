@@ -6,7 +6,7 @@ Daily habit tracker (Grove): today's checklist, streaks and history, installable
 |---|---|
 | Namespace | `grove` |
 | Image | `ghcr.io/blacklotus89898/grove:51af21f9e75b64bd6f5f3be25e691c66df36a56a` |
-| URL | https://grove.lab.home |
+| URL | https://grove.lab.blacklotus89898.ca (trusted certificate). The old `grove.lab.home` redirects there and still serves `/health` and `/api/glance/*` for in-cluster callers |
 | Health | `/health` |
 | Storage | 1Gi at `/data` (rollout: Recreate) |
 | Source | [Blacklotus89898/Grove](https://github.com/Blacklotus89898/Grove) |
@@ -183,7 +183,7 @@ docs say to leave off everywhere else, so `grove.lab.home` can't be added to it.
 
 1. Applications → Providers → Create → **Proxy Provider**: name and slug
    `grove`, **Forward auth (single application)**, external host
-   `https://grove.lab.home`. **Token validity (session duration): 30 days**
+   `https://grove.lab.blacklotus89898.ca` (was `grove.lab.home` until 2026-12-23). **Token validity (session duration): 30 days**
    (`days=30`), so the phone stays signed in. Leave **Intercept header
    authentication** off. Leave **Unauthenticated Paths** empty: on a
    matching path authentik allows the request without setting
@@ -200,7 +200,7 @@ docs say to leave off everywhere else, so `grove.lab.home` can't be added to it.
    https://auth.lab.home/application/o/grove/jwks/` lists one RS256 key.
 
 **Checks:** `curl -sk https://grove.lab.home/health` returns `{"ok":true}`;
-`https://grove.lab.home` in a browser redirects to `auth.lab.home` and lands
+`https://grove.lab.blacklotus89898.ca` in a browser redirects to `auth.lab.home` and lands
 on Today after sign-in; without a session,
 `curl -sk -o /dev/null -w '%{http_code}' https://grove.lab.home/api/today` is
 a redirect (302), never 200, and stays a redirect with a forged

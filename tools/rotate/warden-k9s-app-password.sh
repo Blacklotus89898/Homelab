@@ -26,12 +26,9 @@ print('KEY=' + token.key)" 2>/dev/null | tr -d '\r' | sed -n 's/^KEY=//p')
   [ -n "$secret" ] || die "authentik gave no app password."
   mkdir -p "$(dirname "$file")"
   (umask 077; printf '%s:%s\n' "$user" "$secret" >"$file")
-  ca=$(mktemp)
-  kubectl -n cert-manager get secret lab-root-ca -o jsonpath='{.data.ca\.crt}' | base64 -d >"$ca"
-  # --ssl-no-revoke: Windows curl asks if the certificate was revoked; the lab CA can't tell.
+  # A Let's Encrypt certificate: the system trust store is enough, no lab CA.
   answer=$(printf 'user = "%s:%s"\n' "$user" "$secret" |
-    curl -sS -m 30 -K - --ssl-no-revoke --cacert "$ca" https://warden.lab.home/console/api/whoami) || true
-  rm -f "$ca"
+    curl -sS -m 30 -K - https://warden.lab.blacklotus89898.ca/console/api/whoami) || true
   grep -q '"user"' <<<"$answer" || die "the app password is saved in $file, but Warden refused it."
   echo "Saved in $file. Warden accepts it: $answer"
 fi

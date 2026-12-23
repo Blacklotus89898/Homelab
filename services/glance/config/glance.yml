@@ -148,7 +148,7 @@ pages:
           # The progress bar and colored dots mirror the Grove app's Today page.
           - type: custom-api
             title: Grove · today
-            title-url: https://grove.lab.home
+            title-url: https://grove.lab.blacklotus89898.ca
             cache: 1m
             url: https://grove.lab.home/api/glance/today
             headers:
@@ -162,7 +162,7 @@ pages:
               <div style="height:4px;border-radius:2px;background:var(--color-separator);margin-top:10px"><div style="height:4px;border-radius:2px;width:{{ printf "%.0f" $pct }}%;background:var(--color-primary)"></div></div>
               <ul class="list list-gap-2 collapsible-container margin-top-10" data-collapse-after="6">
               {{ range .JSON.Array "habits" }}{{ if not (.Bool "done") }}
-                <li><a class="flex items-center gap-10" href="https://grove.lab.home/?check={{ .Int "id" }}" title="Check in Grove"><span style="width:10px;height:10px;border-radius:50%;background:{{ .String "color" }};flex-shrink:0"></span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
+                <li><a class="flex items-center gap-10" href="https://grove.lab.blacklotus89898.ca/?check={{ .Int "id" }}" title="Check in Grove"><span style="width:10px;height:10px;border-radius:50%;background:{{ .String "color" }};flex-shrink:0"></span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
               {{ end }}{{ end }}
               </ul>
 
@@ -193,14 +193,14 @@ pages:
                 check-url: https://tulip.lab.home/health
                 icon: si:tradingview
               - title: Warden
-                url: https://warden.lab.home/ # → /map
+                url: https://warden.lab.blacklotus89898.ca/ # → /map
                 check-url: https://warden.lab.home/health
                 icon: si:datadog
               - title: Sprout
                 url: https://sprout.lab.home/health
                 icon: si:duolingo
               - title: Grove
-                url: https://grove.lab.home/
+                url: https://grove.lab.blacklotus89898.ca/
                 check-url: https://grove.lab.home/health
                 icon: si:treehouse
               - title: mtl
@@ -318,7 +318,7 @@ pages:
                 color: 140 60 55
                 links:
                   - title: Grove
-                    url: https://grove.lab.home/
+                    url: https://grove.lab.blacklotus89898.ca/
                   - title: Paste
                     url: https://paste.lab.home/
                   - title: Budget
@@ -353,7 +353,7 @@ pages:
                   - title: Tulip charts
                     url: https://tulip.lab.home/charts
                   - title: Warden status map
-                    url: https://warden.lab.home/map
+                    url: https://warden.lab.blacklotus89898.ca/map
                   - title: Sprout
                     url: https://sprout.lab.home/
                   - title: Authentik
@@ -450,7 +450,7 @@ pages:
         widgets:
           - type: custom-api
             title: Today
-            title-url: https://grove.lab.home
+            title-url: https://grove.lab.blacklotus89898.ca
             cache: 1m
             url: https://grove.lab.home/api/glance/today
             headers:
@@ -467,7 +467,7 @@ pages:
                 {{ if .Bool "done" }}
                 <li class="flex items-center gap-10"><span style="width:10px;height:10px;border-radius:50%;background:{{ .String "color" }};flex-shrink:0;opacity:0.4"></span><span class="color-subdue">{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></li>
                 {{ else }}
-                <li><a class="flex items-center gap-10" href="https://grove.lab.home/?check={{ .Int "id" }}" title="Check in Grove"><span style="width:10px;height:10px;border-radius:50%;background:{{ .String "color" }};flex-shrink:0"></span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
+                <li><a class="flex items-center gap-10" href="https://grove.lab.blacklotus89898.ca/?check={{ .Int "id" }}" title="Check in Grove"><span style="width:10px;height:10px;border-radius:50%;background:{{ .String "color" }};flex-shrink:0"></span><span>{{ .String "name" }}</span><span class="size-h6 color-subdue" style="margin-left:auto">{{ .String "category" }}</span></a></li>
                 {{ end }}
               {{ end }}
               </ul>
@@ -480,7 +480,7 @@ pages:
           # corners so it reads as a deliberate dark card on the page.
           - type: custom-api
             title: Life tree
-            title-url: https://grove.lab.home
+            title-url: https://grove.lab.blacklotus89898.ca
             cache: 15m
             url: https://grove.lab.home/api/glance/week
             headers:
@@ -492,7 +492,7 @@ pages:
         widgets:
           - type: custom-api
             title: This week
-            title-url: https://grove.lab.home
+            title-url: https://grove.lab.blacklotus89898.ca
             cache: 15m
             url: https://grove.lab.home/api/glance/week
             headers:

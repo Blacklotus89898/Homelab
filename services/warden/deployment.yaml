@@ -70,7 +70,7 @@ spec:
             # Console (behind authentik at the gateway): pushes link to their
             # investigation here; the user header comes from authentik.
             - name: WARDEN_PUBLIC_URL
-              value: https://warden.lab.home
+              value: https://warden.lab.blacklotus89898.ca
             # ntfy buttons + daily summary (Warden e240f78): the digest's Grafana
             # button, and one low-priority summary push a day at 08:00 Toronto.
             - name: WARDEN_GRAFANA_URL
