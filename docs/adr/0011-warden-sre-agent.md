@@ -191,3 +191,35 @@ through the Kubernetes API, so the boundary is unchanged. The calendar is at
 `CredentialDueSoon`, which goes to ntfy once a day from 14 days before a due
 date and is excluded from Warden's own investigations. `TLSCertExpiringSoon`
 (blackbox) covers certificates.
+
+## Amendment — 2026-12-23: change timeline and rule checks
+
+The evidence page shows pods, events and Argo CD state, but not what changed
+recently or which objects are plainly broken. So each namespace investigation
+now adds a "What changed (last 24h)" list (rollouts with the image change,
+Argo CD syncs, Jobs) and five fixed-rule findings (a Service with no ready
+endpoints, a PVC Pending over 5 minutes, a Deployment with nothing available or
+a stalled rollout, a StatefulSet not ready, a failed Job). There is no model, no
+scoring, and no "likely cause": each finding names the rule that produced it,
+and the operator still writes the diagnosis.
+
+- **Boundary change (§2): seven namespace-scoped list paths**, pinned by
+  `boundary_test.go`:
+  `/api/v1/namespaces/{ns}/services`, `/api/v1/namespaces/{ns}/endpoints`,
+  `/api/v1/namespaces/{ns}/persistentvolumeclaims`,
+  `/apis/apps/v1/namespaces/{ns}/deployments`,
+  `/apis/apps/v1/namespaces/{ns}/replicasets`,
+  `/apis/apps/v1/namespaces/{ns}/statefulsets`,
+  `/apis/batch/v1/namespaces/{ns}/jobs`. Still refused: single objects,
+  sub-resources (`scale`, `status`, `proxy`), cluster-wide lists, Secrets,
+  ConfigMaps, and every write. RBAC (`warden-read`) is unchanged; it already
+  granted these.
+- **Pod templates carry `env` values.** Warden decodes only the fields it uses
+  (container names and images, replica counts, conditions, owners, creation
+  time, and the `deployment.kubernetes.io/revision` annotation; every other
+  annotation is dropped while decoding). A test plants a fake secret in a
+  Deployment's env and last-applied annotation and checks it never reaches the
+  bundle or the ntfy digest.
+- **Cost:** up to seven more GETs per namespace alert, under the existing
+  per-collector timeout. Endpoints is deprecated in favour of EndpointSlices;
+  moving is a later change (it needs an RBAC line).
