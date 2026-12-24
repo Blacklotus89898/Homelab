@@ -35,9 +35,9 @@ alerts. It is built in phases, and each phase ships on its own:
 | 1a | Alert → deterministic evidence bundle → journal + ntfy digest (no model) | live 2026-10-28 (Warden f601223) |
 | 1b | Model summary over the bundle (Messages-API tool loop, configurable base URL/model) | **on hold** (2026-11-24, see amendment) |
 | 2 | Eval set: replay journaled bundles and past KB incidents, score diagnoses | |
-| 3 | Fix proposals as **pull requests** (operator merges; GitOps rule intact) | |
+| 3 | Fix proposals as **pull requests** (operator merges; GitOps rule intact) | building (2026-12-23, see amendment) |
 | 4 | Fixed catalogue of live actions behind single-use human approval (Tulip pattern) | |
-| 5 | Narrow self-approval for proven, reversible actions only | |
+| 5 | Narrow self-approval for proven, reversible actions only | git-based form with phase 3: pre-approved rules (2026-12-23, see amendment) |
 
 The boundary (phase 1). Each point must stay checkable in the repo:
 1. **Read-only identity.** SA `warden/warden` is bound to ClusterRole
@@ -223,3 +223,43 @@ and the operator still writes the diagnosis.
 - **Cost:** up to seven more GETs per namespace alert, under the existing
   per-collector timeout. Endpoints is deprecated in favour of EndpointSlices;
   moving is a later change (it needs an RBAC line).
+
+## Amendment — 2026-12-23 (2): fix proposals as pull requests
+
+Phase 3 starts, with a git-based form of phase 5. When an investigation's facts
+match one of two fixed rules, Warden opens a one-file pull request in this repo
+with the fix. A person merges it, and Argo CD applies it like any other change.
+There is still no model, no scoring and no "likely cause": the PR names its rule
+and the facts it matched. Design: Warden
+`docs/superpowers/specs/2026-12-23-fix-proposals-design.md`.
+
+- **Two fix kinds.** `raise-memory`: a container was OOM-killed and has a
+  container memory limit; the PR raises that limit to 1.5x, rounded up to 64Mi,
+  never above a ceiling (default 2Gi). `revert-image`: a Deployment's pods are
+  failing after exactly one image-changing rollout in the last 24h, which came
+  before the alert; the PR sets the image back to the previous revision's.
+- **The cluster boundary is unchanged.** SA `warden/warden`, ClusterRole
+  `warden-read` and the Kubernetes catalogue in `boundary_test.go` stay as they
+  are. The only new decoded field is a pod's `ownerReferences` (to find its
+  Deployment or StatefulSet). Warden still never writes to the cluster.
+- **One new outbound destination:** the GitHub REST API for this repo only,
+  with a fine-grained token (Contents read/write and Pull requests read/write on
+  this repo, nothing else), read from a mounted Secret. The client's calls
+  (read tree and files, create a branch, commit one file, open a PR, label,
+  comment, read a PR) are pinned by a second test in `boundary_test.go`. Warden
+  never merges, never calls GraphQL, never changes settings and never pushes to
+  `main`.
+- **Pre-approved rules live in git:** `services/warden/fix-rules.yaml`. Merging a
+  rule is the advance approval. A matching PR gets the `warden:pre-approved`
+  label; the `warden-preapproved` workflow in this repo re-checks it on its own
+  (one file, only an image or a memory limit changed, the rule allows the kind
+  and namespace, within the ceiling) and only then turns on auto-merge, which
+  waits for the required checks. A failed check removes the label.
+- **Safety rules:** one open Warden PR per kind, namespace and workload; a
+  closed, unmerged PR blocks the same fix for 7 days; a pre-approved fix runs at
+  most once per workload per 24h, and if the alert comes back the next fix needs
+  a person; at most 5 PRs a day. `WARDEN_ENABLED=false` still means journal
+  only; `WARDEN_FIX_ENABLED` defaults to false; `enabled: false` in the rules
+  file stops all pre-approval.
+- **Reopen if** a fix needs a cluster write, a GraphQL call, another repo, or a
+  fix kind beyond these two.
