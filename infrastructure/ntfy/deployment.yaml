@@ -19,7 +19,7 @@ spec:
         # config-roll: subPath configmap mounts don't hot-reload — bump this to
         # force a pod recreate through ArgoCD when server.yml changes.
         # 2026-12-17: login needed to read topics
-        homelab.io/config-version: "2026-12-24-desktop"
+        homelab.io/config-version: "2026-12-24-https"
     spec:
       containers:
         - name: ntfy

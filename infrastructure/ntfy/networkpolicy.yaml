@@ -1,0 +1,44 @@
+# Only known senders and the gateway may reach ntfy (2026-12-24 assessment, W3,
+# step 2). In the cluster, publishers post without a token (configmap.yaml), so
+# this list is what stops any other pod from sending a fake alert. Through the
+# gateway, a post needs a token (ntfy-write-needs-token, platform/gateways/authz.yaml).
+# The list is the publishers in the repo (grep ntfy.monitoring.svc), checked
+# against a week of ztunnel connection metrics (destination_workload="ntfy").
+# A NEW PUBLISHER NAMESPACE MUST BE ADDED HERE, or its pushes are dropped.
+#
+# Port 15008: ntfy is in the ambient mesh, so a meshed caller (the gateway,
+# monitoring) arrives over HBONE on 15008; a caller outside the mesh arrives
+# on 80. Kubelet probes come from the pod's own node, which kube-router always
+# accepts (see services/grove/networkpolicy.yaml). The node IPs are for
+# host-network senders (lan-watch), on whichever node ntfy lands.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ntfy-known-senders
+  namespace: monitoring
+spec:
+  podSelector:
+    matchLabels:
+      app: ntfy
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: istio-system}}
+          podSelector: {matchLabels: {istio: gateway}} # the phone, Glance, cred-expiry-notify
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}} # Alertmanager, Uptime Kuma
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: argocd}} # notifications
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: default}} # authentik login alerts, signing keys
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}} # kube-bench
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: heartbeat}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: dns-watch}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: login-watch}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: opencanary}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: grove}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: petal}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: tulip}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: warden}}
+        - ipBlock: {cidr: 192.168.0.108/32} # k3s-worker-01 (lan-watch runs here, hostNetwork)
+        - ipBlock: {cidr: 192.168.0.112/32} # debian
+      ports:
+        - {protocol: TCP, port: 80}
+        - {protocol: TCP, port: 15008}

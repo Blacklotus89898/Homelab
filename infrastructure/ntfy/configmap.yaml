@@ -14,8 +14,8 @@ data:
     # except through the gateway: there a post needs a token (ntfy-write-needs-token
     # in platform/gateways/authz.yaml). The only gateway publisher is the desktop's
     # cred-expiry-notify.ps1, as user "desktop" (token in ~/.ntfy-cred-token).
-    # Next (#232 follow-up): the phone leaves NodePort 30310, then only known
-    # in-cluster sources may reach ntfy at all.
+    # In the cluster, only known senders reach ntfy at all (networkpolicy.yaml);
+    # NodePort 30310 is closed.
     # A NEW TOPIC MUST BE ADDED HERE, or its messages are refused.
     # auth-file is on the disposable cache volume: users and rules below are
     # created again from config at every start.
@@ -32,7 +32,7 @@ data:
       - "everyone:petal:wo"
       - "everyone:tulip-approvals:wo"
       - "everyone:security:wo"
-    base-url: "http://192.168.0.108:30310"
+    base-url: "https://ntfy.lab.blacklotus89898.ca" # the phone app's server; iOS push matches on it
     # 2026-10-21: iOS push. iOS forbids background sockets, so the ntfy iOS app is
     # woken by APNs — which only works if this server forwards published messages
     # through ntfy.sh's APNs bridge. Without this line, iPhone receives nothing

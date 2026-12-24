@@ -135,7 +135,7 @@ spec:
             - /etc/petal-secrets
             # Run notifications (Petal ADR 0008): every failed run, plus the
             # outputs of pipelines listed in notify_success (repos-configmap).
-            # Subscribe on a phone: topic "petal" on http://192.168.0.108:30310.
+            # Subscribe on a phone: topic "petal" on https://ntfy.lab.blacklotus89898.ca.
             - -ntfy-url
             - http://ntfy.monitoring.svc
             - -ntfy-topic
