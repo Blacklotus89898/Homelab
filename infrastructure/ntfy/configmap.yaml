@@ -10,7 +10,12 @@ data:
     # env NTFY_AUTH_USERS). Sending to the topics below stays open on purpose: the
     # publishers (Alertmanager, ArgoCD, Warden, Grove, Petal, Tulip, Uptime Kuma,
     # the CronJobs) send no token, and a 403 here would also hide the alert about it.
-    # So someone on the LAN can't read alerts any more, but can still send a fake one.
+    # So someone on the LAN can't read alerts any more, but can still send a fake one,
+    # except through the gateway: there a post needs a token (ntfy-write-needs-token
+    # in platform/gateways/authz.yaml). The only gateway publisher is the desktop's
+    # cred-expiry-notify.ps1, as user "desktop" (token in ~/.ntfy-cred-token).
+    # Next (#232 follow-up): the phone leaves NodePort 30310, then only known
+    # in-cluster sources may reach ntfy at all.
     # A NEW TOPIC MUST BE ADDED HERE, or its messages are refused.
     # auth-file is on the disposable cache volume: users and rules below are
     # created again from config at every start.
@@ -20,6 +25,7 @@ data:
       - "phone:*:ro"
       - "glance:security:ro" # its page has no login: it shows titles only
       - "glance:homelab-alerts:ro"
+      - "desktop:homelab-alerts:wo"
       - "everyone:homelab-alerts:wo"
       - "everyone:warden:wo"
       - "everyone:grove:wo"

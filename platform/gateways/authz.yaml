@@ -161,3 +161,38 @@ spec:
             hosts: ["glance.lab.blacklotus89898.ca", "glance.lab.blacklotus89898.ca:*"]
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/api/healthz"]
+---
+# Posting to ntfy through the gateway needs a token (2026-12-24 assessment, W3).
+# In the cluster, publishers post to ntfy.monitoring.svc without one (see
+# infrastructure/ntfy/configmap.yaml); the only publisher that comes through the
+# gateway is the desktop's cred-expiry-notify.ps1, which sends its token. ntfy
+# checks the token itself: this rule only refuses a write that has none. ntfy
+# also publishes on GET to <topic>/publish, /send and /trigger, so those paths
+# count as writes. Reading (the phone, Glance) is unchanged.
+# The gateway has HTTP(S) listeners only, so Istio's "denies all TCP" warning
+# for HTTP-only DENY rules does not apply. Adding a TCP listener means adding ports here.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: ntfy-write-needs-token
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      istio: gateway
+  action: DENY
+  rules:
+    - to:
+        - operation:
+            hosts: ["ntfy.lab.home", "ntfy.lab.home:*", "ntfy.lab.blacklotus89898.ca", "ntfy.lab.blacklotus89898.ca:*"]
+            methods: ["POST", "PUT", "PATCH"]
+      when:
+        - key: request.headers[authorization]
+          notValues: ["*"] # the header is missing
+    - to:
+        - operation:
+            hosts: ["ntfy.lab.home", "ntfy.lab.home:*", "ntfy.lab.blacklotus89898.ca", "ntfy.lab.blacklotus89898.ca:*"]
+            paths: ["*/publish", "*/send", "*/trigger"]
+      when:
+        - key: request.headers[authorization]
+          notValues: ["*"]
