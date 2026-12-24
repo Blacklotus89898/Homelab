@@ -7,7 +7,7 @@ Self-hosted audiobook and podcast server.
 | Check | Status | Notes |
 |---|---|---|
 | Image pinned | yes | Digest-only pin (running image predates all current version tags); Renovate will PR the versioned upgrade (`services/audiobookshelf/deployment.yaml`) |
-| SLO | no | Application Suspended by design - media server, no probe |
+| SLO | no | Media server, no probe |
 | Recovery | git | Manifests in `services/audiobookshelf/`, Application `audiobookshelf`; media PVC = accepted loss |
 
 ## Overview
@@ -20,9 +20,11 @@ Self-hosted audiobook and podcast server.
 
 ## Operations
 
-The live Deployment is **paused** (that is why ArgoCD shows `Suspended`), so a restart
-or a new image does nothing until `kubectl rollout resume`. The running pod still has
-the older `:latest` spec, not the digest in git.
+The Deployment was paused live from 2026-07 to 2026-12 (ArgoCD showed `Suspended`).
+Git now sets `paused: false`, so a live `kubectl rollout pause` is drift that ArgoCD
+reverts. The pod is pinned to `k3s-worker-01`, where its `config` and `metadata`
+hostPaths live (`/opt/audiobookshelf/`). Those two folders are not backed up (about
+1 MB: library database and covers); the media on the share can be rescanned.
 
 ### Restart
 
