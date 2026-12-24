@@ -52,6 +52,16 @@ spec:
               value: "true"
             - name: WARDEN_DAILY_CAP
               value: "40"
+            # Fix PRs (ADR 0011 amendment 2026-12-23 (2)): Warden opens a PR in
+            # this repo; a person merges it, or services/warden/fix-rules.yaml
+            # pre-approves it. Without the warden-github Secret Warden logs
+            # "fix PRs off" and keeps the proposals on the evidence page.
+            - name: WARDEN_FIX_ENABLED
+              value: "true"
+            - name: WARDEN_FIX_REPO
+              value: Blacklotus89898/Homelab
+            - name: WARDEN_FIX_TOKEN_FILE
+              value: /var/run/warden-github/token
             - name: WARDEN_NTFY_URL
               value: http://ntfy.monitoring.svc
             - name: WARDEN_NTFY_TOPIC
@@ -134,6 +144,9 @@ spec:
             - name: credentials
               mountPath: /etc/warden
               readOnly: true
+            - name: github
+              mountPath: /var/run/warden-github
+              readOnly: true
         - name: kb-davinci
           image: registry.k8s.io/git-sync/git-sync:v4.1.0
           args:
@@ -189,6 +202,17 @@ spec:
             - name: tmp
               mountPath: /tmp
       volumes:
+        # Fine-grained token for this repo only (Contents + Pull requests
+        # read/write), created by the owner: optional, so the pod starts
+        # without it.
+        - name: github
+          secret:
+            secretName: warden-github
+            optional: true
+            defaultMode: 0440
+            items:
+              - key: token
+                path: token
         - name: credentials
           configMap:
             name: warden-credentials

@@ -1,0 +1,75 @@
+# Auto-merge for Warden's pre-approved fix PRs (Homelab ADR 0011 amendment
+# 2026-12-23 (2)). Warden never merges: this job re-checks the PR on its own,
+# against the rules file on main, and only then turns on auto-merge, which
+# waits for the required checks. Anything else removes the label and says why.
+name: warden-preapproved
+
+on:
+  pull_request:
+    types: [opened, labeled, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: warden-preapproved-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'warden:pre-approved') &&
+      startsWith(github.head_ref, 'warden/') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      # The Warden commit whose fix rules this repo trusts; bump with the image.
+      FIXCHECK: github.com/Blacklotus89898/Warden/cmd/warden-fixcheck@WARDEN_SHA
+    steps:
+      # A new commit must be re-checked before it can merge.
+      - name: Hold auto-merge
+        run: gh pr merge --disable-auto "$PR" --repo "$GITHUB_REPOSITORY" || true
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: Re-check the diff
+        id: check
+        run: |
+          set -euo pipefail
+          refuse() { echo "verdict=refused: $1" >> "$GITHUB_OUTPUT"; exit 0; }
+          git fetch -q origin main
+          base=$(git merge-base origin/main "$HEAD_SHA")
+          mapfile -t files < <(git diff --name-only "$base" "$HEAD_SHA")
+          [ "${#files[@]}" -eq 1 ] || refuse "the PR changes ${#files[@]} files, not one"
+          path=${files[0]}
+          case "$path" in services/*.yaml|services/*.yml) ;; *) refuse "path $path is not a manifest under services/";; esac
+          [ "$path" != services/warden/fix-rules.yaml ] || refuse "a fix may not change the rules file"
+          git show "origin/main:$path" > "$RUNNER_TEMP/base.yaml" || refuse "$path is not on main"
+          git show "$HEAD_SHA:$path" > "$RUNNER_TEMP/head.yaml"
+          git show origin/main:services/warden/fix-rules.yaml > "$RUNNER_TEMP/rules.yaml" || refuse "no rules file on main"
+          if out=$(go run "$FIXCHECK" -rules "$RUNNER_TEMP/rules.yaml" -path "$path" \
+              -base "$RUNNER_TEMP/base.yaml" -head "$RUNNER_TEMP/head.yaml" 2>&1); then
+            echo "verdict=$out" >> "$GITHUB_OUTPUT"
+          else
+            refuse "$(printf '%s' "$out" | tail -n1 | sed 's/^refused: //')"
+          fi
+      - name: Turn on auto-merge
+        if: startsWith(steps.check.outputs.verdict, 'ok:')
+        run: gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR" --repo "$GITHUB_REPOSITORY"
+      - name: Refuse
+        if: ${{ always() && !startsWith(steps.check.outputs.verdict, 'ok:') }}
+        env:
+          VERDICT: ${{ steps.check.outputs.verdict }}
+        run: |
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label warden:pre-approved
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Not auto-merged: ${VERDICT:-the check did not run}. A person decides."

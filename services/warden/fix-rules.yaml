@@ -1,0 +1,16 @@
+# Pre-approved fixes for Warden (Homelab ADR 0011 amendment 2026-12-23 (2)).
+#
+# Warden opens a pull request for every fix it proposes; a person merges it.
+# A rule here pre-approves one fix kind in some namespaces: the PR gets the
+# warden:pre-approved label, .github/workflows/warden-preapproved.yaml
+# re-checks the diff with warden-fixcheck and turns on auto-merge, which still
+# waits for the required checks. Add rules by PR, one at a time.
+#
+#   rules:
+#     - fix: raise-memory        # or revert-image
+#       namespaces: [linkding]
+#       ceiling: 1Gi             # raise-memory only: above this, a person merges
+#
+# enabled: false stops every pre-approval at once (PRs still open).
+enabled: true
+rules: []
