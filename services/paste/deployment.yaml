@@ -36,7 +36,7 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - -dir=/data
-            - -url=https://paste.lab.home
+            - -url=https://paste.lab.blacklotus89898.ca # links it prints (Homelab #232)
             - -max-paste=256 # MB, text and files of one paste together
             - -max-total=4096 # MB, all pastes: what protects the worker's disk
           ports:

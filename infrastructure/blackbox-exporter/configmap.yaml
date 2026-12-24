@@ -25,3 +25,12 @@ data:
           fail_if_not_ssl: true
           tls_config:
             ca_file: /etc/lab-ca/ca.crt
+      https_public:
+        # *.lab.blacklotus89898.ca (Homelab #232): a Let's Encrypt chain, checked
+        # against the system roots, so no lab CA. Pods resolve these names via
+        # CoreDNS -> Pi-hole -> the gateway.
+        prober: http
+        http:
+          preferred_ip_protocol: ip4
+          follow_redirects: true
+          fail_if_not_ssl: true

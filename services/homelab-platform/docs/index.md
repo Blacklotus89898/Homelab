@@ -15,7 +15,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | burrow | commit-sha tag | yes | git | https://burrow.lab.home, http://192.168.0.108:30010 |
 | chat | `v1.167.0` + digest | yes | git + nightly copy on the media share | https://chat.blacklotus89898.ca:30020 |
 | grove | commit-sha tag | yes | git + nightly copy on the media share | https://grove.lab.blacklotus89898.ca |
-| koillection | `1.9.1` + digest | yes | git + nightly copy on the media share | https://collections.lab.home |
+| koillection | `1.9.1` + digest | yes | git + nightly copy on the media share | https://collections.lab.blacklotus89898.ca |
 | element | `v1.12.38` + digest | yes | git (keys: in each browser) | https://element.lab.home |
 | glance | `v0.8.8` tag | yes | git (Tasks and Wishlist boxes: in each browser) | https://glance.lab.blacklotus89898.ca |
 | heartbeat | `alpine/git:2.54.0` | n/a (is the dead-man switch) | git | - |
@@ -34,9 +34,9 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | opencost | chart `2.5.32` | yes | git | https://opencost.lab.home |
 | openobserve | `v0.14.6` | no | git | :30500 |
 | paperless | no (deprecated) | no | git (PVs = accepted loss) | - |
-| paste | commit-sha tag | yes | git | https://paste.lab.home |
+| paste | commit-sha tag | yes | git | https://paste.lab.blacklotus89898.ca |
 | petal | commit-sha tag | yes | git | :30990 |
-| romm | `5.5.2` + digest | yes | git + nightly copy of the saves on the media share | https://games.lab.home |
+| romm | `5.5.2` + digest | yes | git + nightly copy of the saves on the media share | https://games.lab.blacklotus89898.ca |
 | sprout | commit-sha tag | yes | git | https://sprout.lab.home |
 | tulip | commit-sha tag | yes | git | https://tulip.lab.home |
 | uptime-kuma | `2.1.2` | yes | git | https://uptime.lab.home |

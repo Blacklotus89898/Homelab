@@ -1,7 +1,7 @@
 # koillection
 
 A catalogue of favourites, such as movies, music, restaurants and places to visit:
-<https://collections.lab.home>, on the home network or over WireGuard only. It is
+<https://collections.lab.blacklotus89898.ca>, on the home network or over WireGuard only. It is
 [Koillection](https://github.com/koillection/koillection/wiki) with a Postgres database.
 
 ## Use it
@@ -40,7 +40,7 @@ Do steps 1 to 4 **before** the first deploy.
 
 1. authentik → Applications → Providers → Create → **Proxy Provider**: name `koillection`,
    authorization flow *implicit consent*, **Forward auth (single application)**, external host
-   `https://collections.lab.home`, token validity `days=30`. Leave **Unauthenticated Paths** empty.
+   `https://collections.lab.blacklotus89898.ca`, token validity `days=30`. Leave **Unauthenticated Paths** empty.
 2. Applications → Create: name and slug `koillection`, provider `koillection`. Bindings: your user only.
 3. Outposts → **authentik Embedded Outpost** → edit → add `koillection`, keep the others selected.
 4. Media share: create the folder `koillection-backup`. Save the content of

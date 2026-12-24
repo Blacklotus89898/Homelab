@@ -4,7 +4,7 @@ metadata:
   name: koillection
   description: "Catalogue of favourites: movies, music, restaurants, places (Koillection)"
   links:
-    - url: https://collections.lab.home
+    - url: https://collections.lab.blacklotus89898.ca
       title: Koillection
     - url: https://github.com/koillection/koillection/wiki
       title: Koillection wiki
