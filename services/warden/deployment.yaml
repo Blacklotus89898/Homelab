@@ -81,7 +81,7 @@ spec:
             # namespace nor an ArgoCD app name. Keep in step with
             # platform/gateways/routes.yaml when a route's name differs.
             - name: WARDEN_MAP_HOSTS
-              value: grafana=monitoring,auth=default
+              value: grafana=monitoring,auth=default,uptime=monitoring,games=romm,collections=koillection
             # /services: Uptime Kuma public status page (no credentials; ADR 0011
             # amendment 2026-11-24) and the monitors whose names resolve to no
             # namespace on their own. ';'-separated: monitor names may hold commas.
