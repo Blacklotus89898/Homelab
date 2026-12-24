@@ -80,7 +80,7 @@ spec:
   rules:
     - to:
         - operation:
-            hosts: ["paste.lab.home", "paste.lab.home:*"]
+            hosts: ["paste.lab.home", "paste.lab.home:*", "paste.lab.blacklotus89898.ca", "paste.lab.blacklotus89898.ca:*"] # both during the move (#232)
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/raw/*", "/health", "/metrics"]
 ---
@@ -106,7 +106,7 @@ spec:
   rules:
     - to:
         - operation:
-            hosts: ["games.lab.home", "games.lab.home:*"]
+            hosts: ["games.lab.home", "games.lab.home:*", "games.lab.blacklotus89898.ca", "games.lab.blacklotus89898.ca:*"] # both during the move (#232)
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/apple-touch-icon.png"]
 ---
@@ -131,7 +131,7 @@ spec:
   rules:
     - to:
         - operation:
-            hosts: ["collections.lab.home", "collections.lab.home:*"]
+            hosts: ["collections.lab.home", "collections.lab.home:*", "collections.lab.blacklotus89898.ca", "collections.lab.blacklotus89898.ca:*"] # both during the move (#232)
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/robots.txt"]
 ---
