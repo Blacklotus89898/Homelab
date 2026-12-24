@@ -76,6 +76,9 @@ kubectl -n koillection exec -i deploy/koillection-db -- \
   pg_restore -U koillection -d koillection --clean --if-exists --exit-on-error < restore/database/koillection.dump
 ```
 
+**Restore tested** 2026-12-24 in a throwaway pod (the dump lists 29 tables cleanly; uploads match live). To repeat it without touching live data:
+[restore test runbook](https://github.com/Blacklotus89898/Homelab/blob/main/docs/runbooks/restore-test.md).
+
 ## Operations
 
 ```bash

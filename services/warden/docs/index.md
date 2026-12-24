@@ -66,6 +66,9 @@ kubectl -n warden logs job/backup-now --all-containers
 Restore (Warden stopped, so nothing writes meanwhile): `restic restore latest --host warden
 --target <dir>` with the password, then put `warden.db` back on `warden-data` and start Warden.
 
+**Restore tested** 2026-12-24 in a throwaway pod (`warden -snapshot` on the copy: integrity ok, 1,709 events). To repeat it without touching live data:
+[restore test runbook](https://github.com/Blacklotus89898/Homelab/blob/main/docs/runbooks/restore-test.md).
+
 ## Console (operator)
 
 `https://warden.lab.blacklotus89898.ca/console` — sign in with authentik. Investigation
