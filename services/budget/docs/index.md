@@ -60,6 +60,9 @@ docker run --rm -it -v <share>/budget-backup:/backup -v "$PWD/restore:/out" \
 The result has `server-files` and `user-files`, the two folders of the `budget-data` volume. To put
 them back, stop the app through git (`replicas: 0`), copy them into the volume as user 1001, and start it again.
 
+**Restore tested** 2026-12-24 in a throwaway pod (both sqlite files pass `integrity_check`; same budget file and users as live). To repeat it without touching live data:
+[restore test runbook](https://github.com/Blacklotus89898/Homelab/blob/main/docs/runbooks/restore-test.md).
+
 ## Operations
 
 ```bash
