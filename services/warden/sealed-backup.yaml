@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: warden-backup
+  namespace: warden
+spec:
+  encryptedData:
+    password: AgCNLUwHG17QuFepfkbB2K95w9+bOMhYY8KhHrT81UUNEnHvJ8e/eBxBWSQyo4Dqa8zQkjnHAxxs962F4mtCsR5z8UK6oK6b9+C5Rk+ZePwiNa+jWOYH/+Banc3H++pSC+6o0lKqKyH9w/fQJT3aTGRAT94kMgLrhSif4PvRgPHSgbEXzfaUwWjXV/ghONtH03QsGAzPqc/AjRdUKcuLwYbhQu+RwBz2ZhD/xkGWNj/Of7nsBPGTNiiV6vYSK10fpPSQFAzUJQJ1WJAvnTm4ZcMLbpuRiMDtezQYkeq7z3g0NebPTMQnbQjsxVV240FMr6KXO2k1oAG00ZlykNJyr5ZPKGDpYAsjTGl0dxcPRbLZf8Lfxm9ZEWkD1JNK8uLBI+f4zld+v+Zc+JeH3K3Tysu359UId5d1Xvs3nGvAC25Bd/m6wJLCxNYQ5NlVfUuDChYGTJYylXQZLJ/UNT368/1K1XGDJfdPn0y2cSn+GBHg0AQ4MP//V98VZ4t8/ZFJ0iWwDFs5HWgJ+h8G0rxrufZMA0s6lCV8LOWLgF/9oyIOK727UQx/Z0xxPuqk2E2+4EYC2OLuxRWFHcQVQq44sNE31vICpWAjnPkbzn1qj819d/qhHR/c/RkJQXf4IKJOlNxsX3V9eY9S4GNPTFrjks3KZaY4v1te0gjNi/b8Yg+jui1GHRCxq5DREUiEry2+v+UrIcm4XgkoTNs/oleWtkLxXxTSplx24I4cjlxLYseO9rDzeAuYRVYImw4TyeIX7i0=
+  template:
+    metadata:
+      name: warden-backup
+      namespace: warden

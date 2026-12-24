@@ -68,3 +68,16 @@ spec:
             summary: "Warden is skipping alerts (daily cap, full queue or disabled)"
             description: "An alert storm or a stuck investigation. Skips are journaled with the reason; raise WARDEN_DAILY_CAP only if the storm is real."
             runbook_url: "kb://runbooks/warden.md"
+        - alert: WardenBackupOld
+          # The second half covers a job that has never worked.
+          expr: |
+            time() - kube_cronjob_status_last_successful_time{namespace="warden", cronjob="warden-backup"} > 172800
+            or
+            (time() - kube_cronjob_created{namespace="warden", cronjob="warden-backup"} > 172800
+              unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="warden", cronjob="warden-backup"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No good copy of the Warden journal for 2 days"
+            description: "Look at `kubectl -n warden get jobs` and `kubectl -n warden logs -l app=warden-backup --all-containers`. The usual cause is the media share: /mnt/smb_storage/warden-backup must exist on the worker."

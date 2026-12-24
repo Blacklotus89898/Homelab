@@ -33,6 +33,31 @@ kubectl get -n warden deployment/warden
 kubectl logs -n warden deployment/warden -f
 ```
 
+### Nightly backup
+
+The journal (`warden-data`, `/data/warden.db`) is copied every night at 08:57 UTC by
+`warden-backup` (`backup.yaml`) with [restic](https://restic.readthedocs.io) to
+`warden-backup` on the media share. It keeps 14 daily, 8 weekly and 12 monthly copies. The
+first step runs Warden's own image with `-snapshot`: it opens the live journal read-only,
+copies it with `VACUUM INTO` and checks the copy. `WardenBackupOld` alerts after 2 days
+without a good copy.
+
+It is a different disk but **the same Proxmox host**: a lost host takes both.
+
+Once, before the first run: create the folder `warden-backup` on the media share, and save
+the content of `~/.warden-backup-password` in the password manager (without it the copies
+can't be opened). Then delete that file from the PC.
+
+When you bump the image in `deployment.yaml`, bump it in `backup.yaml` too, in the same PR.
+
+```bash
+kubectl -n warden create job --from=cronjob/warden-backup backup-now   # a copy right now
+kubectl -n warden logs job/backup-now --all-containers
+```
+
+Restore (Warden stopped, so nothing writes meanwhile): `restic restore latest --host warden
+--target <dir>` with the password, then put `warden.db` back on `warden-data` and start Warden.
+
 ## Console (operator)
 
 `https://warden.lab.blacklotus89898.ca/console` — sign in with authentik. Investigation
