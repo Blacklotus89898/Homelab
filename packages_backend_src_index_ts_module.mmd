@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph g0["packages/backend/src/index.ts"]
+    n0["index.ts<br/><small>module</small>"]
+  end
+  subgraph g1["packages/backend/src/modules/petal.ts"]
+    n1["petal.ts<br/><small>module</small>"]
+    n2["register<br/><small>packages/backend/src/modules/petal.ts:174</small>"]
+    n3["init<br/><small>packages/backend/src/modules/petal.ts:181</small>"]
+    n4["createPetalRunAction<br/><small>packages/backend/src/modules/petal.ts:58</small>"]
+    n5["handler<br/><small>packages/backend/src/modules/petal.ts:103</small>"]
+  end
+  n0 --> n1
+  n1 -.->|registers| n2
+  n2 -.->|registers| n3
+  n3 --> n4
+  n4 -.->|registers| n5
+  classDef faint fill:#eee,stroke:#bbb,color:#777
