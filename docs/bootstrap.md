@@ -207,7 +207,7 @@ Give it 15–30 minutes (image pulls on one worker). Then:
 
 ```bash
 kubectl get nodes
-kubectl -n argocd get applications | grep -v 'Synced.*Healthy'   # only audiobookshelf (Suspended) should be left
+kubectl -n argocd get applications | grep -v 'Synced.*Healthy'   # should print only the header
 kubectl get pods -A | grep -vE 'Running|Completed'
 ```
 

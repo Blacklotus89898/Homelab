@@ -7,6 +7,10 @@ metadata:
     app: audiobookshelf
 spec:
   replicas: 1
+  # Was paused live (never in git) since 2026-07, so ArgoCD showed
+  # Suspended and no template change rolled out. Kept explicit so a live
+  # `rollout pause` shows up as drift.
+  paused: false
   revisionHistoryLimit: 2
   selector:
     matchLabels:
@@ -18,6 +22,10 @@ spec:
       labels:
         app: audiobookshelf
     spec:
+      # config and metadata are hostPaths on this node; elsewhere the pod
+      # would start with an empty library.
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-01
       containers:
         - name: audiobookshelf
           image: ghcr.io/advplyr/audiobookshelf@sha256:180acad33d69c99ed208676465d8edcb268fa46967735579a7810859885b1a8e # digest-only pin (2026-09-29): running image predates all current version tags; Renovate will PR the real versioned upgrade
