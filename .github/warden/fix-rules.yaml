@@ -13,4 +13,8 @@
 #
 # enabled: false stops every pre-approval at once (PRs still open).
 enabled: true
-rules: []
+rules:
+  # First rule (2026-12-24): memory raises for linkding, up to 1Gi.
+  - fix: raise-memory
+    namespaces: [linkding]
+    ceiling: 1Gi
