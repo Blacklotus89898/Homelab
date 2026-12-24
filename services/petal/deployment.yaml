@@ -141,7 +141,7 @@ spec:
             - -ntfy-topic
             - petal
             - -public-url
-            - https://petal.lab.home
+            - https://petal.lab.blacklotus89898.ca # trusted cert (Homelab #232); petal.lab.home still serves
             # Retention (Petal ADR 0009): finished runs older than 30d go
             # (rows, events, step logs), newest 20 per pipeline always kept —
             # so monthly pipelines keep a 20-month history. Sweeps at start + 6h.
