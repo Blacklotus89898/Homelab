@@ -50,7 +50,7 @@ flowchart TB
       OTEL["OTel collector<br/>logs + kubeletstats"]
       VMS["VictoriaMetrics stack (2026-09-29)<br/>vmagent · vmsingle · vmalert<br/>vmalertmanager · Grafana :30300"]
       OC["OpenCost :30330<br/>cost/capacity view<br/>(queries vmsingle)"]
-      NTFY["ntfy :30310<br/>topic homelab-alerts"]
+      NTFY["ntfy (in-cluster, https via gateway)<br/>topic homelab-alerts"]
       KUMA["uptime-kuma :30320"]
     end
     subgraph oo["namespace: openobserve (ambient)"]
@@ -249,7 +249,7 @@ DinD pattern the (retired) ARC runners used. No engine, no SDK, no docker CLI.
 Two stacks, split by disk cost (see `docs/ROADMAP.md` standing constraints):
 
 - **Logs**: OTel collector → OpenObserve (SQLite single-node, 20Gi PVC, 3-day retention since 2026-10-15 — v0.14.6 panics at boot below a 3-day floor, `:30500`). Traces (Petal Phase C) are the next leg.
-- **Metrics + alerting** (2026-09-29, VictoriaMetrics single-binary — NOT kube-prometheus-stack): vmagent scrapes → vmsingle (PVC capped 8Gi, 30d retention) → Grafana `:30300`. vmalert rules (OOMKill, disk >80%, node NotReady etc.) fire via vmalertmanager → **ntfy** `:30310`, topic `homelab-alerts` (max 3 per alert, send_resolved; structural false-positives blackholed). E2E-verified.
+- **Metrics + alerting** (2026-09-29, VictoriaMetrics single-binary — NOT kube-prometheus-stack): vmagent scrapes → vmsingle (PVC capped 8Gi, 30d retention) → Grafana `:30300`. vmalert rules (OOMKill, disk >80%, node NotReady etc.) fire via vmalertmanager → **ntfy** (`ntfy.monitoring.svc`), topic `homelab-alerts` (max 3 per alert, send_resolved; structural false-positives blackholed). E2E-verified.
 - **Front-door SLOs** (2026-10-08): blackbox-exporter probes configured HTTP targets, every 30s via VMProbes (job `front-doors`). A second job, `gateway-front-doors`, checks the whole path through DNS, the gateway and TLS. `public-sites` checks the two Cloudflare sites from `lotus-sites`. `staging-front-doors` tracks rehearsals separately. New services declare their own probes in `services/<name>/observability.yaml`. Luanti's probe sees its server process, not the UDP path. `VmRule front-door-slo` tracks a 99%/30d availability objective plus p99 latency <1s, and pages multiwindow burn-rate alerts (14.4× fast-burn critical, 6× slow-burn warning, hard-down critical) on the same ntfy topic. vmalert/vmagent pick up any-namespace VM CRs automatically (`selectAllByDefault`). The same `probe_success` is also the **canary gate** for Backstage (see below) — SLOs and progressive delivery share one measurement system.
 - **Cost/capacity view** (2026-10-13, OpenCost): one pod in `monitoring` (exporter + UI containers) queries **vmsingle directly** as its Prometheus datasource — no second TSDB, no PVC, ~1G of images. Shadow-cloud pricing lives in git (`customPricing.costModel`) so the numbers survive restarts: the frame is "what would this cluster cost on public cloud" (~$5.5/day at on-demand rates). UI on `:30330`; API + MCP ports are auto-assigned NodePorts. Known benign log noise: the exporter looks for Kubecost's network-egress metrics, which we don't collect (egress priced $0) — it logs a warn and continues.
 - **Backstage canary** (2026-10-13, Argo Rollouts — workloadRef, no mesh): ArgoCD has no helm post-renderer, so `services/backstage/rollout.yaml` *adopts* the chart's Deployment instead of replacing it — the chart stays the single pod-template source (bump the image/env/probes there), the Rollout owns the pods and runs the dance on every template change: `setWeight 50` (1:1 replica-ratio split behind the existing Service), background AnalysisRun against `front-door-success-rate` (avg probe_success ≥ 0.9, abort = auto-rollback), 5m pause, promote. The chart Deployment itself is pinned at `replicas: 0` — a pod-less template shell (git-enforced; serving replicas live on the Rollout alone). petal is excluded: single SQLite writer on RWO PVC.
@@ -282,7 +282,7 @@ flowchart LR
     WD["watchdog workflow · hourly :23"]
     ISS["page issue → GitHub notifications"]
   end
-  NTFY["ntfy :30310<br/>topic homelab-alerts"]
+  NTFY["ntfy (in-cluster, https via gateway)<br/>topic homelab-alerts"]
   KUMA["uptime-kuma :30320<br/>(external prober)"]
   ARGN["ArgoCD notifications<br/>sync-failed / degraded"]
   PHONE["Phone (ntfy app)"]
@@ -338,7 +338,6 @@ flowchart LR
   NP --> P30050[":30050 kavita"]
   NP --> P30090[":30090 linkding"]
   NP --> P30300[":30300 Grafana"]
-  NP --> P30310[":30310 ntfy"]
   NP --> P30320[":30320 uptime-kuma"]
   NP --> P30330[":30330 OpenCost UI"]
   NP --> P30500[":30500 OpenObserve"]

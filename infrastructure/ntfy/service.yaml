@@ -6,9 +6,8 @@ metadata:
 spec:
   selector:
     app: ntfy
-  type: NodePort
+  type: ClusterIP # NodePort 30310 closed 2026-12-24: the phone uses https://ntfy.lab.blacklotus89898.ca
   ports:
     - name: http
       port: 80
       targetPort: http
-      nodePort: 30310 # http://192.168.0.108:30310 — subscribe from phone via ntfy app

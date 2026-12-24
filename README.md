@@ -118,7 +118,7 @@ NodePorts (listed under Known issues) still work but are legacy; prefer the host
 | Audiobookshelf | https://audiobookshelf.lab.home | ns: audiobookshelf |
 | Authentik | https://auth.lab.home | GitOps-managed since 2026-10-01 (services/authentik/) |
 | Grafana | https://grafana.lab.home | ns: monitoring; admin creds in SealedSecret `grafana-admin-credentials` |
-| ntfy | https://ntfy.lab.home | push alerts; the phone app uses http://192.168.0.108:30310; topic `homelab-alerts`; reading needs the `phone` login |
+| ntfy | https://ntfy.lab.home | push alerts; the phone app uses https://ntfy.lab.blacklotus89898.ca; topic `homelab-alerts`; reading needs the `phone` login |
 | uptime-kuma | https://uptime.lab.home | external prober |
 | OpenCost | https://opencost.lab.home | cost view; reads vmsingle as its Prometheus |
 | Warden | https://warden.lab.blacklotus89898.ca (`warden.lab.home` redirects, open pages kept for probes) | gateway only; `/` → `/map`. LAN-open: `/map`, `/services`, `/health`; `/console` behind authentik. `/investigations`, `/metrics` stay in-cluster |
@@ -421,7 +421,7 @@ kubectl create secret generic my-secret -n my-namespace \
 | Istio CNI binary not in k3s path | Copy binary manually; fixed in `cniBinDir` values |
 | OpenObserve Helm chart requires CloudNativePG | Use plain StatefulSet with `ZO_META_STORE=sqlite` |
 | Backstage `upgrade-insecure-requests` CSP | Disabled in `backend.csp` config (required for plain HTTP NodePort) |
-| NodePort conflicts | Check `kubectl get svc -A` before assigning. In use (live-verified 2026-12-15): 30000/UDP luanti, 30010 burrow (friends), 30020 chat, 30030 audiobookshelf, 30050 kavita, 30070 paperless (scaled to 0), 30080 authentik, 30090 linkding, 30131/30233/30328 istio-gateway (legacy NodePorts of the LoadBalancer on 80/443), 30300 grafana, 30310 ntfy, 30320 uptime-kuma, 30330/31189/31744 opencost (31189/31744 auto-assigned), 30443 argocd https, 30500/32365 openobserve, 30900 backstage, 30990 petal, 30995 tulip, 31991 argocd http |
+| NodePort conflicts | Check `kubectl get svc -A` before assigning. In use (live-verified 2026-12-15): 30000/UDP luanti, 30010 burrow (friends), 30020 chat, 30030 audiobookshelf, 30050 kavita, 30070 paperless (scaled to 0), 30080 authentik, 30090 linkding, 30131/30233/30328 istio-gateway (legacy NodePorts of the LoadBalancer on 80/443), 30300 grafana, 30320 uptime-kuma, 30330/31189/31744 opencost (31189/31744 auto-assigned), 30443 argocd https, 30500/32365 openobserve, 30900 backstage, 30990 petal, 30995 tulip, 31991 argocd http |
 | Kavita sees empty /mnt/smb_storage after VM restart | VirtioFS mount drops on reboot — add to /etc/fstab on k3s-worker-01: `smb_storage /mnt/smb_storage virtiofs defaults 0 0` |
 | Petal pod `ImagePullBackOff` | ghcr package still private — make `ghcr.io/blacklotus89898/petal` public (see Petal section) |
 | Petal step images pull slowly on first run | DinD uses fuse-overlayfs (overlay2-on-overlay is rejected; `vfs` deep-copies every layer) — first pull is slow, the PVC-backed layer cache makes repeats fast |

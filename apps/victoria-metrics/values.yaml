@@ -75,14 +75,14 @@ prometheus-node-exporter:
       memory: 128Mi
 
 alertmanager:
-  # Route all firing alerts to the ntfy push relay (infrastructure/ntfy, NodePort 30310).
+  # Route all firing alerts to the ntfy push relay (infrastructure/ntfy, http://ntfy.monitoring.svc).
   # webhook_configs POSTs application/json; ntfy treats non-text/plain bodies as
   # attachment uploads, and attachments are disabled server-side → 400 on every
   # notification (AlertmanagerFailedToSendAlerts, found 2026-10-14). Fix: ntfy's
   # built-in alertmanager template (?template=alertmanager) parses the webhook
   # payload into a formatted notification — verified live on ntfy v2.28.0 before
   # this change; no bridge deployment needed. Subscribe from a phone: topic
-  # "homelab-alerts" on http://192.168.0.108:30310.
+  # "homelab-alerts" on https://ntfy.lab.blacklotus89898.ca.
   config:
     route:
       receiver: ntfy

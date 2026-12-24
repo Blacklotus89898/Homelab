@@ -6,3 +6,4 @@ resources:
   - sealed-auth.yaml
   - deployment.yaml
   - service.yaml
+  - networkpolicy.yaml

@@ -15,17 +15,20 @@ Push notification server. Publishers to topic `homelab-alerts`: vmalertmanager, 
 | Field | Value |
 |---|---|
 | Namespace | `monitoring` |
-| URL | https://ntfy.lab.home/ (NodePort 30310) |
+| URL | https://ntfy.lab.blacklotus89898.ca/ (https://ntfy.lab.home/ also serves) |
 | In-cluster | http://ntfy.monitoring.svc |
 
 ## Access
 
 - **Reading** needs the user `phone`. In the ntfy app: Settings, Manage users, add
-  `http://192.168.0.108:30310` with that user and its password.
-- **Sending** needs no login, but only to the topics listed in `auth-access`
-  (`infrastructure/ntfy/configmap.yaml`). **A new topic must be added there first**,
-  or its messages get a 403.
-- The login travels over plain HTTP on the home network; away from home, use the VPN.
+  `https://ntfy.lab.blacklotus89898.ca` with that user and its password.
+- **Sending from the cluster** needs no login, but only to the topics listed in
+  `auth-access` (`infrastructure/ntfy/configmap.yaml`), and only from the namespaces in
+  `infrastructure/ntfy/networkpolicy.yaml`. **A new topic or a new publisher namespace must
+  be added there first**, or its messages are dropped.
+- **Sending through the gateway** needs a token (`ntfy-write-needs-token` in
+  `platform/gateways/authz.yaml`); the desktop's `cred-expiry-notify.ps1` is user `desktop`.
+- Away from home, use the VPN.
 
 ### Change the password
 
