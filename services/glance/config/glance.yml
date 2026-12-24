@@ -111,9 +111,9 @@ pages:
           # STM metro status from mtl (status: normal / disrupted / unknown).
           - type: custom-api
             title: Metro
-            title-url: https://mtl.lab.home/map
+            title-url: https://mtl.lab.blacklotus89898.ca/map
             cache: 2m
-            url: https://mtl.lab.home/api/metro
+            url: https://mtl.lab.blacklotus89898.ca/api/metro
             template: &metro-tpl |
               {{ if .JSON.Bool "available" }}
               <ul class="list list-gap-8">
@@ -177,62 +177,62 @@ pages:
                 url: https://grafana.lab.home/api/health
                 icon: di:grafana
               - title: Uptime Kuma
-                url: https://uptime.lab.home/
+                url: https://uptime.lab.blacklotus89898.ca/
                 icon: di:uptime-kuma
               - title: Petal
-                url: https://petal.lab.home/api/health
+                url: https://petal.lab.blacklotus89898.ca/api/health
                 icon: si:githubactions
               - title: Authentik
                 url: https://auth.lab.home/-/health/live/
                 icon: di:authentik
               - title: ntfy
-                url: https://ntfy.lab.home/v1/health
+                url: https://ntfy.lab.blacklotus89898.ca/v1/health
                 icon: di:ntfy
               - title: Tulip
-                url: https://tulip.lab.home/ # → /charts; never link /approve or /killswitch
-                check-url: https://tulip.lab.home/health
+                url: https://tulip.lab.blacklotus89898.ca/ # → /charts; never link /approve or /killswitch
+                check-url: https://tulip.lab.blacklotus89898.ca/health
                 icon: si:tradingview
               - title: Warden
                 url: https://warden.lab.blacklotus89898.ca/ # → /map
                 check-url: https://warden.lab.home/health
                 icon: si:datadog
               - title: Sprout
-                url: https://sprout.lab.home/health
+                url: https://sprout.lab.blacklotus89898.ca/health
                 icon: si:duolingo
               - title: Grove
                 url: https://grove.lab.blacklotus89898.ca/
                 check-url: https://grove.lab.home/health
                 icon: si:treehouse
               - title: mtl
-                url: https://mtl.lab.home/map
-                check-url: https://mtl.lab.home/health
+                url: https://mtl.lab.blacklotus89898.ca/map
+                check-url: https://mtl.lab.blacklotus89898.ca/health
                 icon: si:googlemaps
               - title: Paste
-                url: https://paste.lab.home/
-                check-url: https://paste.lab.home/health
+                url: https://paste.lab.blacklotus89898.ca/
+                check-url: https://paste.lab.blacklotus89898.ca/health
                 icon: mdi:content-paste
               - title: Budget
                 url: https://budget.lab.home/
                 check-url: https://budget.lab.home/health
                 icon: di:actual-budget
               - title: Collections
-                url: https://collections.lab.home/
-                check-url: https://collections.lab.home/robots.txt # every other path needs the login
+                url: https://collections.lab.blacklotus89898.ca/
+                check-url: https://collections.lab.blacklotus89898.ca/robots.txt # every other path needs the login
                 icon: di:koillection
               - title: Retro games
-                url: https://games.lab.home/
-                check-url: https://games.lab.home/apple-touch-icon.png
+                url: https://games.lab.blacklotus89898.ca/
+                check-url: https://games.lab.blacklotus89898.ca/apple-touch-icon.png
                 icon: mdi:gamepad-variant
               - title: Arcade
-                url: https://burrow.lab.home/
-                check-url: https://burrow.lab.home/health
+                url: https://burrow.lab.blacklotus89898.ca/
+                check-url: https://burrow.lab.blacklotus89898.ca/health
                 icon: mdi:bomb
               - title: Chat # Element X on phones; in a browser, Element Web
-                url: https://element.lab.home/
+                url: https://element.lab.blacklotus89898.ca/
                 check-url: https://chat.blacklotus89898.ca:30020/health
                 icon: si:matrix
               - title: OpenCost
-                url: https://opencost.lab.home/
+                url: https://opencost.lab.blacklotus89898.ca/
                 icon: si:kubernetes
 
           - type: monitor
@@ -257,13 +257,13 @@ pages:
                 allow-insecure: true
                 icon: di:nextcloud
               - title: Kavita
-                url: https://kavita.lab.home/
+                url: https://kavita.lab.blacklotus89898.ca/
                 icon: di:kavita
               - title: Linkding
-                url: https://linkding.lab.home/health
+                url: https://linkding.lab.blacklotus89898.ca/health
                 icon: di:linkding
               - title: Audiobookshelf
-                url: https://audiobookshelf.lab.home/healthcheck
+                url: https://audiobookshelf.lab.blacklotus89898.ca/healthcheck
                 icon: di:audiobookshelf
               - title: qBittorrent
                 url: http://qbit.home:8080
@@ -306,10 +306,10 @@ pages:
                 color: 45 90 60
                 links:
                   - title: Arcade (Burrow, Short Fuse)
-                    url: https://burrow.lab.home/
+                    url: https://burrow.lab.blacklotus89898.ca/
                     icon: mdi:bomb
                   - title: Retro games (RomM)
-                    url: https://games.lab.home/
+                    url: https://games.lab.blacklotus89898.ca/
                     icon: mdi:gamepad-variant
                   - title: Luanti (how to join)
                     url: https://backstage.lab.home/docs/default/component/luanti
@@ -320,15 +320,15 @@ pages:
                   - title: Grove
                     url: https://grove.lab.blacklotus89898.ca/
                   - title: Paste
-                    url: https://paste.lab.home/
+                    url: https://paste.lab.blacklotus89898.ca/
                   - title: Budget
                     url: https://budget.lab.home/
                     icon: di:actual-budget
                   - title: Collections (favourites)
-                    url: https://collections.lab.home/
+                    url: https://collections.lab.blacklotus89898.ca/
                     icon: di:koillection
                   - title: Chat (Element Web)
-                    url: https://element.lab.home/
+                    url: https://element.lab.blacklotus89898.ca/
                   - title: Chat (how to join)
                     url: https://backstage.lab.home/docs/default/component/chat
                   - title: Martlet
@@ -336,7 +336,7 @@ pages:
                   - title: STM service status
                     url: https://www.stm.info/en/info/service-updates/metro
                   - title: mtl map
-                    url: https://mtl.lab.home/map
+                    url: https://mtl.lab.blacklotus89898.ca/map
               - title: Platform (k3s)
                 color: 25 95 65
                 links:
@@ -347,15 +347,15 @@ pages:
                     url: https://backstage.lab.home/
                     icon: di:backstage
                   - title: Petal
-                    url: https://petal.lab.home/
+                    url: https://petal.lab.blacklotus89898.ca/
                   - title: Tulip scorecard
-                    url: https://tulip.lab.home/scorecard
+                    url: https://tulip.lab.blacklotus89898.ca/scorecard
                   - title: Tulip charts
-                    url: https://tulip.lab.home/charts
+                    url: https://tulip.lab.blacklotus89898.ca/charts
                   - title: Warden status map
                     url: https://warden.lab.blacklotus89898.ca/map
                   - title: Sprout
-                    url: https://sprout.lab.home/
+                    url: https://sprout.lab.blacklotus89898.ca/
                   - title: Authentik
                     url: https://auth.lab.home/
                     icon: di:authentik
@@ -369,17 +369,17 @@ pages:
                     url: https://grafana.lab.home/d/service-health
                     icon: di:grafana
                   - title: Uptime Kuma
-                    url: https://uptime.lab.home/
+                    url: https://uptime.lab.blacklotus89898.ca/
                     icon: di:uptime-kuma
                   - title: Status page
-                    url: https://uptime.lab.home/status/homelab
+                    url: https://uptime.lab.blacklotus89898.ca/status/homelab
                     icon: di:uptime-kuma
                   - title: OpenObserve (logs)
-                    url: https://openobserve.lab.home/
+                    url: https://openobserve.lab.blacklotus89898.ca/
                   - title: OpenCost
-                    url: https://opencost.lab.home/
+                    url: https://opencost.lab.blacklotus89898.ca/
                   - title: ntfy
-                    url: https://ntfy.lab.home/
+                    url: https://ntfy.lab.blacklotus89898.ca/
                     icon: di:ntfy
                   - title: Grafana (legacy, dashboard.home)
                     url: http://dashboard.home:3000/
@@ -394,7 +394,7 @@ pages:
                     url: https://nextcloud.home
                     icon: di:nextcloud
                   - title: Linkding
-                    url: https://linkding.lab.home/
+                    url: https://linkding.lab.blacklotus89898.ca/
                     icon: di:linkding
                   - title: Stirling PDF
                     url: http://pdf.home:8080/
@@ -411,10 +411,10 @@ pages:
                     url: http://jellyfin.lan/
                     icon: di:jellyfin
                   - title: Kavita
-                    url: https://kavita.lab.home/
+                    url: https://kavita.lab.blacklotus89898.ca/
                     icon: di:kavita
                   - title: Audiobookshelf
-                    url: https://audiobookshelf.lab.home/
+                    url: https://audiobookshelf.lab.blacklotus89898.ca/
                     icon: di:audiobookshelf
                   - title: qBittorrent
                     url: http://qbit.home:8080
@@ -524,9 +524,9 @@ pages:
           # STM metro status from mtl (status: normal / disrupted / unknown).
           - type: custom-api
             title: Metro
-            title-url: https://mtl.lab.home/map
+            title-url: https://mtl.lab.blacklotus89898.ca/map
             cache: 2m
-            url: https://mtl.lab.home/api/metro
+            url: https://mtl.lab.blacklotus89898.ca/api/metro
             template: *metro-tpl
 
           - type: bookmarks
@@ -534,7 +534,7 @@ pages:
             groups:
               - links:
                   - title: mtl map (buses, metro, BIXI)
-                    url: https://mtl.lab.home/map
+                    url: https://mtl.lab.blacklotus89898.ca/map
                   - title: STM metro status
                     url: https://www.stm.info/en/info/service-updates/metro
                   - title: STM trip planner
@@ -549,14 +549,14 @@ pages:
           # mtl map: live buses, metro + bus routes (picker, legend), BIXI.
           - type: iframe
             title: Buses, metro, BIXI
-            source: https://mtl.lab.home/map
+            source: https://mtl.lab.blacklotus89898.ca/map
             height: 560
 
           # City events as a month calendar (mtl /events); list view stays
           # in the right column.
           - type: iframe
             title: Events calendar
-            source: https://mtl.lab.home/events
+            source: https://mtl.lab.blacklotus89898.ca/events
             height: 700
 
           # Martlet's public Explore page (places). No X-Frame-Options as of
@@ -589,7 +589,7 @@ pages:
             title: Events · 14 days
             title-url: https://montreal.ca/evenements
             cache: 1h
-            url: https://mtl.lab.home/api/events?days=14
+            url: https://mtl.lab.blacklotus89898.ca/api/events?days=14
             template: |
               {{ if .JSON.Bool "available" }}
               <ul class="list list-gap-10 collapsible-container" data-collapse-after="8">
@@ -626,14 +626,14 @@ pages:
         widgets:
           - type: iframe
             title: Tech & startup events
-            title-url: https://mtl.lab.home/tech
-            source: https://mtl.lab.home/tech?region=montreal
+            title-url: https://mtl.lab.blacklotus89898.ca/tech
+            source: https://mtl.lab.blacklotus89898.ca/tech?region=montreal
             height: 620
 
           - type: iframe
             title: Open jobs
-            title-url: https://mtl.lab.home/jobs
-            source: https://mtl.lab.home/jobs?region=montreal
+            title-url: https://mtl.lab.blacklotus89898.ca/jobs
+            source: https://mtl.lab.blacklotus89898.ca/jobs?region=montreal
             height: 620
 
   # ---------------------------------------------------------------------------
@@ -889,7 +889,7 @@ pages:
           - type: custom-api
             title: Alerts of the last 12 hours
             cache: 1m
-            url: https://ntfy.lab.home/security,homelab-alerts/json?poll=1&since=12h
+            url: https://ntfy.lab.blacklotus89898.ca/security,homelab-alerts/json?poll=1&since=12h
             headers:
               Authorization: Bearer ${NTFY_GLANCE_TOKEN}
             skip-json-validation: true

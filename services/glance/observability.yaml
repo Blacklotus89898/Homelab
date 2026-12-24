@@ -20,7 +20,7 @@ spec:
       targets:
         - http://glance-svc.glance.svc.cluster.local:8080/api/healthz
 ---
-# The real front door: DNS, gateway, lab-CA TLS, then the route (job gateway-front-doors).
+# The real front door: DNS, gateway, Let's Encrypt TLS, then the route (job gateway-front-doors).
 # /api/healthz is outside the login (glance-login), so the probe needs none.
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMProbe
@@ -33,8 +33,8 @@ spec:
   vmProberSpec:
     url: blackbox-exporter.monitoring.svc:9115
     scheme: http
-  module: https_lab
+  module: https_public
   targets:
     staticConfig:
       targets:
-        - https://glance.lab.home/api/healthz
+        - https://glance.lab.blacklotus89898.ca/api/healthz
