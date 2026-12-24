@@ -42,6 +42,11 @@ spec:
           imagePullPolicy: IfNotPresent
           args: ["-addr", ":8080", "-db", "/data/warden.db"]
           env:
+            # Go's soft memory limit, ~85% of the 256Mi container limit: the GC
+            # works harder near it instead of the kernel OOM-killing the pod.
+            # Load test 2026-12-24 (demo, 20k alerts in 50s + page reads): peak 74 MiB.
+            - name: GOMEMLIMIT
+              value: "220MiB"
             # Off switch (ADR 0011 §5): "false" = journal alerts, do nothing else.
             - name: WARDEN_ENABLED
               value: "true"
