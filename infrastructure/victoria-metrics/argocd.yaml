@@ -1,0 +1,56 @@
+# ArgoCD application-controller metrics (argocd_app_info: one series per
+# Application with sync_status and health_status), plus alerts that catch a
+# merge that never goes live. Added 2026-12-24 after ArgoCD sat on an old
+# commit for 45 minutes and nothing noticed. The controller already listens
+# on port `metrics` (8082) and its NetworkPolicy admits any namespace, so the
+# chart is untouched. A sync normally lands 2-4 minutes after a merge
+# (timeout.reconciliation 120s + 60s jitter).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: argocd-application-controller
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [argocd]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-application-controller
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 60s
+      seriesLimit: 3000
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: argocd
+  namespace: monitoring
+spec:
+  groups:
+    - name: argocd
+      rules:
+        # 20m = several reconcile rounds plus the sync retry backoff (max 3m).
+        - alert: ArgoAppOutOfSync
+          expr: max by (name) (argocd_app_info{sync_status="OutOfSync"}) == 1
+          for: 20m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ArgoCD app {{ $labels.name }} has been out of sync with git for 20 minutes"
+            description: "A merge is not live. Check the app in ArgoCD; `kubectl -n argocd annotate application {{ $labels.name }} argocd.argoproj.io/refresh=hard --overwrite` clears a stale repo cache."
+        - alert: ArgoAppDegraded
+          expr: max by (name) (argocd_app_info{health_status="Degraded"}) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ArgoCD app {{ $labels.name }} is Degraded"
+        - alert: ArgoMetricsMissing
+          expr: absent(argocd_app_info)
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No ArgoCD metrics: the sync alerts above cannot fire"
