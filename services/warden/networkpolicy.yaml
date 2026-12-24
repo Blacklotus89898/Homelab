@@ -1,0 +1,35 @@
+# Only Alertmanager, the monitoring probes and the gateway may reach Warden
+# (Warden threat model, docs/security/threat-model.md, section 2). POST /alerts
+# and GET /investigations have no authentication of their own: without this
+# policy any pod in the cluster could inject a fake alert (and a real-looking
+# push) or read every journaled bundle.
+#
+# Callers, from the repo (grep warden.warden.svc) and a week of ztunnel
+# connection metrics (destination_workload="warden"):
+#   monitoring    vmalertmanager (POST /alerts), vmagent (/metrics),
+#                 blackbox-exporter and Uptime Kuma (/health)
+#   istio-system  the gateway: /map, /services, /console, /health for browsers,
+#                 Glance, the k9s plugin and the warden.lab.home probes
+# Kubelet probes and `kubectl port-forward` come from the pod's own node, which
+# kube-router always accepts (see services/grove/networkpolicy.yaml).
+#
+# Port 15008: Warden is not in the ambient mesh today, so callers arrive on
+# 8080. HBONE is listed so enrolling the namespace later doesn't cut them off.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: warden-known-callers
+  namespace: warden
+spec:
+  podSelector:
+    matchLabels:
+      app: warden
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: istio-system}}
+          podSelector: {matchLabels: {istio: gateway}}
+      ports:
+        - {protocol: TCP, port: 8080}
+        - {protocol: TCP, port: 15008}

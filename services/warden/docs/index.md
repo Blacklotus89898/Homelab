@@ -33,6 +33,14 @@ kubectl get -n warden deployment/warden
 kubectl logs -n warden deployment/warden -f
 ```
 
+### Who can reach Warden
+
+`networkpolicy.yaml` admits only the monitoring namespace (Alertmanager, vmagent,
+blackbox-exporter, Uptime Kuma) and the Istio gateway. `POST /alerts` and
+`GET /investigations` have no login of their own, so this list is what stops another pod
+from injecting a fake alert or reading bundles. A new in-cluster caller must be added
+there, or its requests time out. `kubectl port-forward` still works.
+
 ### Nightly backup
 
 The journal (`warden-data`, `/data/warden.db`) is copied every night at 08:57 UTC by
