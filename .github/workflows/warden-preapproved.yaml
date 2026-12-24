@@ -53,10 +53,9 @@ jobs:
           [ "${#files[@]}" -eq 1 ] || refuse "the PR changes ${#files[@]} files, not one"
           path=${files[0]}
           case "$path" in services/*.yaml|services/*.yml) ;; *) refuse "path $path is not a manifest under services/";; esac
-          [ "$path" != services/warden/fix-rules.yaml ] || refuse "a fix may not change the rules file"
-          git show "origin/main:$path" > "$RUNNER_TEMP/base.yaml" || refuse "$path is not on main"
+                    git show "origin/main:$path" > "$RUNNER_TEMP/base.yaml" || refuse "$path is not on main"
           git show "$HEAD_SHA:$path" > "$RUNNER_TEMP/head.yaml"
-          git show origin/main:services/warden/fix-rules.yaml > "$RUNNER_TEMP/rules.yaml" || refuse "no rules file on main"
+          git show origin/main:.github/warden/fix-rules.yaml > "$RUNNER_TEMP/rules.yaml" || refuse "no rules file on main"
           if out=$(go run "$FIXCHECK" -rules "$RUNNER_TEMP/rules.yaml" -path "$path" \
               -base "$RUNNER_TEMP/base.yaml" -head "$RUNNER_TEMP/head.yaml" 2>&1); then
             echo "verdict=$out" >> "$GITHUB_OUTPUT"

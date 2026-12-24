@@ -53,7 +53,7 @@ spec:
             - name: WARDEN_DAILY_CAP
               value: "40"
             # Fix PRs (ADR 0011 amendment 2026-12-23 (2)): Warden opens a PR in
-            # this repo; a person merges it, or services/warden/fix-rules.yaml
+            # this repo; a person merges it, or .github/warden/fix-rules.yaml
             # pre-approves it. Without the warden-github Secret Warden logs
             # "fix PRs off" and keeps the proposals on the evidence page.
             - name: WARDEN_FIX_ENABLED
@@ -62,6 +62,9 @@ spec:
               value: Blacklotus89898/Homelab
             - name: WARDEN_FIX_TOKEN_FILE
               value: /var/run/warden-github/token
+            # Outside services/: not a manifest, so Argo CD and kubeconform skip it.
+            - name: WARDEN_FIX_RULES
+              value: .github/warden/fix-rules.yaml
             - name: WARDEN_NTFY_URL
               value: http://ntfy.monitoring.svc
             - name: WARDEN_NTFY_TOPIC
