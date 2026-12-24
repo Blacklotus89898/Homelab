@@ -19,19 +19,19 @@ spec:
         # config-roll: subPath configmap mounts don't hot-reload — bump this to
         # force a pod recreate through ArgoCD when server.yml changes.
         # 2026-12-17: login needed to read topics
-        homelab.io/config-version: "2026-12-17-auth"
+        homelab.io/config-version: "2026-12-24-desktop"
     spec:
       containers:
         - name: ntfy
           image: binwiederhier/ntfy:v2.28.0 # official image, pinned (repo rule: no :latest)
           args: ["serve"]
           env:
-            - name: NTFY_AUTH_USERS # "phone:<bcrypt hash>:user,glance:<bcrypt hash>:user"
+            - name: NTFY_AUTH_USERS # "phone:<bcrypt hash>:user,glance:<bcrypt hash>:user,desktop:<bcrypt hash>:user"
               valueFrom:
                 secretKeyRef:
                   name: ntfy-auth
                   key: NTFY_AUTH_USERS
-            - name: NTFY_AUTH_TOKENS # "glance:tk_...:Glance"
+            - name: NTFY_AUTH_TOKENS # "glance:tk_...:Glance,desktop:tk_...:cred-expiry-notify"
               valueFrom:
                 secretKeyRef:
                   name: ntfy-auth
