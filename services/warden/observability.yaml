@@ -41,6 +41,17 @@ spec:
           annotations:
             summary: "Warden can't read the credentials inventory"
             description: "services/warden/credentials.yaml has a bad date, a duplicate or an unknown field; due-date pages are off until it is fixed."
+        # Warden can't report its own outage, so this one goes to ntfy only
+        # (excluded from the warden route in apps/victoria-metrics/values.yaml).
+        - alert: WardenDown
+          expr: absent(up{namespace="warden"} == 1)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Warden is down: alerts are not being investigated"
+            description: "No healthy Warden /metrics target for 10m. Alerts still reach ntfy, without evidence bundles. Check the warden pod (ns warden) and its last ArgoCD sync."
+            runbook_url: "kb://runbooks/warden.md"
         - alert: WardenNotifyFailing
           expr: increase(warden_journal_events_total{kind="notify.error"}[1h]) > 2
           labels:
