@@ -105,10 +105,22 @@ jobs:
           echo "--- rendered files ---"
           ls -1 /tmp/rendered
 
+      # One run per file: `-r` takes a single value (extra paths were read as
+      # policies, so only the first file was checked, #200), and one combined
+      # run panics because services render both via kustomize and as raw files.
       - name: Apply policies
         run: |
-          # explicit file list: no ambiguity about -r directory handling
-          ls /tmp/rendered/*.yaml | xargs kyverno apply policies/ -r
+          set -uo pipefail
+          failed=0
+          for f in /tmp/rendered/*.yaml; do
+            if ! out=$(kyverno apply policies/ --resource "$f" 2>&1); then
+              echo "::error file=$f::policy check failed"
+              echo "$out" | grep -v '^Warning: policies/'
+              failed=$((failed + 1))
+            fi
+          done
+          echo "files failing: $failed of $(ls /tmp/rendered/*.yaml | wc -l)"
+          [ "$failed" -eq 0 ]
 
   validate-helm:
     name: Helm templates
