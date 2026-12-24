@@ -130,7 +130,7 @@ backstage:
     # template's "Open run in Petal" link points at.
     petal:
       baseUrl: http://petal.petal.svc.cluster.local
-      consoleUrl: https://petal.lab.home
+      consoleUrl: https://petal.lab.blacklotus89898.ca
       token: ${PETAL_API_TOKEN}
 
     integrations:
