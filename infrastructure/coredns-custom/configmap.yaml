@@ -4,6 +4,9 @@
 # wildcard (ADR 0009) — and `lan` (NPM-proxied apps, e.g. jellyfin.lan) to the Pi-hole, so pods resolve jellyfin.home,
 # proxmox.home, kavita.lab.home the same way LAN clients do. Everything else
 # keeps the default path (node /etc/resolv.conf).
+# `lab.blacklotus89898.ca` (the public-cert names, Homelab #232) goes to the
+# Pi-hole too, which answers it with the gateway; outside DNS has no records
+# for it. cert-manager's DNS-01 self-check asks 1.1.1.1/9.9.9.9 directly.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -12,6 +15,12 @@ metadata:
 data:
   home.server: |
     home:53 {
+        errors
+        cache 30
+        forward . 192.168.0.53
+    }
+  lab-public.server: |
+    lab.blacklotus89898.ca:53 {
         errors
         cache 30
         forward . 192.168.0.53

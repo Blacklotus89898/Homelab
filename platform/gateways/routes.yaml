@@ -78,8 +78,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # kavita.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - kavita.lab.home
+    - kavita.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -107,8 +113,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # linkding.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - linkding.lab.home
+    - linkding.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -135,8 +147,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # audiobookshelf.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - audiobookshelf.lab.home
+    - audiobookshelf.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -164,8 +182,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # uptime.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - uptime.lab.home
+    - uptime.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -193,8 +217,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # ntfy.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - ntfy.lab.home
+    - ntfy.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -222,8 +252,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # opencost.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - opencost.lab.home
+    - opencost.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -250,8 +286,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # openobserve.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - openobserve.lab.home
+    - openobserve.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -278,8 +320,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # petal.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - petal.lab.home
+    - petal.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -337,8 +385,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # tulip.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - tulip.lab.home
+    - tulip.lab.blacklotus89898.ca
   rules:
     - matches: # Tulip has no / page; land on the charts
         - path:

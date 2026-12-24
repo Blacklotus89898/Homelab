@@ -12,8 +12,14 @@ spec:
       name: lab
       namespace: istio-system
       sectionName: https # http is redirect-only (http-redirect.yaml)
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # element.lab.blacklotus89898.ca (Homelab #232); the old name keeps serving
   hostnames:
     - element.lab.home
+    - element.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""

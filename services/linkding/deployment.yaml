@@ -30,10 +30,11 @@ spec:
             - name: LD_DISABLE_BACKGROUND_TASKS
               value: "False"
             # Django CSRF: logins/forms through the Istio gateway (ADR 0009)
-            # arrive with an https://linkding.lab.home Origin. The NodePort
+            # arrive with an https://linkding.lab.home or (Homelab #232)
+            # https://linkding.lab.blacklotus89898.ca Origin. The NodePort
             # (:30090) needs no entry.
             - name: LD_CSRF_TRUSTED_ORIGINS
-              value: "https://linkding.lab.home"
+              value: "https://linkding.lab.home,https://linkding.lab.blacklotus89898.ca"
           resources:
             requests:
               cpu: 100m
