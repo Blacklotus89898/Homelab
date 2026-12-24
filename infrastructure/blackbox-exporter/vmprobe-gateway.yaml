@@ -23,13 +23,32 @@ spec:
       targets:
         - https://argocd.lab.home/
         - https://grafana.lab.home/
-        - https://kavita.lab.home/
-        - https://linkding.lab.home/
-        - https://petal.lab.home/
-        - https://uptime.lab.home/
-        - https://ntfy.lab.home/
-        - https://tulip.lab.home/health
         - https://warden.lab.home/map # only /map + /map.json are routed (PathPrefix is segment-wise)
         - https://auth.lab.home/-/health/ready/ # authentik (HTTPRoute `authentik`, host auth.lab.home)
-        - https://opencost.lab.home/
-        - https://sprout.lab.home/health # 200 via blackbox https_lab, verified 2026-11-12
+---
+# The same check for the names that moved to *.lab.blacklotus89898.ca (Homelab #232):
+# Let's Encrypt certificates, verified against the system roots (module https_public).
+# Same job name, so dashboards and alerts on gateway-front-doors keep covering them.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: gateway-front-doors-public
+  namespace: monitoring
+spec:
+  jobName: gateway-front-doors
+  interval: 30s
+  vmProberSpec:
+    url: blackbox-exporter.monitoring.svc:9115
+    scheme: http
+  module: https_public
+  targets:
+    staticConfig:
+      targets:
+        - https://kavita.lab.blacklotus89898.ca/
+        - https://linkding.lab.blacklotus89898.ca/
+        - https://petal.lab.blacklotus89898.ca/
+        - https://uptime.lab.blacklotus89898.ca/
+        - https://ntfy.lab.blacklotus89898.ca/
+        - https://tulip.lab.blacklotus89898.ca/health
+        - https://opencost.lab.blacklotus89898.ca/
+        - https://sprout.lab.blacklotus89898.ca/health # 200, verified 2026-11-12

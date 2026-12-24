@@ -7,10 +7,13 @@
 # with real TLS verification (NODE_EXTRA_CA_CERTS = homelab root CA);
 # "Home network" names resolve via Pi-hole (infrastructure/coredns-custom).
 # `notify: false` keeps a monitor on the status page without paging ntfy.
+# Homelab #232: a front-door monitor keeps its old name (provision.py matches by
+# name and never deletes, so a new name would add a second monitor) but checks
+# the service's new name, *.lab.blacklotus89898.ca, once the service serves it.
 
 settings:
   keepDataPeriodDays: 14 # 180d default would outgrow the 1Gi PVC (disk is the #1 constraint)
-  primaryBaseURL: https://uptime.lab.home
+  primaryBaseURL: https://uptime.lab.blacklotus89898.ca
 
 notification:
   name: ntfy homelab-alerts
@@ -69,26 +72,26 @@ groups:
     monitors:
       - {name: argocd.lab.home, type: http, url: "https://argocd.lab.home/"}
       - {name: grafana.lab.home, type: http, url: "https://grafana.lab.home/"}
-      - {name: kavita.lab.home, type: http, url: "https://kavita.lab.home/"}
-      - {name: linkding.lab.home, type: http, url: "https://linkding.lab.home/"}
-      - {name: audiobookshelf.lab.home, type: http, url: "https://audiobookshelf.lab.home/"}
-      - {name: uptime.lab.home, type: http, url: "https://uptime.lab.home/"}
-      - {name: ntfy.lab.home, type: http, url: "https://ntfy.lab.home/"}
-      - {name: opencost.lab.home, type: http, url: "https://opencost.lab.home/"}
-      - {name: openobserve.lab.home, type: http, url: "https://openobserve.lab.home/"}
-      - {name: petal.lab.home, type: http, url: "https://petal.lab.home/"}
+      - {name: kavita.lab.home, type: http, url: "https://kavita.lab.blacklotus89898.ca/"}
+      - {name: linkding.lab.home, type: http, url: "https://linkding.lab.blacklotus89898.ca/"}
+      - {name: audiobookshelf.lab.home, type: http, url: "https://audiobookshelf.lab.blacklotus89898.ca/"}
+      - {name: uptime.lab.home, type: http, url: "https://uptime.lab.blacklotus89898.ca/"}
+      - {name: ntfy.lab.home, type: http, url: "https://ntfy.lab.blacklotus89898.ca/"}
+      - {name: opencost.lab.home, type: http, url: "https://opencost.lab.blacklotus89898.ca/"}
+      - {name: openobserve.lab.home, type: http, url: "https://openobserve.lab.blacklotus89898.ca/"}
+      - {name: petal.lab.home, type: http, url: "https://petal.lab.blacklotus89898.ca/"}
       - {name: auth.lab.home, type: http, url: "https://auth.lab.home/"}
-      - {name: tulip.lab.home, type: http, url: "https://tulip.lab.home/health"}
-      - {name: sprout.lab.home, type: http, url: "https://sprout.lab.home/health"}
-      - {name: mtl.lab.home, type: http, url: "https://mtl.lab.home/health"} # pod is gateway-only (networkpolicy.yaml), so no in-cluster monitor
+      - {name: tulip.lab.home, type: http, url: "https://tulip.lab.blacklotus89898.ca/health"}
+      - {name: sprout.lab.home, type: http, url: "https://sprout.lab.blacklotus89898.ca/health"}
+      - {name: mtl.lab.home, type: http, url: "https://mtl.lab.blacklotus89898.ca/health"} # pod is gateway-only (networkpolicy.yaml), so no in-cluster monitor
       - {name: grove.lab.home, type: http, url: "https://grove.lab.home/health"}
-      - {name: paste.lab.home, type: http, url: "https://paste.lab.home/health"}
+      - {name: paste.lab.home, type: http, url: "https://paste.lab.blacklotus89898.ca/health"}
       - {name: budget.lab.home, type: http, url: "https://budget.lab.home/health"}
-      - {name: collections.lab.home, type: http, url: "https://collections.lab.home/robots.txt", note: "Koillection; every other path needs the login"}
-      - {name: element.lab.home, type: http, url: "https://element.lab.home/version", note: "Element Web, chat in a browser"}
+      - {name: collections.lab.home, type: http, url: "https://collections.lab.blacklotus89898.ca/robots.txt", note: "Koillection; every other path needs the login"}
+      - {name: element.lab.home, type: http, url: "https://element.lab.blacklotus89898.ca/version", note: "Element Web, chat in a browser"}
       - {name: glance.lab.home, type: http, url: "https://glance.lab.home/api/healthz", note: "the start page; every other path needs the login"}
-      - {name: games.lab.home, type: http, url: "https://games.lab.home/apple-touch-icon.png", note: "RomM; every other path needs the login"}
-      - {name: burrow.lab.home, type: http, url: "https://burrow.lab.home/health"}
+      - {name: games.lab.home, type: http, url: "https://games.lab.blacklotus89898.ca/apple-touch-icon.png", note: "RomM; every other path needs the login"}
+      - {name: burrow.lab.home, type: http, url: "https://burrow.lab.blacklotus89898.ca/health"}
       - {name: warden.lab.home, type: http, url: "https://warden.lab.home/map"} # routed: /map(.json), /services(.json), /services/history.json, /console (authentik)
 
   - name: Home network

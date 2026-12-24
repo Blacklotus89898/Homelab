@@ -20,7 +20,7 @@ spec:
       targets:
         - http://element-svc.element.svc.cluster.local:8080/version
 ---
-# The real front door: DNS, gateway, lab-CA TLS, then the route (job gateway-front-doors).
+# The real front door: DNS, gateway, Let's Encrypt TLS, then the route (job gateway-front-doors).
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMProbe
 metadata:
@@ -32,8 +32,8 @@ spec:
   vmProberSpec:
     url: blackbox-exporter.monitoring.svc:9115
     scheme: http
-  module: https_lab
+  module: https_public
   targets:
     staticConfig:
       targets:
-        - https://element.lab.home/version
+        - https://element.lab.blacklotus89898.ca/version
