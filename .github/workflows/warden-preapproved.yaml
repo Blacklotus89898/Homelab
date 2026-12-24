@@ -29,7 +29,7 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       # The Warden commit whose fix rules this repo trusts; bump with the image.
-      FIXCHECK: github.com/Blacklotus89898/Warden/cmd/warden-fixcheck@WARDEN_SHA
+      FIXCHECK: github.com/Blacklotus89898/Warden/cmd/warden-fixcheck@b3518ce15b8d87c23d6fc693f93720481305c2d6
     steps:
       # A new commit must be re-checked before it can merge.
       - name: Hold auto-merge

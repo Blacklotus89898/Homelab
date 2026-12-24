@@ -38,7 +38,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: warden
-          image: ghcr.io/blacklotus89898/warden:6d54c65d2d0212da139522b955ec44592e1c161c
+          image: ghcr.io/blacklotus89898/warden:b3518ce15b8d87c23d6fc693f93720481305c2d6
           imagePullPolicy: IfNotPresent
           args: ["-addr", ":8080", "-db", "/data/warden.db"]
           env:
