@@ -594,7 +594,7 @@ spec:
             type: PathPrefix
             value: /outpost.goauthentik.io
 ---
-# authentik's outpost paths on paste.lab.home (same reason as Grove's above).
+# authentik's outpost paths on paste.lab.blacklotus89898.ca (same reason as Grove's above).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -608,9 +608,9 @@ spec:
       kind: Gateway
       name: lab
       namespace: istio-system
-      sectionName: https
+      sectionName: https-public
   hostnames:
-    - paste.lab.home
+    - paste.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -623,7 +623,7 @@ spec:
             type: PathPrefix
             value: /outpost.goauthentik.io
 ---
-# authentik's outpost paths on games.lab.home (same reason as Grove's above).
+# authentik's outpost paths on games.lab.blacklotus89898.ca (same reason as Grove's above).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -637,9 +637,9 @@ spec:
       kind: Gateway
       name: lab
       namespace: istio-system
-      sectionName: https
+      sectionName: https-public
   hostnames:
-    - games.lab.home
+    - games.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -652,7 +652,7 @@ spec:
             type: PathPrefix
             value: /outpost.goauthentik.io
 ---
-# authentik's outpost paths on collections.lab.home (same reason as Grove's above).
+# authentik's outpost paths on collections.lab.blacklotus89898.ca (same reason as Grove's above).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -666,9 +666,9 @@ spec:
       kind: Gateway
       name: lab
       namespace: istio-system
-      sectionName: https
+      sectionName: https-public
   hostnames:
-    - collections.lab.home
+    - collections.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""

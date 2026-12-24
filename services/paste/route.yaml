@@ -1,5 +1,6 @@
-# https://paste.lab.home on the lab gateway (ADR 0009). The Gateway's
-# https listener allows routes from all namespaces, so the route lives with its app.
+# https://paste.lab.blacklotus89898.ca on the lab gateway (ADR 0009), listener https-public: a Let's
+# Encrypt certificate, so no device needs the lab CA (Homelab #232). Login: the
+# paste-login rule in platform/gateways/authz.yaml, which names this host.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -11,9 +12,9 @@ spec:
       kind: Gateway
       name: lab
       namespace: istio-system
-      sectionName: https # http is redirect-only (http-redirect.yaml)
+      sectionName: https-public # http-public is redirect-only (http-redirect.yaml)
   hostnames:
-    - paste.lab.home
+    - paste.lab.blacklotus89898.ca
   rules:
     - backendRefs:
         - group: ""
@@ -21,6 +22,34 @@ spec:
           name: paste-svc
           port: 8080
           weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+---
+# The old name, paste.lab.home: everything redirects to the new name, so bookmarks and
+# shared links keep working. Nothing is served here, so it needs no login (the probes
+# use the new name; pods resolve it through CoreDNS). Uploads from the terminal (curl POST) must use the new name: a 301 turns a POST into a GET.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: paste-old-name
+  namespace: paste
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https
+  hostnames:
+    - paste.lab.home
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            hostname: paste.lab.blacklotus89898.ca
+            statusCode: 301
       matches:
         - path:
             type: PathPrefix

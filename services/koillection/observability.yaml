@@ -18,7 +18,7 @@ spec:
       targets:
         - http://koillection-svc.koillection.svc.cluster.local:8080/
 ---
-# The real front door: DNS, gateway, lab-CA TLS, then the route (job
+# The real front door: DNS, gateway, Let's Encrypt TLS, then the route (job
 # gateway-front-doors). One static file: every other path needs the login.
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMProbe
@@ -31,11 +31,11 @@ spec:
   vmProberSpec:
     url: blackbox-exporter.monitoring.svc:9115
     scheme: http
-  module: https_lab
+  module: https_public
   targets:
     staticConfig:
       targets:
-        - https://collections.lab.home/robots.txt
+        - https://collections.lab.blacklotus89898.ca/robots.txt
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule

@@ -1,4 +1,4 @@
-# RomM: retro games in the browser, https://games.lab.home (docs/index.md).
+# RomM: retro games in the browser, https://games.lab.blacklotus89898.ca (docs/index.md).
 # Login is at the gateway (platform/gateways/authz.yaml, romm-login).
 # On a first start it exits until the database answers; the restart policy retries.
 apiVersion: apps/v1
@@ -38,7 +38,7 @@ spec:
           imagePullPolicy: IfNotPresent
           env:
             - name: ROMM_BASE_URL
-              value: https://games.lab.home
+              value: https://games.lab.blacklotus89898.ca
             - name: DB_HOST
               value: romm-db
             - name: DB_NAME

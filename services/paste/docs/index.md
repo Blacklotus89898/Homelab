@@ -1,7 +1,7 @@
 # paste
 
 Move a command, a snippet or a file from one device to another:
-<https://paste.lab.home>, on the home network or over WireGuard only.
+<https://paste.lab.blacklotus89898.ca>, on the home network or over WireGuard only.
 Source: [Blacklotus89898/Paste](https://github.com/Blacklotus89898/Paste).
 
 ## Limits
@@ -23,14 +23,14 @@ passwords), then add one line to `~/.netrc` (`_netrc` on Windows) and run
 `chmod 600 ~/.netrc`:
 
 ```text
-machine paste.lab.home login <authentik user> password <app password>
+machine paste.lab.blacklotus89898.ca login <authentik user> password <app password>
 ```
 
 ```bash
-curl -n -F file=@app.log https://paste.lab.home/api/pastes       # prints the link
-dmesg | curl -n -F 'text=<-' https://paste.lab.home/api/pastes
-curl -n -F file=@a.zip -F keep=1w https://paste.lab.home/api/pastes
-curl -OJ https://paste.lab.home/raw/<id>                         # no login needed
+curl -n -F file=@app.log https://paste.lab.blacklotus89898.ca/api/pastes       # prints the link
+dmesg | curl -n -F 'text=<-' https://paste.lab.blacklotus89898.ca/api/pastes
+curl -n -F file=@a.zip -F keep=1w https://paste.lab.blacklotus89898.ca/api/pastes
+curl -OJ https://paste.lab.blacklotus89898.ca/raw/<id>                         # no login needed
 ```
 
 On a machine that does not trust the lab CA, install the CA first rather than
@@ -55,7 +55,7 @@ gateway, blackbox-exporter and vmagent reach the pod.
 
 1. Applications → Providers → Create → **Proxy Provider**: name `paste`,
    **Forward auth (single application)**, external host
-   `https://paste.lab.home`, token validity `days=30`. Turn **Intercept header
+   `https://paste.lab.blacklotus89898.ca`, token validity `days=30`. Turn **Intercept header
    authentication** on (terminal login). Leave **Unauthenticated Paths** empty.
 2. Applications → Create: name and slug `paste`, provider `paste`. Bindings:
    your user only.

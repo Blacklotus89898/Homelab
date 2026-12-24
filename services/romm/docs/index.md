@@ -1,6 +1,6 @@
 # romm
 
-Retro games in the browser: <https://games.lab.home>, on the home network or over
+Retro games in the browser: <https://games.lab.blacklotus89898.ca>, on the home network or over
 WireGuard only. It is [RomM](https://docs.romm.app) with a MariaDB database.
 
 ## Add a game
@@ -65,7 +65,7 @@ RomM can reach the internet (covers) but not the home network or other services
 1. Media share: create the folder `games` with `roms` and `bios` in it. Without
    `games` the pod waits in `ContainerCreating`.
 2. authentik → Providers → Create → **Proxy Provider**: name `romm`, **Forward auth
-   (single application)**, external host `https://games.lab.home`, token validity
+   (single application)**, external host `https://games.lab.blacklotus89898.ca`, token validity
    `days=30`. Leave **Unauthenticated Paths** empty.
 3. Applications → Create: name and slug `romm`, provider `romm`. Bindings: your user only.
 4. Outposts → **authentik Embedded Outpost** → edit → add `romm`.

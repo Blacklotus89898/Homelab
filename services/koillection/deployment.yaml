@@ -1,4 +1,4 @@
-# Koillection: a catalogue of favourites, https://collections.lab.home (docs/index.md).
+# Koillection: a catalogue of favourites, https://collections.lab.blacklotus89898.ca (docs/index.md).
 # Login is at the gateway (platform/gateways/authz.yaml, koillection-login).
 # On a start it exits until the database answers; the restart policy retries.
 apiVersion: apps/v1

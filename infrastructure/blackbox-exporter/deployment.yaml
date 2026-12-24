@@ -13,6 +13,10 @@ spec:
       app: blackbox-exporter
   template:
     metadata:
+      annotations:
+        # The config is a subPath mount, which never updates in place: bump
+        # this when configmap.yaml changes, so the pod restarts and reads it.
+        homelab/config-version: "2" # 2: https_public module (#232)
       labels:
         app: blackbox-exporter
     spec:

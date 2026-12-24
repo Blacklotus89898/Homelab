@@ -33,7 +33,7 @@ spec:
       targets:
         - http://paste-svc.paste.svc.cluster.local:8080/health
 ---
-# The real front door: DNS, gateway, lab-CA TLS, then the route (job gateway-front-doors).
+# The real front door: DNS, gateway, Let's Encrypt TLS, then the route (job gateway-front-doors).
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMProbe
 metadata:
@@ -45,8 +45,8 @@ spec:
   vmProberSpec:
     url: blackbox-exporter.monitoring.svc:9115
     scheme: http
-  module: https_lab
+  module: https_public
   targets:
     staticConfig:
       targets:
-        - https://paste.lab.home/health
+        - https://paste.lab.blacklotus89898.ca/health
