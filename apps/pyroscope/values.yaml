@@ -1,0 +1,26 @@
+# Grafana Pyroscope, single binary: continuous profiling (flame graphs per pod).
+# Decision 2026-12-25 (report "Homelab optimization assessment and profiling
+# design"): find where time goes on the disk-bound worker. Profiles come from
+# apps/alloy-profiling (eBPF); Grafana reads them through the Pyroscope data
+# source in apps/victoria-metrics/values.yaml.
+#
+# Disk budget: local-path does not enforce PVC size, so retention bounds it.
+pyroscope:
+  extraArgs:
+    retention-period: 7d # default 31d
+  persistence:
+    enabled: true
+    storageClassName: local-path
+    size: 5Gi
+  resources: # starting values; tune from 30-day peaks like the other apps
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+# The chart's own Alloy scrapes pprof endpoints; eBPF profiling lives in
+# apps/alloy-profiling instead, so this one stays off.
+alloy:
+  enabled: false

@@ -1,0 +1,55 @@
+# Grafana Alloy DaemonSet: eBPF CPU profiles of every pod on the node, sent to
+# apps/pyroscope. Config follows the Pyroscope "eBPF profiling on Kubernetes"
+# guide. pyroscope.ebpf needs root in the host PID namespace (privileged).
+alloy:
+  enableReporting: false # no usage reports to Grafana Labs
+  configMap:
+    create: true
+    content: |
+      discovery.kubernetes "local_pods" {
+        selectors {
+          field = "spec.nodeName=" + env("NODE_NAME")
+          role  = "pod"
+        }
+        role = "pod"
+      }
+      pyroscope.ebpf "instance" {
+        forward_to = [pyroscope.write.endpoint.receiver]
+        targets    = discovery.kubernetes.local_pods.targets
+      }
+      pyroscope.write "endpoint" {
+        endpoint {
+          url = "http://pyroscope.monitoring.svc.cluster.local:4040"
+        }
+      }
+  extraEnv:
+    - name: NODE_NAME
+      valueFrom:
+        fieldRef:
+          fieldPath: spec.nodeName
+  securityContext:
+    privileged: true
+    runAsGroup: 0
+    runAsUser: 0
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 512Mi
+  livenessProbe:
+    httpGet:
+      path: /-/healthy
+      port: 12345
+    initialDelaySeconds: 30
+    periodSeconds: 30
+
+controller:
+  type: daemonset
+  hostPID: true
+
+# The reloader sidecar would need its own probes (Kyverno); a config change
+# restarts the pod through Argo CD instead.
+configReloader:
+  enabled: false

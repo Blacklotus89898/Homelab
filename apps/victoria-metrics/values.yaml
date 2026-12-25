@@ -154,3 +154,13 @@ grafana:
   service:
     type: NodePort
     nodePort: 30300 # http://192.168.0.108:30300
+
+# Pyroscope (apps/pyroscope) for flame graphs in Grafana Explore, added
+# 2026-12-25 with continuous profiling.
+defaultDatasources:
+  extra:
+    - name: Pyroscope
+      type: grafana-pyroscope-datasource
+      uid: pyroscope
+      access: proxy
+      url: http://pyroscope.monitoring.svc.cluster.local:4040

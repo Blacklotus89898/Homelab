@@ -135,6 +135,7 @@ jobs:
         run: |
           helm repo add backstage https://backstage.github.io/charts
           helm repo add argo https://argoproj.github.io/argo-helm
+          helm repo add grafana https://grafana.github.io/helm-charts
           helm repo update
 
       - name: Template Backstage chart
@@ -152,6 +153,20 @@ jobs:
             --version 10.2.1 \
             -f apps/argocd/values.yaml \
             > /dev/null && echo "ArgoCD chart OK"
+
+      - name: Template Pyroscope chart
+        run: |
+          helm template pyroscope grafana/pyroscope \
+            --version 2.5.1 \
+            -f apps/pyroscope/values.yaml \
+            > /dev/null && echo "Pyroscope chart OK"
+
+      - name: Template Alloy chart
+        run: |
+          helm template alloy-profiling grafana/alloy \
+            --version 1.17.0 \
+            -f apps/alloy-profiling/values.yaml \
+            > /dev/null && echo "Alloy chart OK"
 
   validate-techdocs:
     name: TechDocs
