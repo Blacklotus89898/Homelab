@@ -1,0 +1,171 @@
+# "Profiles" Grafana dashboard: CPU per service over time and an on-CPU flame graph,
+# from Pyroscope (apps/pyroscope, data source uid "pyroscope"). Labels come from
+# the relabel rules in apps/alloy-profiling/values.yaml.
+# In this folder because Grafana only loads dashboards from its own namespace.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-profiles
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  profiles.json: |
+    {
+     "title": "Profiles",
+     "uid": "profiles",
+     "tags": [
+      "homelab",
+      "pyroscope"
+     ],
+     "timezone": "browser",
+     "schemaVersion": 39,
+     "refresh": "",
+     "time": {
+      "from": "now-1h",
+      "to": "now"
+     },
+     "graphTooltip": 1,
+     "description": "On-CPU flame graphs from Pyroscope (Alloy eBPF). Shows where CPU time goes, not time waiting on disk: for that see DaVinci runbooks/slow-service-flame-graph.md.",
+     "templating": {
+      "list": [
+       {
+        "name": "namespace",
+        "label": "Namespace",
+        "type": "query",
+        "datasource": {
+         "type": "grafana-pyroscope-datasource",
+         "uid": "pyroscope"
+        },
+        "query": {
+         "type": "labelValue",
+         "profileTypeId": "process_cpu:cpu:nanoseconds:cpu:nanoseconds",
+         "labelName": "namespace",
+         "refId": "namespace"
+        },
+        "refresh": 2,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false,
+        "current": {
+         "text": "All",
+         "value": "$__all"
+        },
+        "sort": 1
+       },
+       {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": {
+         "type": "grafana-pyroscope-datasource",
+         "uid": "pyroscope"
+        },
+        "query": {
+         "type": "labelValue",
+         "profileTypeId": "process_cpu:cpu:nanoseconds:cpu:nanoseconds",
+         "labelName": "service_name",
+         "refId": "service",
+         "labelSelector": "{namespace=~\"$namespace\"}"
+        },
+        "refresh": 2,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false,
+        "current": {
+         "text": "All",
+         "value": "$__all"
+        },
+        "sort": 1
+       }
+      ]
+     },
+     "panels": [
+      {
+       "id": 1,
+       "type": "timeseries",
+       "title": "CPU by service",
+       "datasource": {
+        "type": "grafana-pyroscope-datasource",
+        "uid": "pyroscope"
+       },
+       "description": "CPU seconds per second, top services. Pick a spike, then read the flame graph below for the same time range.",
+       "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+       },
+       "fieldConfig": {
+        "defaults": {
+         "unit": "s",
+         "custom": {
+          "fillOpacity": 10
+         }
+        },
+        "overrides": []
+       },
+       "options": {
+        "legend": {
+         "displayMode": "table",
+         "placement": "right",
+         "calcs": [
+          "mean",
+          "max"
+         ],
+         "sortBy": "Mean",
+         "sortDesc": true
+        },
+        "tooltip": {
+         "mode": "multi",
+         "sort": "desc"
+        }
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "grafana-pyroscope-datasource",
+          "uid": "pyroscope"
+         },
+         "queryType": "metrics",
+         "profileTypeId": "process_cpu:cpu:nanoseconds:cpu:nanoseconds",
+         "labelSelector": "{namespace=~\"$namespace\", service_name=~\"$service\"}",
+         "groupBy": [
+          "service_name"
+         ],
+         "limit": 10
+        }
+       ]
+      },
+      {
+       "id": 2,
+       "type": "flamegraph",
+       "title": "CPU flame graph — $namespace / $service",
+       "datasource": {
+        "type": "grafana-pyroscope-datasource",
+        "uid": "pyroscope"
+       },
+       "description": "Wide boxes = functions using the most CPU. Click a box to zoom; search to highlight.",
+       "gridPos": {
+        "h": 22,
+        "w": 24,
+        "x": 0,
+        "y": 8
+       },
+       "targets": [
+        {
+         "refId": "A",
+         "datasource": {
+          "type": "grafana-pyroscope-datasource",
+          "uid": "pyroscope"
+         },
+         "queryType": "profile",
+         "profileTypeId": "process_cpu:cpu:nanoseconds:cpu:nanoseconds",
+         "labelSelector": "{namespace=~\"$namespace\", service_name=~\"$service\"}",
+         "groupBy": []
+        }
+       ]
+      }
+     ]
+    }

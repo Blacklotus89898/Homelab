@@ -13,9 +13,45 @@ alloy:
         }
         role = "pod"
       }
+      // Labels for filtering in Grafana (dashboard "Profiles"): namespace, pod,
+      // node, container, and service_name = <namespace>/<container>.
+      discovery.relabel "local_pods" {
+        targets = discovery.kubernetes.local_pods.targets
+        rule {
+          action        = "drop"
+          regex         = "Succeeded|Failed|Completed"
+          source_labels = ["__meta_kubernetes_pod_phase"]
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_pod_node_name"]
+          target_label  = "node"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          action        = "replace"
+          separator     = "/"
+          source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+          target_label  = "service_name"
+        }
+      }
       pyroscope.ebpf "instance" {
         forward_to = [pyroscope.write.endpoint.receiver]
-        targets    = discovery.kubernetes.local_pods.targets
+        targets    = discovery.relabel.local_pods.output
       }
       pyroscope.write "endpoint" {
         endpoint {
