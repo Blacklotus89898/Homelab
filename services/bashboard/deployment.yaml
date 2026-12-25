@@ -1,0 +1,72 @@
+# bashboard: music visualizer, poster studio and player, embedded in Glance. All the drawing and audio
+# work happens in the browser; the pod serves the page and keeps a small media library.
+# Upgrade: push Blacklotus89898/Bashboard, its CI builds :<sha>, then bump the image below.
+# Login is at the gateway and covers changes only (platform/gateways/authz.yaml,
+# bashboard-login); networkpolicy.yaml closes direct pod access.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bashboard
+  namespace: bashboard
+  labels:
+    app: bashboard
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: bashboard
+  strategy:
+    type: Recreate # one volume, one writer
+  template:
+    metadata:
+      labels:
+        app: bashboard
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534 # volume writable by the container user
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bashboard
+          image: ghcr.io/blacklotus89898/bashboard:dee01e118ec05456e05db63bc42c5c0440f87a14 # v0.1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: MAX_FILE_MB, value: "300"}
+            - {name: MAX_TOTAL_MB, value: "2048"} # everything together: what protects the worker's disk
+            - {name: FRAME_ANCESTORS, value: "'self' https://glance.lab.blacklotus89898.ca"} # who may embed it
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources: # files are streamed, so size does not need memory
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true # it writes to /data only
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: bashboard-data

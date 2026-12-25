@@ -29,7 +29,7 @@ the gateway's address, so authentik can't tell where somebody is.
 and the embedded outpost's provider list). The outpost's list there is the whole list, so a provider
 added only in the UI is removed the next time the file is applied (when it changes, or the worker
 restarts): add new services to the file instead.
-So far it holds Glance; the older logins (grove, koillection, paste, romm, warden-console) were made
+So far it holds Glance and Bashboard; the older logins (grove, koillection, paste, romm, warden-console) were made
 in the UI and are only listed in the outpost.
 
 ## Signing keys (Grove, Warden)

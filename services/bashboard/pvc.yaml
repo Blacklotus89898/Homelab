@@ -1,0 +1,13 @@
+# Songs, videos, pictures and saved looks. local-path does NOT enforce this size: the real
+# limit is MAX_TOTAL_MB in deployment.yaml (disk is the platform's #1 constraint).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bashboard-data
+  namespace: bashboard
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi

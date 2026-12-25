@@ -35,6 +35,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | openobserve | `v0.14.6` | no | git | :30500 |
 | paperless | no (deprecated) | no | git (PVs = accepted loss) | - |
 | paste | commit-sha tag | yes | git | https://paste.lab.blacklotus89898.ca |
+| bashboard | commit-sha tag | yes | git (library not backed up) | https://bashboard.lab.blacklotus89898.ca |
 | petal | commit-sha tag | yes | git | :30990 |
 | romm | `5.5.2` + digest | yes | git + nightly copy of the saves on the media share | https://games.lab.blacklotus89898.ca |
 | sprout | commit-sha tag | yes | git | https://sprout.lab.home |
