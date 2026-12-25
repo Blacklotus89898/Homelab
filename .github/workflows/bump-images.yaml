@@ -1,0 +1,107 @@
+# Opens a PR when an app has published a newer image than the one deployed here.
+# Pull, not push: the app repos are public, so no cross-repo token is needed and
+# no app holds write access to Homelab. The source of truth is the app's last
+# successful build-image.yaml run on main (docs-only commits build no image).
+# It never merges; closing a bump PR skips that image.
+#
+# Add an app: one matrix entry. Every file in `manifests` must pin the same SHA;
+# they move together in one PR (e.g. Warden's deployment and its backup job).
+#
+# A PR opened with GITHUB_TOKEN waits for a manual "Approve and run". With the
+# optional BUMP_PR_TOKEN secret (fine-grained token, this repo only: Pull
+# requests read/write, Contents read) the PR's checks start by themselves.
+name: Bump app images
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # to start Validate PR (GITHUB_TOKEN PRs do not trigger it)
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # one app's failure must not hide another app's bump
+      matrix:
+        include:
+          - app: tulip
+            name: Tulip
+            repo: Blacklotus89898/Tulip
+            manifests: services/tulip/deployment.yaml
+          - app: warden
+            name: Warden
+            repo: Blacklotus89898/Warden
+            manifests: services/warden/deployment.yaml services/warden/backup.yaml
+    concurrency:
+      group: bump-${{ matrix.app }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APP: ${{ matrix.app }}
+      APP_NAME: ${{ matrix.name }}
+      APP_REPO: ${{ matrix.repo }}
+      MANIFESTS: ${{ matrix.manifests }}
+      IMAGE: ghcr.io/blacklotus89898/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Open a bump PR if a newer image exists
+        env:
+          PR_TOKEN: ${{ secrets.BUMP_PR_TOKEN }}
+        run: |
+          set -euo pipefail
+          read -ra files <<<"$MANIFESTS"
+          # event=push matters: a fork PR from a branch named main also matches branch=main
+          new=$(gh api "repos/$APP_REPO/actions/workflows/build-image.yaml/runs?branch=main&event=push&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty')
+          [[ "$new" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::no successful image build found for $APP_REPO"; exit 1; }
+
+          cur=""
+          for f in "${files[@]}"; do
+            pins=$(sed -nE "s#^\s*image: $IMAGE:([0-9a-f]{40})(\s.*)?\$#\1#p" "$f" | sort -u)
+            [[ "$pins" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::$f must pin exactly one $IMAGE SHA"; exit 1; }
+            [ -z "$cur" ] || [ "$pins" = "$cur" ] || { echo "::error::$f pins $pins, others pin $cur"; exit 1; }
+            cur=$pins
+          done
+          if [ "$new" = "$cur" ]; then echo "up to date: $cur"; exit 0; fi
+
+          # only move forward, never back over a newer manual pin
+          status=$(gh api "repos/$APP_REPO/compare/$cur...$new" --jq .status)
+          if [ "$status" != ahead ]; then echo "$new is '$status' of $cur, nothing to do"; exit 0; fi
+
+          short=${new:0:7}
+          branch="bump/$APP-$short"
+          if [ "$(gh pr list --head "$branch" --state all --json number --jq length)" != 0 ]; then
+            echo "PR for $short already exists"; exit 0
+          fi
+
+          {
+            echo "$APP_NAME \`${cur:0:7}\` -> \`$short\`: https://github.com/$APP_REPO/compare/$cur...$new"
+            echo
+            echo '```'
+            gh api "repos/$APP_REPO/compare/$cur...$new" --jq '.commits[].commit.message | split("\n")[0]'
+            echo '```'
+            echo
+            echo "Merging restarts $APP_NAME. Opened by \`.github/workflows/bump-images.yaml\`."
+          } > "$RUNNER_TEMP/body.md"
+
+          sed -i "s#$IMAGE:$cur#$IMAGE:$new#" "${files[@]}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "chore($APP): bump image to $short"
+          git push --force origin "$branch" # a leftover branch with no PR is safe to replace
+          GH_TOKEN="${PR_TOKEN:-$GH_TOKEN}" gh pr create --base main --head "$branch" \
+            --title "chore($APP): bump image to $short" --body-file "$RUNNER_TEMP/body.md"
+          # without the token, run the checks once so a failure shows early
+          [ -n "$PR_TOKEN" ] || gh workflow run validate-pr.yaml --ref "$branch"
+
+          # close older bump PRs for this app that this one replaces
+          for n in $(gh pr list --state open --json number,headRefName \
+              --jq ".[] | select((.headRefName | startswith(\"bump/$APP-\")) and .headRefName != \"$branch\") | .number"); do
+            gh pr close "$n" --comment "Replaced by the bump to $short." --delete-branch
+          done
