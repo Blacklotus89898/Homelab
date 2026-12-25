@@ -16,12 +16,31 @@ spec:
   hostnames:
     - bashboard.lab.blacklotus89898.ca
   rules:
+    # Edits: bashboard-login (authentik) covers exactly this prefix and sets
+    # X-Authentik-Username after sign-in.
     - backendRefs:
         - group: ""
           kind: Service
           name: bashboard-svc
           port: 8080
           weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /api/edit
+    # Everything else is open, so a client-sent X-Authentik-Username is removed.
+    # A path spelled to miss the login rule (//api/edit/x, /API/edit/x) lands
+    # here and loses the header, even if the app ever started tidying paths.
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: bashboard-svc
+          port: 8080
+          weight: 1
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove: ["X-Authentik-Username"]
       matches:
         - path:
             type: PathPrefix
