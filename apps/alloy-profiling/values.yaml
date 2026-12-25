@@ -1,0 +1,114 @@
+# Grafana Alloy DaemonSet: eBPF CPU profiles of every pod on the node, sent to
+# apps/pyroscope. Config follows the Pyroscope "eBPF profiling on Kubernetes"
+# guide. pyroscope.ebpf needs root in the host PID namespace (privileged).
+alloy:
+  enableReporting: false # no usage reports to Grafana Labs
+  configMap:
+    create: true
+    content: |
+      discovery.kubernetes "local_pods" {
+        selectors {
+          field = "spec.nodeName=" + env("NODE_NAME")
+          role  = "pod"
+        }
+        role = "pod"
+      }
+      // Labels for filtering in Grafana (dashboard "Profiles"): namespace, pod,
+      // node, container, and service_name = <namespace>/<container>.
+      discovery.relabel "local_pods" {
+        targets = discovery.kubernetes.local_pods.targets
+        rule {
+          action        = "drop"
+          regex         = "Succeeded|Failed|Completed"
+          source_labels = ["__meta_kubernetes_pod_phase"]
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_pod_node_name"]
+          target_label  = "node"
+        }
+        rule {
+          action        = "replace"
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          action        = "replace"
+          separator     = "/"
+          source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+          target_label  = "service_name"
+        }
+      }
+      pyroscope.ebpf "instance" {
+        forward_to = [pyroscope.write.endpoint.receiver]
+        targets    = discovery.relabel.local_pods.output
+      }
+      pyroscope.write "endpoint" {
+        endpoint {
+          url = "http://pyroscope.monitoring.svc.cluster.local:4040"
+        }
+      }
+  extraEnv:
+    - name: NODE_NAME
+      valueFrom:
+        fieldRef:
+          fieldPath: spec.nodeName
+  securityContext:
+    privileged: true
+    runAsGroup: 0
+    runAsUser: 0
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 512Mi
+  livenessProbe:
+    httpGet:
+      path: /-/healthy
+      port: 12345
+    initialDelaySeconds: 30
+    periodSeconds: 30
+
+controller:
+  type: daemonset
+  hostPID: true
+
+# The reloader sidecar would need its own probes (Kyverno); a config change
+# restarts the pod through Argo CD instead.
+configReloader:
+  enabled: false
+
+# Least privilege: pyroscope.ebpf only needs to list pods to label profiles.
+# The chart default also reads secrets, configmaps, logs and CRDs.
+rbac:
+  rules:
+    - apiGroups: [""]
+      resources: ["pods"]
+      verbs: ["get", "list", "watch"]
+  clusterRules: # the chart needs at least one; node names only
+    - apiGroups: [""]
+      resources: ["nodes"]
+      verbs: ["get", "list", "watch"]
+
+# Nothing needs to reach Alloy: it only pushes to Pyroscope. No Service, and a
+# NetworkPolicy with no ingress rules (kubelet probes from the node still pass,
+# see services/grove/networkpolicy.yaml).
+service:
+  enabled: false
+networkPolicy:
+  enabled: true
+  policyTypes:
+    - Ingress
+  ingress: []
