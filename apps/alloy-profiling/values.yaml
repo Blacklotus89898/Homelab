@@ -53,3 +53,26 @@ controller:
 # restarts the pod through Argo CD instead.
 configReloader:
   enabled: false
+
+# Least privilege: pyroscope.ebpf only needs to list pods to label profiles.
+# The chart default also reads secrets, configmaps, logs and CRDs.
+rbac:
+  rules:
+    - apiGroups: [""]
+      resources: ["pods"]
+      verbs: ["get", "list", "watch"]
+  clusterRules: # the chart needs at least one; node names only
+    - apiGroups: [""]
+      resources: ["nodes"]
+      verbs: ["get", "list", "watch"]
+
+# Nothing needs to reach Alloy: it only pushes to Pyroscope. No Service, and a
+# NetworkPolicy with no ingress rules (kubelet probes from the node still pass,
+# see services/grove/networkpolicy.yaml).
+service:
+  enabled: false
+networkPolicy:
+  enabled: true
+  policyTypes:
+    - Ingress
+  ingress: []
