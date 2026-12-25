@@ -86,6 +86,7 @@ groups:
       - {name: mtl.lab.home, type: http, url: "https://mtl.lab.blacklotus89898.ca/health"} # pod is gateway-only (networkpolicy.yaml), so no in-cluster monitor
       - {name: grove.lab.home, type: http, url: "https://grove.lab.home/health"}
       - {name: paste.lab.home, type: http, url: "https://paste.lab.blacklotus89898.ca/health"}
+      - {name: bashboard.lab.home, type: http, url: "https://bashboard.lab.blacklotus89898.ca/health"}
       - {name: budget.lab.home, type: http, url: "https://budget.lab.home/health"}
       - {name: collections.lab.home, type: http, url: "https://collections.lab.blacklotus89898.ca/robots.txt", note: "Koillection; every other path needs the login"}
       - {name: element.lab.home, type: http, url: "https://element.lab.blacklotus89898.ca/version", note: "Element Web, chat in a browser"}

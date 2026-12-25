@@ -84,6 +84,29 @@ spec:
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/raw/*", "/health", "/metrics"]
 ---
+# Login in front of Bashboard's changes (services/bashboard): upload, delete, save a look.
+# The page and its library are open on the LAN, like mtl. /login exists only to
+# send a browser through this rule. The app refuses /api/edit/* without
+# X-Authentik-Username, so if this policy were missing, changes stop.
+# Direct pod access is closed by services/bashboard/networkpolicy.yaml.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: bashboard-login
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      istio: gateway
+  action: CUSTOM
+  provider:
+    name: authentik
+  rules:
+    - to:
+        - operation:
+            hosts: ["bashboard.lab.blacklotus89898.ca", "bashboard.lab.blacklotus89898.ca:*"]
+            paths: ["/login", "/api/edit/*"]
+---
 # Login in front of RomM (services/romm, retro games). RomM has its own account,
 # but it had several holes this year that work without one, so everything stays
 # behind authentik, including /api/heartbeat (it shows the version and settings).

@@ -29,6 +29,7 @@ images that `services/<name>/` deploys by commit SHA.
 | Grove (private) | habits, health and finance in one daily app | `services/grove` |
 | [MTL-Events](https://github.com/Blacklotus89898/MTL-Events) | Montréal transit and city events | `services/mtl` |
 | Paste (private) | share snippets and files between devices | `services/paste` |
+| Bashboard | music posters that move with your songs, with a media library | `services/bashboard` |
 | [Burrow](https://github.com/Blacklotus89898/Burrow) | own browser games: Burrow (dig and build) and Short Fuse (bombs, with bots) | `services/burrow` |
 | [DaVinci](https://github.com/Blacklotus89898/DaVinci) | knowledge base (runbooks, solutions) + its MCP server: **remembers** | workstation MCP; Warden reads its `docs/` |
 | [tether](https://github.com/Blacklotus89898/tether) (private) | laptop thin client: WireGuard, Proxmox dev VMs, SSH / VS Code / tmux: **connects** | runs on laptops; scoped PVE token (ROADMAP 2026-11-24) |
@@ -127,6 +128,7 @@ NodePorts (listed under Known issues) still work but are legacy; prefer the host
 | Grove | https://grove.lab.blacklotus89898.ca (`grove.lab.home` redirects) | habits, health, finance; authentik login |
 | mtl | https://mtl.lab.home | Montréal transit and events; no login |
 | Paste | https://paste.lab.home | snippets and files; authentik login, except `/raw/<id>` links |
+| Bashboard | https://bashboard.lab.blacklotus89898.ca | music posters and player; open on the LAN, authentik login to upload or delete |
 | Budget | https://budget.lab.home | expenses and wishlist (Actual Budget); signs in with authentik itself |
 | Koillection | https://collections.lab.home | catalogue of favourites (movies, music, restaurants, places); authentik login, then a Koillection account |
 | Glance | https://glance.lab.blacklotus89898.ca | the start page; authentik login; trusted certificate (`glance.lab.home` redirects). The old copy at http://glance.home:8080 runs until it is switched off |
@@ -190,7 +192,7 @@ archive/            # Retired config (Jenkins, ARC)
 | -2  | Istio gateway, OTel operator, VictoriaMetrics |
 | -1  | OpenObserve, ntfy, uptime-kuma, heartbeat, argo-rollouts, pod-cleanup |
 |  0  | Gateways (routes, login), observability, opencost, authentik, petal, tulip, warden, kavita, linkding, audiobookshelf, backstage-k8s-rbac, blackbox-exporter, kube-bench, node-prune, staging-overlays (ApplicationSet) |
-|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat, budget, koillection, glance, element |
+|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat, budget, koillection, glance, element, bashboard |
 
 ---
 
@@ -222,7 +224,7 @@ ssh k3s-worker-01 "sudo cp /opt/cni/bin/istio-cni /var/lib/rancher/k3s/data/cni/
 
 **Namespaces NOT in the mesh (intentional):**
 - `petal` — NodePort access + DinD sidecar (mesh interference with Docker builds)
-- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`, `login-watch`, `chat`, `budget`, `koillection`, `glance`, `element`): not enrolled
+- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`, `login-watch`, `chat`, `budget`, `koillection`, `glance`, `element`, `bashboard`): not enrolled
 
 ---
 

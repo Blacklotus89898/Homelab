@@ -72,7 +72,7 @@ flowchart TB
       ABS["audiobookshelf :30030"]
     end
     subgraph own["one namespace each — NOT in mesh"]
-      OWN["warden · tulip · sprout<br/>grove · mtl · paste<br/>budget · koillection · glance · element"]
+      OWN["warden · tulip · sprout<br/>grove · mtl · paste<br/>budget · koillection · glance · element · bashboard"]
       ROMM["romm + MariaDB<br/>games on VirtioFS"]
       LUA["luanti<br/>game server, UDP :30000"]
       BUR["burrow<br/>browser games, :30010"]
@@ -135,7 +135,7 @@ flowchart TB
   Wm3 --> Wm2["−2 · istio-gateway · otel-operator · victoria-metrics"]
   Wm2 --> Wm1["−1 · openobserve · ntfy · uptime-kuma<br/>heartbeat · argo-rollouts · pod-cleanup"]
   Wm1 --> W0["0 · gateways · platform-observability · opencost<br/>authentik · petal · tulip · warden · backstage-k8s-rbac<br/>kavita · linkding · audiobookshelf · blackbox-exporter<br/>kube-bench · node-prune · staging-overlays"]
-  W0 --> W1["1 · backstage · sprout · grove · mtl · paste<br/>romm · luanti · burrow · chat · budget · koillection · glance · element<br/>opencanary · lan-watch · dns-watch · login-watch"]
+  W0 --> W1["1 · backstage · sprout · grove · mtl · paste<br/>romm · luanti · burrow · chat · budget · koillection · glance · element · bashboard<br/>opencanary · lan-watch · dns-watch · login-watch"]
 ```
 
 Namespaces carry their Istio ambient label at creation time (wave -5) so pods in
@@ -357,7 +357,7 @@ flowchart LR
 | backstage | ✅ | enrolled 2026-11-25 with its move to https://backstage.lab.home |
 | petal | ❌ | privileged DinD sidecar |
 | monitoring/uptime-kuma (pod-level opt-out) | ❌ | ztunnel completes every outbound TCP connect locally — TCP port probes from inside the mesh always read UP; probers must sit outside it (KB solutions/istio-ambient-fake-tcp-connect.md) |
-| warden, tulip, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat, budget, koillection, glance, element | ❌ | not enrolled; all but warden, sprout and lan-watch (host network) have a NetworkPolicy instead |
+| warden, tulip, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat, budget, koillection, glance, element, bashboard | ❌ | not enrolled; all but warden, sprout and lan-watch (host network) have a NetworkPolicy instead |
 | heartbeat | ❌ | a CronJob that only pushes to GitHub; nothing to protect in-mesh |
 
 ---

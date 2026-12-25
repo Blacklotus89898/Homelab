@@ -3,8 +3,8 @@
 The start page: <https://glance.lab.blacklotus89898.ca>, on the home network or over WireGuard.
 Its certificate is from Let's Encrypt, so no device needs the lab CA. The old name
 `glance.lab.home` redirects there, and still serves `/api/healthz` for the in-cluster probes. It is
-[Glance](https://github.com/glanceapp/glance) with the pages Home, Grove, Montréal, Career, Brain,
-Homelab, Finance and Tech.
+[Glance](https://github.com/glanceapp/glance) with the pages Home, Grove, Montréal, Music, Career,
+Brain, Homelab, Finance and Tech.
 
 ## Change the page
 

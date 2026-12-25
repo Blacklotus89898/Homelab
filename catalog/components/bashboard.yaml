@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: bashboard
+  description: "Music posters that move with your songs, with a small media library"
+  links:
+    - url: https://bashboard.lab.blacklotus89898.ca
+      title: bashboard
+    - url: https://github.com/Blacklotus89898/Bashboard
+      title: Source
+  annotations:
+    argocd/app-name: bashboard
+    backstage.io/kubernetes-namespace: bashboard
+    backstage.io/kubernetes-label-selector: 'app=bashboard'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/bashboard
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab

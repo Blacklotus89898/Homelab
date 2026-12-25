@@ -6,7 +6,7 @@ Guide for any coding agent (Claude Code, Codex, Cursor, Copilot, Gemini…) and 
 
 GitOps source of truth for a k3s cluster. ArgoCD (app-of-apps, root at `bootstrap/root-app.yaml`)
 reconciles everything in `apps/` automatically. Sibling repos (Petal, Tulip, Warden, Sprout,
-Grove, MTL-Events, Paste, Burrow, DaVinci) ship code and images; this repo decides how they run.
+Grove, MTL-Events, Paste, Burrow, Bashboard, DaVinci) ship code and images; this repo decides how they run.
 
 **The one rule: all cluster changes go through git commit → push → ArgoCD sync.** Never
 `kubectl apply`/`edit`/`scale` live objects outside `bootstrap/` — ArgoCD reverts out-of-band

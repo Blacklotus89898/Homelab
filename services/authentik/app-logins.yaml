@@ -40,6 +40,28 @@ data:
           user: !Find [authentik_core.user, [username, akadmin]]
         attrs:
           order: 0
+      # Bashboard, music posters (services/bashboard; policy bashboard-login in platform/gateways/authz.yaml)
+      - model: authentik_providers_proxy.proxyprovider
+        id: bashboard-provider
+        identifiers: {name: bashboard}
+        attrs:
+          mode: forward_single
+          external_host: https://bashboard.lab.blacklotus89898.ca
+          authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+          invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      - model: authentik_core.application
+        id: bashboard-app
+        identifiers: {slug: bashboard}
+        attrs:
+          name: Bashboard
+          provider: !KeyOf bashboard-provider
+          meta_launch_url: https://bashboard.lab.blacklotus89898.ca
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf bashboard-app
+          user: !Find [authentik_core.user, [username, akadmin]]
+        attrs:
+          order: 0
       # Every forward-auth provider the gateway uses (platform/gateways/routes.yaml, *-authentik-outpost).
       - model: authentik_outposts.outpost
         identifiers: {managed: goauthentik.io/outposts/embedded}
@@ -51,3 +73,4 @@ data:
             - !Find [authentik_providers_proxy.proxyprovider, [name, romm]]
             - !Find [authentik_providers_proxy.proxyprovider, [name, warden-console]]
             - !KeyOf glance-provider
+            - !KeyOf bashboard-provider

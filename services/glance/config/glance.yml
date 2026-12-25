@@ -227,6 +227,10 @@ pages:
                 url: https://burrow.lab.blacklotus89898.ca/
                 check-url: https://burrow.lab.blacklotus89898.ca/health
                 icon: mdi:bomb
+              - title: Bashboard
+                url: https://bashboard.lab.blacklotus89898.ca/
+                check-url: https://bashboard.lab.blacklotus89898.ca/health
+                icon: mdi:music-box-multiple
               - title: Chat # Element X on phones; in a browser, Element Web
                 url: https://element.lab.blacklotus89898.ca/
                 check-url: https://chat.blacklotus89898.ca:30020/health
@@ -614,6 +618,21 @@ pages:
             feeds:
               - url: https://www.mtlblog.com/feeds/feed.rss
                 title: MTL Blog
+
+  # ---------------------------------------------------------------------------
+  # Music: the Bashboard player (services/bashboard). It shows the look saved
+  # there as "glance" and plays the library; "Open studio" leads to the editor.
+  # Its FRAME_ANCESTORS setting must name this page's address.
+  # ---------------------------------------------------------------------------
+  - name: Music
+    columns:
+      - size: full
+        widgets:
+          - type: iframe
+            title: Bashboard
+            title-url: https://bashboard.lab.blacklotus89898.ca/
+            source: https://bashboard.lab.blacklotus89898.ca/embed
+            height: 860
 
   # ---------------------------------------------------------------------------
   # Career: tech events and open jobs, both pages of mtl. Each has its own
