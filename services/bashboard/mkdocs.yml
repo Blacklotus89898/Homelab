@@ -1,5 +1,5 @@
 site_name: bashboard
-site_description: "Music posters that move with your songs, with a small media library"
+site_description: "Music visualizer built from parts, with a small media library"
 docs_dir: docs
 plugins:
   - techdocs-core

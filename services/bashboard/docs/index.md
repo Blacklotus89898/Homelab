@@ -35,8 +35,18 @@ applies within the hour). Until then, uploading fails and everything else works.
 300 MB per file and 2 GB in all (`deployment.yaml`). Everything is on the volume `bashboard-data`
 and is **not backed up**: keep the originals.
 
-## Change the code
+## Operate
 
-The app is its own repo, [Bashboard](https://github.com/Blacklotus89898/Bashboard). Pushing to its
-`main` builds `ghcr.io/blacklotus89898/bashboard:<commit-sha>`; bump the tag in `deployment.yaml`.
-Never set `OPEN_EDIT` here: it turns the login check off.
+```sh
+kubectl -n argocd get app bashboard          # Synced / Healthy
+kubectl -n bashboard logs deploy/bashboard   # uploads, refusals
+```
+
+- **Upgrade:** the app is its own repo, [Bashboard](https://github.com/Blacklotus89898/Bashboard).
+  A push to its `main` builds and scans `ghcr.io/blacklotus89898/bashboard:<commit-sha>`. Check that it
+  is green for that commit, then bump the image in `deployment.yaml`.
+- **Metrics:** `bashboard_library_files`, `bashboard_library_bytes`, `bashboard_uploads_total`,
+  `bashboard_refused_total`, `bashboard_build_info`. Alerts: the shared front-door alerts.
+- **"The library is full":** delete files in the Library tab, or raise `MAX_TOTAL_MB` if the worker's disk allows.
+- **Glance shows an empty frame:** its address must be in `FRAME_ANCESTORS`.
+- Never set `OPEN_EDIT` here: it turns the login check off.

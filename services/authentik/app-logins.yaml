@@ -40,7 +40,7 @@ data:
           user: !Find [authentik_core.user, [username, akadmin]]
         attrs:
           order: 0
-      # Bashboard, music posters (services/bashboard; policy bashboard-login in platform/gateways/authz.yaml)
+      # Bashboard, music visualizer (services/bashboard; policy bashboard-login in platform/gateways/authz.yaml)
       - model: authentik_providers_proxy.proxyprovider
         id: bashboard-provider
         identifiers: {name: bashboard}
