@@ -70,8 +70,8 @@ TechDocs builds, NodePort conflict check, Trivy.
 - **Platform change:** branch, edit manifests, PR, let `Validate PR` pass, merge, then watch the
   ArgoCD app converge (commands above). Decisions → new ADR in `docs/adr/`; roadmap item → tick it
   and add to the decision log in `docs/ROADMAP.md`.
-- **Tulip image:** `bump-tulip.yaml` opens the SHA bump PR when Tulip publishes a new image. Merge
-  deploys it; closing the PR skips that image.
+- **App images (Tulip, Warden):** `bump-images.yaml` opens a SHA bump PR when the app publishes a new
+  image (one matrix entry per app). Merge deploys it; closing the PR skips that image.
 
 ## Conventions
 
