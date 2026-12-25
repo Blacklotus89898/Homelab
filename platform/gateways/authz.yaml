@@ -87,7 +87,9 @@ spec:
 # Login in front of Bashboard's changes (services/bashboard): upload, delete, save a look.
 # The page and its library are open on the LAN, like mtl. /login exists only to
 # send a browser through this rule. The app refuses /api/edit/* without
-# X-Authentik-Username, so if this policy were missing, changes stop.
+# X-Authentik-Username, so if this policy were missing, changes stop. The paths
+# match the /api/edit rule in services/bashboard/route.yaml; every other route
+# strips the header, so it can't be forged around this policy.
 # Direct pod access is closed by services/bashboard/networkpolicy.yaml.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
@@ -105,7 +107,7 @@ spec:
     - to:
         - operation:
             hosts: ["bashboard.lab.blacklotus89898.ca", "bashboard.lab.blacklotus89898.ca:*"]
-            paths: ["/login", "/api/edit/*"]
+            paths: ["/login", "/api/edit", "/api/edit/*"]
 ---
 # Login in front of RomM (services/romm, retro games). RomM has its own account,
 # but it had several holes this year that work without one, so everything stays
