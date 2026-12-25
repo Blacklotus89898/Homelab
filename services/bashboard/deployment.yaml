@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bashboard
-          image: ghcr.io/blacklotus89898/bashboard:dee01e118ec05456e05db63bc42c5c0440f87a14 # v0.1.0
+          image: ghcr.io/blacklotus89898/bashboard:0bb3791b7b99a3d8d3f8bbf36a54991f2db4bbaa # main after v0.1.0: themes + Dockerfile fix (Bashboard #3, #4)
           imagePullPolicy: IfNotPresent
           env:
             - {name: MAX_FILE_MB, value: "300"}
