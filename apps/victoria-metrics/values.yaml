@@ -65,6 +65,27 @@ vmagent:
         cpu: 500m
         memory: 500Mi
 
+# API server scrape: the chart default endpoint, plus a filter. 2026-12-26 audit:
+# ~51k series (a quarter of all) came from these histograms, used by no alert
+# rule and no dashboard. Kept on purpose: apiserver_request_sli_duration_* (the
+# built-in API server SLO rules) and apiserver_request_duration_* (the
+# "Kubernetes / System / API Server" dashboard). This list replaces the chart's,
+# so the endpoint fields below are copied from chart 0.95.0.
+kubeApiServer:
+  vmScrape:
+    spec:
+      endpoints:
+        - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+          port: https
+          scheme: https
+          tlsConfig:
+            caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            serverName: kubernetes
+          metricRelabelConfigs:
+            - action: drop
+              source_labels: [__name__]
+              regex: "etcd_request_duration_seconds_bucket|apiserver_request_body_size_bytes_bucket|apiserver_response_sizes_bucket|apiserver_watch_.*_bucket"
+
 # k3s embeds scheduler + controller-manager in the control-plane binary — the
 # chart's standalone-pod scrapes/rules can never find targets here and would
 # false-positive (KubeSchedulerDown / KubeControllerManagerDown / no-data rules).
