@@ -631,7 +631,7 @@ pages:
           - type: iframe
             title: Bashboard
             title-url: https://bashboard.lab.blacklotus89898.ca/
-            source: https://bashboard.lab.blacklotus89898.ca/embed
+            source: https://bashboard.lab.blacklotus89898.ca/embed?today
             height: 860
 
   # ---------------------------------------------------------------------------
