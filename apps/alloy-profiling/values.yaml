@@ -77,6 +77,14 @@ alloy:
     limits:
       cpu: 300m
       memory: 1Gi
+  # Symbol cache on the node (2026-12-26): pyroscope.ebpf keeps symbols in
+  # /tmp/symb-cache (~300 MiB on the worker, no flag to cap it). In the
+  # container layer it was rebuilt after every restart, at high memory and CPU
+  # (the 512Mi OOM above). The init container below caps it at 1 GiB.
+  mounts:
+    extra:
+      - name: symb-cache
+        mountPath: /tmp/symb-cache
   livenessProbe:
     httpGet:
       path: /-/healthy
@@ -87,6 +95,30 @@ alloy:
 controller:
   type: daemonset
   hostPID: true
+  volumes:
+    extra:
+      - name: symb-cache
+        hostPath:
+          path: /var/lib/alloy-profiling/symb-cache
+          type: DirectoryOrCreate
+  # Cache cap: the directory only grows (a new entry per new binary build), so
+  # start empty when it passes 1 GiB.
+  initContainers:
+    - name: symb-cache-cap
+      image: docker.io/grafana/alloy:v1.23.0 # same image as Alloy: no extra pull
+      command: ["sh", "-c"]
+      args:
+        - 'm=$(du -sm /cache | cut -f1); echo "symb-cache ${m} MiB"; if [ "$m" -gt 1024 ]; then rm -rf /cache/* && echo cleared; fi'
+      volumeMounts:
+        - name: symb-cache
+          mountPath: /cache
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
 
 # The reloader sidecar would need its own probes (Kyverno); a config change
 # restarts the pod through Argo CD instead.
