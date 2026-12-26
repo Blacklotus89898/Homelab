@@ -86,6 +86,27 @@ kubeApiServer:
               source_labels: [__name__]
               regex: "etcd_request_duration_seconds_bucket|apiserver_request_body_size_bytes_bucket|apiserver_response_sizes_bucket|apiserver_watch_.*_bucket"
 
+# Kubelet scrapes: chart default filters, plus one. k3s runs the API server in
+# the same process as the kubelet, so the kubelet /metrics on debian also served
+# every API server metric (~70k series, a copy of the apiserver job; 2026-12-26
+# audit). Built-in rules sum these without a job filter, so the copy also doubled
+# their totals. This list replaces the chart's: the first three are copied from
+# chart 0.95.0.
+kubelet:
+  vmScrape:
+    spec:
+      metricRelabelConfigs:
+        - action: labeldrop
+          regex: (uid)
+        - action: labeldrop
+          regex: (id|name)
+        - action: drop
+          source_labels: [__name__]
+          regex: (rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)
+        - action: drop
+          source_labels: [__name__]
+          regex: "(apiserver|etcd|aggregator|apiextensions|watch_cache|kine)_.*"
+
 # k3s embeds scheduler + controller-manager in the control-plane binary — the
 # chart's standalone-pod scrapes/rules can never find targets here and would
 # false-positive (KubeSchedulerDown / KubeControllerManagerDown / no-data rules).
