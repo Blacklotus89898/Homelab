@@ -43,7 +43,9 @@ spec:
             - {name: NTFY_TOPIC, value: security}
           resources: # measured 16Mi
             requests: {cpu: 10m, memory: 24Mi}
-            limits: {cpu: 100m, memory: 64Mi}
+            # cpu 100m->250m 2026-12-26: avg 2-3m, but short bursts were throttled
+            # 18-45% of CPU periods. A limit reserves nothing.
+            limits: {cpu: 250m, memory: 64Mi}
           # The file is touched on every ARP message heard. The whole LAN is asked every
           # 5 minutes, so 15 minutes of silence means it is deaf.
           readinessProbe:

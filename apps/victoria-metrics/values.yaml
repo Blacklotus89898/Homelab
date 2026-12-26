@@ -47,6 +47,23 @@ vmsingle:
         # 2026-09-29). 2Gi ≈ 5.5x idle headroom; the monitoring LimitRange
         # max was raised to match (platform/observability/limitrange.yaml).
         memory: 2Gi
+        # 2026-12-26: no CPU limit here meant the LimitRange default 250m; p99
+        # 135m, throttled 13% of periods, which slows Grafana queries. 1 = the
+        # LimitRange max.
+        cpu: "1"
+
+# vmagent: operator defaults (200m CPU) throttled it 16% of periods (p99 56m,
+# bursty scrapes), 2026-12-26. Memory kept at the operator defaults; this block
+# replaces them all.
+vmagent:
+  spec:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 200Mi
+      limits:
+        cpu: 500m
+        memory: 500Mi
 
 # k3s embeds scheduler + controller-manager in the control-plane binary — the
 # chart's standalone-pod scrapes/rules can never find targets here and would

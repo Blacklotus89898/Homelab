@@ -4,7 +4,9 @@ metadata:
   name: pod-cleanup
   namespace: kube-system
 spec:
-  schedule: "*/15 * * * *"
+  # Hourly since 2026-12-26 (was every 15 min): each run starts a pod, i.e. writes
+  # on the slow node disk; a few finished pods waiting up to an hour are harmless.
+  schedule: "7 * * * *"
   jobTemplate:
     spec:
       ttlSecondsAfterFinished: 60
