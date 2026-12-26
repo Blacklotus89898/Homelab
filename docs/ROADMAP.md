@@ -14,15 +14,15 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
 
 ## Status (updated 2026-10-23)
 
-- [ ] **Phase 0 — clear the backlog** (September 2026 work recorded below, reboot confirmations outstanding)
+- [x] **Phase 0 — clear the backlog** ✅ 2026-12-25 (reboots confirmed)
   - [x] cert-manager sync Unknown → removed schema-invalid `revisionHistoryLimit` (runbooks/cert-manager-sync-unknown.md)
   - [x] cainjector OOMKilled 33 restarts → limit 128Mi (runbooks/cert-manager-cainjector-oom.md)
   - [x] istio webhook sync ping-pong → `ignoreDifferences` jsonPointers on `caBundle`+`failurePolicy` (runbooks/argocd-empty-diff-sync-loop.md — benign 5-min no-op apply remains, documented)
   - [x] paperless disabled (scaled to 0, PVCs kept — revival: solutions/paperless-disabled.md)
   - [x] Daily audit live: Task Scheduler 08:23 → `.claude/scripts/daily-audit.ps1` → `~/homelab-audits/`
   - [x] Disk reclaim: worker 73%→65% (image prune ~3.9G), debian journal 207M
-  - [ ] Confirm whether the planned debian reboot took place. The uptime recorded in September is historical.
-  - [ ] Confirm whether the planned worker reboot took place.
+  - [x] debian reboot confirmed ✅ 2026-12-25: `node_boot_time_seconds` and the node's Ready transition both read 2026-11-29
+  - [x] worker reboot confirmed ✅ 2026-12-25: booted 2026-11-29 (same evidence)
   - [x] Proxmox host disk audit (2026-09-29, read-only; tools/plink-headless-password-ssh.md) — findings:
     - **`hard_drive` (1.9T, 94%) is the crisis; it's user data, not cruft**: `smb_data` 1.61T (media/downloads served by CT 112 smb, consumed by jellyfin 114 + qbittorrent 113 via qb-data CIFS = same disk), `images` 152G (VMs 100/103/104), `template` 13G. Zero ISOs/dumps/snapshots. Reclaim = user curation or a new disk. **2026-11-28: new disk added** — `smb_data` moved to a 4.5T USB disk (`/mnt/pve/media`); see decision log 2026-11-29.
     - **local-lvm pool fine** (794G, 41% actual). But 4 CT rootfs nearly FULL (will break): jellyfin 114 @99.8%/16G, npm 120 @96.6%/8G, immich 134 @93.5%/30G, qbittorrent 113 @92.5%/20G → resize via `pct resize <ct> rootfs +8G` (**pending user OK**).
@@ -109,7 +109,8 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
     - [ ] **Rotate OpenObserve credentials** — repo is PUBLIC and `infrastructure/openobserve/secret.yaml` + `OO_AUTH` in `platform/observability/otel-collector.yaml` carry `admin@homelab.local`/`admin` in plaintext (in git history forever → sealing alone is not enough). Change via OpenObserve's API/UI first (root env is read on first start only — verify), then seal + `OO_AUTH` from a `secretKeyRef`. Or retire OpenObserve (P2).
   - P1
     - [x] Bootstrap rehearsal (local) ✅ 2026-11-05: k3d on ubuntu.home, no keyring, 22/30 apps converged, no sync-wave deadlock. Found two rebuild blockers (authentik digest gone from ghcr; linkding PVC pinned volumeName), fixed in #20/#21 (KB solutions/image-digest-rot-and-pvc-volumename.md). Results in `docs/bootstrap.md` → Rehearsal
-    - [ ] Bootstrap rehearsal in CI + a scheduled check that every pinned image digest still resolves with linux/amd64; keyring-restore (phase 5) still unproven
+    - [x] Scheduled image check ✅ 2026-12-25: `tools/check-images.py` + `.github/workflows/image-check.yaml` (Mondays). Every `image:` pinned in services/, infrastructure/, platform/, apps/, bootstrap/ must resolve with linux/amd64; a problem opens one issue, a clean run closes it. First run: 40/41 ok, `tulip-ibgateway` skipped (private; its pull secret is off limits). Helm chart default images are not covered
+    - [ ] Bootstrap rehearsal in CI; keyring-restore (phase 5) still unproven
     - [x] Petal multi-repo runs ✅ 2026-10-24 (Petal ADR 0004, Petal 456e289; Homelab 1b01bb5 → 7d4e66f): allowlist ConfigMap, `petal-checkout` step, `petal.io/repo` annotation drives `petal:run`; Jenkins' old job lives on as `.petal/pipelines/validate.yaml` (first real runs caught two silent-pass bugs in the NodePort check — KB solutions/petal-multi-repo-runs.md)
     - [x] Pi-hole DNS captured ✅ 2026-11-05: `hosts/pihole/` has 35 `dns.hosts` records plus the `*.lab.home` dnsmasq wildcard (cnameRecords is empty), with re-capture and restore steps
     - [x] Pi-hole settings + lists captured ✅ 2026-11-26: `hosts/pihole/capture.sh` (read-only, secrets redacted on the Proxmox host); Pi-hole v6.4.1, upstreams 1.1.1.1/1.0.0.1, 1 adlist (StevenBlack), no domainlist entries, Default group only
@@ -117,13 +118,13 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
     - [ ] Floater: decide paperless (6 PVCs ≈ 22Gi) — adopt or delete
     - [ ] Branch protection is admin-bypassed on every push ("Bypassed rule violations… 8 of 8 required status checks") — enforce for admins or document the bypass as policy
     - [ ] Re-run `tools/uptime-kuma/provision.py` (user creds) — 13 monitors still on `:30328`
-    - [ ] Backstage via the gateway (`https://backstage.lab.home`; GitHub OAuth callback is the user step)
+    - [ ] Backstage via the gateway: `https://backstage.lab.home` answers 200 (2026-12-25); left: confirm the GitHub OAuth callback (user step)
     - [ ] authentik SSO for ArgoCD + Backstage, plus a real Backstage permission policy (today: sign-in limited to `catalog/users.yaml`; the scoped `automation` token can run ANY template, incl. `homelab-service` which publishes to GitHub)
   - P2
     - [x] Consolidate CI: ARC + Jenkins retired 2026-10-23 (ADR 0010; commits 6f07dd7 → 307903e) — GitHub Actions + Petal; reactivation runbooks in `docs/runbooks/`. Petal multi-repo (Petal ADR 0004, proposed) is what takes over Jenkins' old job
     - [ ] OpenObserve → VictoriaLogs (one metrics+logs vendor, removes a 20Gi PVC and the plaintext creds)
     - [ ] ADR 0009 next phases: STRICT mTLS per namespace, default-deny AuthorizationPolicies, waypoint for L7
-    - [ ] Worker disk 76% after the retirement + image prune (10-24) — each Backstage release adds a large image; watch the trend
+    - [ ] Worker disk: watch the trend (each Backstage release adds a large image). 76% on 10-24; 2026-12-25: worker 67% (75% 30 days earlier), debian 63%
     - [x] Isolated security lab, stage 1: Kali behind its own firewall, for Hack The Box (ADR 0012) ✅ 2026-12-17
     - [ ] Security lab, stage 2: own vulnerable targets such as Juice Shop, without internet (KB `runbooks/security-lab.md`)
     - [ ] Proxmox (user): CT rootfs near full (jellyfin 99.8%, npm 96.6%), VLAN firewall drift, SMR `hard_drive` holding both k3s VM disks (10% full on 2026-12-17, after the media move)
@@ -253,3 +254,4 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
 | 2026-12-25 | **Bashboard added** (`bashboard`, `https://bashboard.lab.blacklotus89898.ca`) — a music visualizer that turns a song, MP4 or MIDI file into a moving poster; a library of up to 2 GB, and a player on Glance's new Music page; open on the LAN, authentik login for changes | Own repo (`Blacklotus89898/Bashboard`), so the visualizer has its own history and runs anywhere. The browser does all the work; the pod is a small standard-library Python server. The library is not backed up |
 | 2026-12-25 | **Continuous profiling added** (`pyroscope` single binary + `alloy-profiling` eBPF DaemonSet, both in `monitoring`; Pyroscope data source in Grafana) | Disk I/O on the shared SMR disk is the likely bottleneck and nothing showed where time goes per pod. Retention 7 days bounds the disk (local-path does not enforce PVC size). Alloy runs privileged with hostPID, as eBPF requires; usage reporting off. Off-CPU (disk wait) graphs stay a manual step: DaVinci runbook `slow-service-flame-graph.md` |
 | 2026-12-25 | **Image bumps for Warden** (`.github/workflows/bump-images.yaml`, replaces `bump-tulip.yaml`) | One pull-based workflow with a matrix per app; Warden's deployment and backup job move together in one PR. Pull keeps write access to Homelab out of the app repos. |
+| 2026-12-25 | **Weekly pinned-image check** (`tools/check-images.py`, `.github/workflows/image-check.yaml`) | A deleted tag or digest (authentik's, once) only surfaces on the next pull, as ImagePullBackOff. Stdlib only, anonymous registry access; own private ghcr images are skipped rather than read with the pull secret |
