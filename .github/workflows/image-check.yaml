@@ -1,0 +1,50 @@
+# Weekly: does every image pinned in this repo still resolve, with a linux/amd64 build?
+# A deleted tag or digest only bites on the next pull (a rebuild, a node move, an
+# evicted image), as ImagePullBackOff. This finds it first (roadmap Phase 5 P1;
+# authentik's digest vanished from ghcr once). A problem opens one issue; later
+# runs comment on it, and a clean run closes it.
+name: Image check
+
+on:
+  schedule:
+    - cron: "41 7 * * 1" # Mondays 07:41 UTC
+  workflow_dispatch:
+  pull_request:
+    paths: ["tools/check-images.py", ".github/workflows/image-check.yaml"]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check pinned images
+        id: run
+        run: |
+          set +e
+          python3 tools/check-images.py | tee /tmp/out.txt
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          { echo '### Image check'; echo '```'; grep -v '^ok ' /tmp/out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Open, update or close the issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.run.outputs.code }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          existing=$(gh issue list --state open --json number,title \
+            --jq '.[] | select(.title | startswith("Pinned images")) | .number' | head -1)
+          if [ "$CODE" = "0" ]; then
+            [ -n "$existing" ] && gh issue close "$existing" --comment "All pinned images resolve again ($RUN)."
+            exit 0
+          fi
+          { echo "These pinned images no longer resolve, or lack a linux/amd64 build. A pull (rebuild, node move, evicted image) would fail:"; echo; echo '```'; grep '^FAIL' /tmp/out.txt; echo '```'; echo; echo "Fix: pin a tag or digest that exists (same version if possible), PR, merge. Run: $RUN"; } > /tmp/body.md
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body-file /tmp/body.md
+          else gh issue create --title "Pinned images no longer resolve" --body-file /tmp/body.md; fi
+          exit 1
+      - name: Fail the PR check on a problem
+        if: github.event_name == 'pull_request' && steps.run.outputs.code != '0'
+        run: exit 1
