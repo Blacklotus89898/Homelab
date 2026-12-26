@@ -1,0 +1,14 @@
+[Unit]
+Description=Front-door probe (pushes to ntfy.sh when the homelab front door is down)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/front-door-probe
+DynamicUser=no
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+StateDirectory=front-door-probe
