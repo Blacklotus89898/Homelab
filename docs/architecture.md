@@ -332,7 +332,6 @@ flowchart LR
   NP --> P30000["UDP :30000 luanti"]
   NP --> P30010[":30010 burrow (friends)"]
   NP --> P30020[":30020 chat"]
-  NP --> P30070[":30070 paperless (scaled to 0)"]
   NP --> P30080[":30080 authentik"]
   NP --> P30030[":30030 audiobookshelf"]
   NP --> P30050[":30050 kavita"]

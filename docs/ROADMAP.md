@@ -115,8 +115,8 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
     - [x] Pi-hole DNS captured ✅ 2026-11-05: `hosts/pihole/` has 35 `dns.hosts` records plus the `*.lab.home` dnsmasq wildcard (cnameRecords is empty), with re-capture and restore steps
     - [x] Pi-hole settings + lists captured ✅ 2026-11-26: `hosts/pihole/capture.sh` (read-only, secrets redacted on the Proxmox host); Pi-hole v6.4.1, upstreams 1.1.1.1/1.0.0.1, 1 adlist (StevenBlack), no domainlist entries, Default group only
     - [x] Floaters: juice-shop and portainer-agent deleted ✅ 2026-12-17 (Portainer itself, CT 133, destroyed the same day)
-    - [ ] Floater: decide paperless (6 PVCs ≈ 22Gi) — adopt or delete
-    - [ ] Branch protection is admin-bypassed on every push ("Bypassed rule violations… 8 of 8 required status checks") — enforce for admins or document the bypass as policy
+    - [x] Floater paperless deleted ✅ 2026-12-25 (namespace, 6 PVCs ≈ 22Gi, NodePort 30070; user: unused)
+    - [x] Branch protection admin bypass kept as policy ✅ 2026-12-25 (user decision; see AGENTS.md "Verifying changes")
     - [ ] Re-run `tools/uptime-kuma/provision.py` (user creds) — 13 monitors still on `:30328`
     - [ ] Backstage via the gateway: `https://backstage.lab.home` answers 200 (2026-12-25); left: confirm the GitHub OAuth callback (user step)
     - [ ] authentik SSO for ArgoCD + Backstage, plus a real Backstage permission policy (today: sign-in limited to `catalog/users.yaml`; the scoped `automation` token can run ANY template, incl. `homelab-service` which publishes to GitHub)
@@ -255,3 +255,5 @@ This is the canonical plan for turning this homelab into a full platform/DevOps/
 | 2026-12-25 | **Continuous profiling added** (`pyroscope` single binary + `alloy-profiling` eBPF DaemonSet, both in `monitoring`; Pyroscope data source in Grafana) | Disk I/O on the shared SMR disk is the likely bottleneck and nothing showed where time goes per pod. Retention 7 days bounds the disk (local-path does not enforce PVC size). Alloy runs privileged with hostPID, as eBPF requires; usage reporting off. Off-CPU (disk wait) graphs stay a manual step: DaVinci runbook `slow-service-flame-graph.md` |
 | 2026-12-25 | **Image bumps for Warden** (`.github/workflows/bump-images.yaml`, replaces `bump-tulip.yaml`) | One pull-based workflow with a matrix per app; Warden's deployment and backup job move together in one PR. Pull keeps write access to Homelab out of the app repos. |
 | 2026-12-25 | **Weekly pinned-image check** (`tools/check-images.py`, `.github/workflows/image-check.yaml`) | A deleted tag or digest (authentik's, once) only surfaces on the next pull, as ImagePullBackOff. Stdlib only, anonymous registry access; own private ghcr images are skipped rather than read with the pull secret |
+| 2026-12-25 | **paperless deleted** (namespace, 6 PVCs ≈ 22Gi, NodePort 30070; was live-only via Portainer, scaled to 0 since 2026-09-28) | Unused; nothing in git to keep. Catalog entry and docs removed |
+| 2026-12-25 | **Admin bypass of branch protection kept** | Single-operator repo: the admin may push past the required checks; PRs still run them, and agents merge only green PRs |

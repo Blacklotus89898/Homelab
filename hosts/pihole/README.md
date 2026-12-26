@@ -88,8 +88,8 @@ but `debian` is cordoned, so the gateway pod can only run on the worker. A secon
 - `.local` and `.lan` names (`gitea.local`, `i2p.local`, `jellyfin.lan`, `kavita.lan`,
   `paperless.local`) are older entries. `.local` is reserved for mDNS, so some clients
   won't ask Pi-hole for these names. Prefer `.home`.
-- Stale, candidates for removal in the Pi-hole UI: `paperless.local` → .108 (Paperless is
-  scaled to 0), `jellyfin.home` → .117 (Jellyfin is reached as `jellyfin.lan` via NPM).
+- Stale, candidates for removal in the Pi-hole UI: `paperless.local` → .108 (Paperless was
+  deleted 2026-12-25), `jellyfin.home` → .117 (Jellyfin is reached as `jellyfin.lan` via NPM).
 - Several names share an IP on purpose: 192.168.0.119 is the nginx-proxy-manager host, and .103, .116, .117 and .118 each serve more than one name.
 - The wildcard catches typos: an unknown `x.lab.home` reaches the gateway and gets a 404,
   not NXDOMAIN.

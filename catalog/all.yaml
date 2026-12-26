@@ -12,7 +12,6 @@ spec:
     - ./components/openobserve.yaml
     - ./components/authentik.yaml
     - ./components/linkding.yaml
-    - ./components/paperless.yaml
     - ./components/audiobookshelf.yaml
     - ./components/kavita.yaml
     - ./components/jenkins.yaml
