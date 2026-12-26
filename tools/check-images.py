@@ -9,6 +9,8 @@ plus GHCR_TOKEN (any token that can read the packages) for private ghcr images.
 Usage (from the repo root):
     python3 tools/check-images.py            # check everything, exit 1 on a problem
     python3 tools/check-images.py --list     # only print what would be checked
+    python3 tools/check-images.py --helm     # also render every Helm app (needs helm) and check
+                                             # the images its chart picks, e.g. Istio's defaults
 
 Scope: `image:` lines in services/, infrastructure/, platform/, apps/, bootstrap/.
 Images that Helm charts choose from their own defaults are not covered.
@@ -18,6 +20,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -41,6 +44,41 @@ def refs(root: pathlib.Path) -> dict[str, list[str]]:
                     continue  # YAML alias, template, or not an image
                 found.setdefault(ref, []).append(str(p.relative_to(root)).replace("\\", "/"))
     return found
+
+
+HELM_APP = re.compile(r"repoURL:\s*(\S+)\s+chart:\s*(\S+)\s+targetRevision:\s*\"?([^\s\"]+)\"?(.*?)(?=\n\s*-\s*repoURL:|\Z)", re.S)
+
+
+def helm_refs(root: pathlib.Path, found: dict[str, list[str]]) -> list[str]:
+    """Render each ArgoCD app that uses a Helm chart with our values and add its images.
+
+    Returns the apps whose chart could not be rendered: a chart host that moved or broke
+    (Istio's, 2026-12-25) fails the same way an image does, on the next sync.
+    """
+    failed = []
+    for app in sorted((root / "apps").glob("*/application.yaml")):
+        text = app.read_text(encoding="utf-8")
+        ns = re.search(r"destination:.*?namespace:\s*(\S+)", text, re.S)
+        for repo, chart, version, rest in HELM_APP.findall(text):
+            if "github.com/" in repo:
+                continue
+            rel = re.search(r"releaseName:\s*(\S+)", rest)
+            vals = re.findall(r"\$values/(\S+)", rest)
+            cmd = ["helm", "template", rel.group(1) if rel else app.parent.name, chart,
+                   "--repo", repo, "--version", version, "--kube-version", "1.34.5", "--skip-tests"]
+            if ns:
+                cmd += ["--namespace", ns.group(1)]
+            for v in vals:
+                cmd += ["-f", str(root / v)]
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode:
+                err = r.stderr.strip().splitlines()
+                failed.append(f"{app.parent.name} ({chart} {version} from {repo}): {err[-1] if err else 'helm failed'}")
+                continue
+            for ref in LINE.findall(r.stdout):
+                if "/" in ref or ":" in ref or "@" in ref:
+                    found.setdefault(ref, []).append(f"helm:{app.parent.name}")
+    return failed
 
 
 def split(ref: str) -> tuple[str, str, str]:
@@ -124,11 +162,14 @@ def check(reg: Registry, ref: str) -> str | None:
 def main() -> int:
     root = pathlib.Path(__file__).resolve().parent.parent
     found = refs(root)
+    charts = helm_refs(root, found) if "--helm" in sys.argv else []
     if "--list" in sys.argv:
         for ref, where in sorted(found.items()):
             print(ref, " ".join(sorted(set(where))))
         return 0
     reg, bad, skipped = Registry(), 0, 0
+    for c in charts:
+        print(f"FAIL chart {c}")
     for ref, where in sorted(found.items()):
         problem = check(reg, ref)
         if problem and problem.startswith("skip"):
@@ -140,7 +181,9 @@ def main() -> int:
         else:
             print(f"ok   {ref}")
     print(f"{len(found) - bad - skipped}/{len(found)} images resolve with linux/amd64, {bad} failed, {skipped} skipped")
-    return 1 if bad else 0
+    if charts:
+        print(f"{len(charts)} Helm chart(s) could not be rendered")
+    return 1 if bad or charts else 0
 
 
 if __name__ == "__main__":
