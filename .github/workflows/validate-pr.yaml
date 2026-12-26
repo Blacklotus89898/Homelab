@@ -22,6 +22,17 @@ jobs:
           python3 -m pip install --user yamllint
           yamllint -c .yamllint .
 
+      # The root app (bootstrap/root-app.yaml) recurses apps/ and treats any file
+      # mentioning both apiVersion and kind as a manifest. A Helm values file that
+      # does (e.g. chart extraObjects) breaks the root app for every app.
+      - name: No manifest-looking values files under apps/
+        run: |
+          bad=$(grep -rlZ --include='values*.yaml' -e 'apiVersion' apps | xargs -0r grep -l -e 'kind' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::values files the root app would read as manifests (move objects to services/ or infrastructure/):"
+            echo "$bad"; exit 1
+          fi
+
   validate-k8s:
     name: Kubernetes manifests
     runs-on: ubuntu-latest
