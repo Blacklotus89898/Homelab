@@ -165,7 +165,6 @@ platform/           # Shared platform config
   observability/    # OTel collector CR
   gateways/         # Istio Gateway API front door: local CA, *.lab.home Gateway, HTTPRoutes (ADR 0009)
 catalog/            # Backstage software catalog entities
-  all.yaml          # Old root location, not used by the live Backstage
   homelab-system.yaml
   users.yaml
   apis.yaml         # API entities

@@ -59,7 +59,7 @@ No guest access.
 ## Catalog
 
 The locations are set in `apps/backstage/values.yaml`. The main one is the wildcard `catalog/components/*.yaml`.
-There is no GitHub auto-discovery (removed 2026-10-14), and `catalog/all.yaml` is not used.
+There is no GitHub auto-discovery (removed 2026-10-14), and the old `catalog/all.yaml` was deleted (2026-12-25).
 
 To add an entity, add a file to `catalog/components/`. Backstage picks it up on its next refresh.
 
