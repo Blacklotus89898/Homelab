@@ -93,6 +93,9 @@ spec:
             # button, and one low-priority summary push a day at 08:00 Toronto.
             - name: WARDEN_GRAFANA_URL
               value: https://grafana.lab.home/d/service-health
+            # Flame graph links on /services and the console (Grafana "Profiles", apps/pyroscope).
+            - name: WARDEN_PROFILES_URL
+              value: https://grafana.lab.home/d/profiles/profiles
             - name: WARDEN_SUMMARY_AT
               value: "08:00"
             - name: WARDEN_SUMMARY_TZ
