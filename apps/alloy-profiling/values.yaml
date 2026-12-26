@@ -67,13 +67,16 @@ alloy:
     privileged: true
     runAsGroup: 0
     runAsUser: 0
+  # Memory: on k3s-worker-01 (every workload) the eBPF profiler went 154 -> 314
+  # MiB in a minute while symbolizing processes and was killed (exit 137) at
+  # 512Mi, 2026-12-26. debian sits near 130 MiB. Request = worker's usual level.
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       cpu: 300m
-      memory: 512Mi
+      memory: 1Gi
   livenessProbe:
     httpGet:
       path: /-/healthy
