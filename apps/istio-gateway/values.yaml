@@ -24,3 +24,8 @@ resources:
     memory: 64Mi
   limits:
     memory: 128Mi
+
+# Bump to re-create the gateway pod, so it is injected again with istiod's
+# current image settings (image "auto" is filled in only at pod creation).
+podAnnotations:
+  homelab/injected: "2026-12-26-docker-hub"

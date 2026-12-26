@@ -1,3 +1,11 @@
+# Images (2026-12-26): Istio retired registry.istio.io/release and the
+# istio-release GCS bucket (403). The same images (same digests) are on
+# docker.io/istio. IfNotPresent: a node restart starts from the cached image
+# instead of failing when a registry is down (the gateway sat in
+# ImagePullBackOff with the image on disk). Used by the injected gateway too.
+global:
+  hub: docker.io/istio
+  imagePullPolicy: IfNotPresent
 cni:
   # k3s 1.34 uses non-standard paths for both config and binaries
   cniConfDir: /var/lib/rancher/k3s/agent/etc/cni/net.d
