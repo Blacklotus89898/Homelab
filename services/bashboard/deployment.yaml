@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bashboard
-          image: ghcr.io/blacklotus89898/bashboard:dd81f06d6f039258c48713adf04f6b0145acddc9 # main: tray fix, hover previews, title card (Bashboard #8)
+          image: ghcr.io/blacklotus89898/bashboard:a5bcacf7683f73e509f19a7dbf6a99751d940d0b # main: tray fix, hover previews, title card (Bashboard #8)
           imagePullPolicy: IfNotPresent
           env:
             - {name: MAX_FILE_MB, value: "300"}
