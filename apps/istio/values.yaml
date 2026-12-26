@@ -1,3 +1,12 @@
+# registry.istio.io (the chart default since 1.2x) broke on 2026-12-25: its token
+# endpoint answers 403 "Project ... has been deleted". The gateway pod could not
+# pull proxyv2 after a worker reboot, so the front door was down. Same images
+# and tags are on Docker Hub as istio/*. Helm globals reach every subchart
+# (istiod, cni, ztunnel), and istiod injects the gateway's image (`image: auto`)
+# from this hub too. Revert once registry.istio.io works again, if wanted.
+global:
+  hub: docker.io/istio
+
 cni:
   # k3s 1.34 uses non-standard paths for both config and binaries
   cniConfDir: /var/lib/rancher/k3s/agent/etc/cni/net.d
