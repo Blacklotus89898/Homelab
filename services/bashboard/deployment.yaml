@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bashboard
-          image: ghcr.io/blacklotus89898/bashboard:3383167ee122e00925b1aa63adf945df31f0da88 # main: glass studio, loudness glow (Bashboard #7)
+          image: ghcr.io/blacklotus89898/bashboard:4612ede8205061167f0bcb50452ff97a72f60dce # main: tray fix, hover previews, title card (Bashboard #8)
           imagePullPolicy: IfNotPresent
           env:
             - {name: MAX_FILE_MB, value: "300"}
