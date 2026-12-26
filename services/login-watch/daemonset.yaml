@@ -40,7 +40,9 @@ spec:
             - {name: NTFY_TOPIC, value: security}
           resources: # measured 17Mi
             requests: {cpu: 10m, memory: 24Mi}
-            limits: {cpu: 100m, memory: 96Mi}
+            # cpu 100m->250m 2026-12-26: avg 2-3m, but short bursts were throttled
+            # 18-45% of CPU periods. A limit reserves nothing.
+            limits: {cpu: 250m, memory: 96Mi}
           # The file is touched every minute while the log can be read.
           readinessProbe:
             exec:
