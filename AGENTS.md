@@ -56,7 +56,8 @@ kubectl -n argocd get app <name> -w                 # watch one app converge
 kubectl get events -A --sort-by=.lastTimestamp | tail -20
 ```
 
-PR checks (`.github/workflows/validate-pr.yaml`, must be green): yamllint, kubeconform +
+PR checks (`.github/workflows/validate-pr.yaml`, must be green; the admin can bypass branch protection,
+which is accepted policy for this single-operator repo, but agents merge only green PRs): yamllint, kubeconform +
 kustomize render, Kyverno policies (no `:latest`, resources and probes required), Helm templates,
 TechDocs builds, NodePort conflict check, Trivy.
 

@@ -33,7 +33,6 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | login-watch | digest | no (no page to probe) | git | reads the SSH logs, no port |
 | opencost | chart `2.5.32` | yes | git | https://opencost.lab.home |
 | openobserve | `v0.14.6` | no | git | :30500 |
-| paperless | no (deprecated) | no | git (PVs = accepted loss) | - |
 | paste | commit-sha tag | yes | git | https://paste.lab.blacklotus89898.ca |
 | bashboard | commit-sha tag | yes | git (library not backed up) | https://bashboard.lab.blacklotus89898.ca |
 | petal | commit-sha tag | yes | git | :30990 |
