@@ -9,10 +9,38 @@ spec:
     - ./users.yaml
     - ./apis.yaml
     - ./components/argocd.yaml
-    - ./components/openobserve.yaml
-    - ./components/authentik.yaml
-    - ./components/linkding.yaml
     - ./components/audiobookshelf.yaml
-    - ./components/kavita.yaml
+    - ./components/authentik.yaml
+    - ./components/backstage.yaml
+    - ./components/bashboard.yaml
+    - ./components/budget.yaml
+    - ./components/burrow.yaml
+    - ./components/chat.yaml
+    - ./components/dns-watch.yaml
+    - ./components/element.yaml
+    - ./components/glance.yaml
+    - ./components/grove.yaml
+    - ./components/heartbeat.yaml
     - ./components/jenkins.yaml
+    - ./components/kavita.yaml
+    - ./components/koillection.yaml
+    - ./components/lan-watch.yaml
+    - ./components/linkding.yaml
+    - ./components/login-watch.yaml
+    - ./components/lotus-home.yaml
+    - ./components/lotus-portfolio.yaml
+    - ./components/luanti.yaml
+    - ./components/monitoring-stack.yaml
     - ./components/mtl.yaml
+    - ./components/ntfy.yaml
+    - ./components/opencanary.yaml
+    - ./components/opencost.yaml
+    - ./components/openobserve.yaml
+    - ./components/paste.yaml
+    - ./components/petal.yaml
+    - ./components/romm.yaml
+    - ./components/sprout.yaml
+    - ./components/tether.yaml
+    - ./components/tulip.yaml
+    - ./components/uptime-kuma.yaml
+    - ./components/warden.yaml
