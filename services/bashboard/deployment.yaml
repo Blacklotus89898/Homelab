@@ -34,12 +34,13 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bashboard
-          image: ghcr.io/blacklotus89898/bashboard:a5bcacf7683f73e509f19a7dbf6a99751d940d0b # main: tray fix, hover previews, title card (Bashboard #8)
+          image: ghcr.io/blacklotus89898/bashboard:5bdab8f8d69f12078fb3f871c571ec40550472b8 # main: follows Backbeat live (Bashboard #23, ADR 0003)
           imagePullPolicy: IfNotPresent
           env:
             - {name: MAX_FILE_MB, value: "300"}
             - {name: MAX_TOTAL_MB, value: "2048"} # everything together: what protects the worker's disk
             - {name: FRAME_ANCESTORS, value: "'self' https://glance.lab.blacklotus89898.ca"} # who may embed it
+            - {name: GAME_ORIGINS, value: "https://burrow.lab.blacklotus89898.ca"} # who may send live game data (Backbeat's Visuals)
           ports:
             - name: http
               containerPort: 8080
