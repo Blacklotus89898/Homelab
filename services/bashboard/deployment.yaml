@@ -34,12 +34,12 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bashboard
-          image: ghcr.io/blacklotus89898/bashboard:5bdab8f8d69f12078fb3f871c571ec40550472b8 # main: follows Backbeat live (Bashboard #23, ADR 0003)
+          image: ghcr.io/blacklotus89898/bashboard:2365c97f93b50826d3cf245cf03b08d6d600384b # main: follows Backbeat live, poster-only /embed?bare (Bashboard #23-#24)
           imagePullPolicy: IfNotPresent
           env:
             - {name: MAX_FILE_MB, value: "300"}
             - {name: MAX_TOTAL_MB, value: "2048"} # everything together: what protects the worker's disk
-            - {name: FRAME_ANCESTORS, value: "'self' https://glance.lab.blacklotus89898.ca"} # who may embed it
+            - {name: FRAME_ANCESTORS, value: "'self' https://glance.lab.blacklotus89898.ca https://burrow.lab.blacklotus89898.ca"} # who may embed it (Glance; Backbeat's Mix & Bash)
             - {name: GAME_ORIGINS, value: "https://burrow.lab.blacklotus89898.ca"} # who may send live game data (Backbeat's Visuals)
           ports:
             - name: http
