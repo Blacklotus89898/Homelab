@@ -1,4 +1,4 @@
-# burrow: the arcade, own browser games behind one login: Burrow and Short Fuse
+# burrow: the arcade, own browser games behind one login: Burrow, Short Fuse and Backbeat
 # (repo Blacklotus89898/Burrow).
 # Recreate: one process holds the world in memory, so a rollout must not overlap pods.
 apiVersion: apps/v1
@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: burrow
-          image: ghcr.io/blacklotus89898/burrow:740d5a7d4d931b9df9c3b765f19e394905ed8802
+          image: ghcr.io/blacklotus89898/burrow:f192dbc1fca11b9d5d36f5a33a80ab21862012bb # main: Backbeat solo, band stage, Visuals (Burrow #3-#5)
           imagePullPolicy: IfNotPresent
           env:
             - name: BURROW_PASSWORD # shared with friends; see docs/index.md
@@ -43,6 +43,8 @@ spec:
                   key: PASSWORD
             - name: BURROW_TRUSTED_PROXY # pods: only the gateway can reach it (networkpolicy.yaml)
               value: 10.42.0.0/16
+            - name: BURROW_VISUALS_URL # Backbeat's Visuals button opens Bashboard's /embed
+              value: https://bashboard.lab.blacklotus89898.ca
           ports:
             - name: http
               containerPort: 8080
