@@ -1,7 +1,7 @@
 # The old LXC deploy (deploy.sh). The start page now runs in k3s: services/glance.
 services:
   glance:
-    image: glanceapp/glance:v0.8.8 # pinned (was :latest); bump deliberately
+    image: glanceapp/glance:v0.8.9 # pinned (was :latest); bump deliberately
     container_name: glance
     dns:
       - 192.168.0.53
