@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: burrow
-          image: ghcr.io/blacklotus89898/burrow:f631a853449ffd34280da143764b1f1987c52c37 # main: Backbeat solo, band stage, Visuals, Mix & Bash, online shared stage, own Solo, compare round, Surprise, Styles: Lo-fi, Funk, Chip, Live moves: Drop, Chorus, Secret combos + album + rings (Burrow #3-#17)
+          image: ghcr.io/blacklotus89898/burrow:6f9b67155d9a47a54ee28c8c5ec2c58ed8070ec7 # main: Backbeat solo, band stage, Visuals, Mix & Bash, online shared stage, own Solo, compare round, Surprise, Styles: Lo-fi, Funk, Chip, Live moves: Drop, Chorus, Secret combos + album + rings (Burrow #3-#18)
           imagePullPolicy: IfNotPresent
           env:
             - name: BURROW_PASSWORD # shared with friends; see docs/index.md
