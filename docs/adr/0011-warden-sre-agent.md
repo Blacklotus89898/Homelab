@@ -263,3 +263,24 @@ and the facts it matched. Design: Warden
   file stops all pre-approval.
 - **Reopen if** a fix needs a cluster write, a GraphQL call, another repo, or a
   fix kind beyond these two.
+
+## Amendment — 2026-12-30: journal retention
+
+Point 3 says the journal is append-only. That holds for edits: rows are never
+updated. Deletes are now allowed for one purpose only, retention, so a journal
+on someone else's cluster doesn't grow forever. Off by default.
+
+- **`WARDEN_RETENTION_DAYS`** (0 or unset = keep everything, as before). When
+  set, Warden prunes at start and then every 24h: events older than the limit,
+  and dedup keys (`seen`) older than the limit.
+- **Kept forever, enforced by the database, not the caller:** the delete trigger
+  refuses `operator.diagnosis`, every `fix.*` event and `journal.pruned`, and
+  any event whose investigation has one of those (its alert and evidence
+  bundle stay with the diagnosis or fix). The audit trail of decisions and the
+  phase 2 eval set survive pruning.
+- **Every prune is journaled:** a `journal.pruned` event with the cutoff and
+  the counts deleted. Updates are still refused, always.
+- **The file doesn't shrink.** SQLite reuses the freed pages, so the size stops
+  growing instead of dropping. No `VACUUM` (it locks the journal).
+- **Reopen if** retention needs to delete a diagnosis or fix record, or needs
+  per-kind limits.
