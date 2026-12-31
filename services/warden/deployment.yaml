@@ -52,6 +52,11 @@ spec:
               value: "true"
             - name: WARDEN_DAILY_CAP
               value: "40"
+            # Journal retention (ADR 0011 amendment 2026-12-30): once a day, delete
+            # routine events older than this. Diagnoses, fix records and their
+            # investigations are always kept; "0" keeps everything.
+            - name: WARDEN_RETENTION_DAYS
+              value: "90"
             # Fix PRs (ADR 0011 amendment 2026-12-23 (2)): Warden opens a PR in
             # this repo; a person merges it, or .github/warden/fix-rules.yaml
             # pre-approves it. Without the warden-github Secret Warden logs
