@@ -284,3 +284,21 @@ on someone else's cluster doesn't grow forever. Off by default.
   growing instead of dropping. No `VACUUM` (it locks the journal).
 - **Reopen if** retention needs to delete a diagnosis or fix record, or needs
   per-kind limits.
+
+## Amendment — 2026-12-30 (2): webhook notifier
+
+Point 3 lists the journal and ntfy as outputs. A third, optional one: a webhook,
+so teams on Slack (or anything that takes a JSON POST) get the push.
+
+- **Same content as ntfy:** the redacted digest and links to Warden's pages,
+  under the same daily cap and storm rules. Nothing new leaves the journal.
+- **One URL, chosen by the operator,** from a mounted file
+  (`WARDEN_WEBHOOK_URL_FILE`), re-read per send. It is a credential (a Slack
+  webhook URL is), so it never appears in a log or a journaled error.
+- **Outbound rules:** `POST` only, https only (plain http only to a cluster
+  `.svc`), redirects not followed. Formats: `json` and `slack`; the Slack text
+  escapes `&`, `<` and `>` so alert text can't form links or mentions.
+- **Still no generic fetch:** Warden never reads the webhook's response beyond
+  its status code.
+- **Reopen if** a notifier needs to read responses, take commands back
+  (buttons that act), or reach more than one URL.
