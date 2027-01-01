@@ -32,7 +32,7 @@ spec:
               type: RuntimeDefault
           initContainers:
             - name: copy
-              image: ghcr.io/blacklotus89898/warden:ce7bfb13ba7876655020c75f1314514174df1fa8
+              image: ghcr.io/blacklotus89898/warden:525b5692f8e432aa4d1b041198efcca4f32e9f34
               args: ["-db", "/data/warden.db", "-snapshot", "/staging/warden.db"]
               resources: &resources
                 requests: {cpu: 20m, memory: 64Mi}
