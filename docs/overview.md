@@ -16,7 +16,7 @@ paging — where every component has to earn its disk.
 | Group | Services |
 |---|---|
 | Daily use | grove (habits, health, finance), paste (share files and snippets), budget (expenses and wishlist), koillection (catalogue of favourites), glance (the start page), element (chat in a browser), bashboard (music visualizer and player), linkding (bookmarks), mtl (Montréal transit and events), sprout (language learning) |
-| Media and games | kavita (books), audiobookshelf, romm (retro games), luanti (multiplayer game server), burrow (own browser games) |
+| Media and games | kavita (books), audiobookshelf, romm (retro games), karaoke (Chinese karaoke with pinyin), luanti (multiplayer game server), burrow (own browser games) |
 | Messages | chat (Matrix server for family and friends, used from the Element X app) |
 | Automation | petal (pipelines), warden (alert investigation), tulip (paper trading) |
 | Platform | ArgoCD, Backstage, authentik, Istio gateway, VictoriaMetrics + Grafana, OpenObserve, ntfy, uptime-kuma, OpenCost |

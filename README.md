@@ -134,6 +134,7 @@ NodePorts (listed under Known issues) still work but are legacy; prefer the host
 | Glance | https://glance.lab.blacklotus89898.ca | the start page; authentik login; trusted certificate (`glance.lab.home` redirects). The old copy at http://glance.home:8080 runs until it is switched off |
 | Element | https://element.lab.home | the chat in a browser (Element Web); signs in with the Matrix account |
 | RomM | https://games.lab.home | retro games; authentik login, then a RomM account |
+| Karaoke | https://karaoke.lab.blacklotus89898.ca | Chinese karaoke with pinyin (Nightingale); authentik login |
 | Luanti | `luanti.lab.home`, UDP port 30000 | multiplayer game server; join from the Luanti app, with its own accounts |
 | Burrow | https://burrow.lab.home | own browser games (Burrow, Short Fuse) for up to 8; shared join password. Friends on WireGuard use http://192.168.0.108:30010 |
 | Chat | https://chat.blacklotus89898.ca:30020 | private messages for family and friends (Matrix); use it from the Element X app, at home or over WireGuard |
@@ -192,7 +193,7 @@ archive/            # Retired config (Jenkins, ARC)
 | -2  | Istio gateway, OTel operator, VictoriaMetrics |
 | -1  | OpenObserve, ntfy, uptime-kuma, heartbeat, argo-rollouts, pod-cleanup |
 |  0  | Gateways (routes, login), observability, opencost, authentik, petal, tulip, warden, kavita, linkding, audiobookshelf, backstage-k8s-rbac, blackbox-exporter, kube-bench, node-prune, staging-overlays (ApplicationSet) |
-|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat, budget, koillection, glance, element, bashboard |
+|  1  | Backstage, sprout, grove, mtl, paste, romm, luanti, burrow, opencanary, lan-watch, dns-watch, login-watch, chat, budget, koillection, glance, element, bashboard, karaoke |
 
 ---
 
@@ -224,7 +225,7 @@ ssh k3s-worker-01 "sudo cp /opt/cni/bin/istio-cni /var/lib/rancher/k3s/data/cni/
 
 **Namespaces NOT in the mesh (intentional):**
 - `petal` — NodePort access + DinD sidecar (mesh interference with Docker builds)
-- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`, `login-watch`, `chat`, `budget`, `koillection`, `glance`, `element`, `bashboard`): not enrolled
+- every other service namespace (`warden`, `tulip`, `sprout`, `grove`, `mtl`, `paste`, `romm`, `luanti`, `burrow`, `opencanary`, `lan-watch`, `dns-watch`, `login-watch`, `chat`, `budget`, `koillection`, `glance`, `element`, `bashboard`, `karaoke`): not enrolled
 
 ---
 

@@ -38,6 +38,7 @@ spec:
     - ./components/openobserve.yaml
     - ./components/paste.yaml
     - ./components/petal.yaml
+    - ./components/karaoke.yaml
     - ./components/romm.yaml
     - ./components/sprout.yaml
     - ./components/tether.yaml

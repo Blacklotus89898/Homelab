@@ -92,6 +92,7 @@ groups:
       - {name: element.lab.home, type: http, url: "https://element.lab.blacklotus89898.ca/version", note: "Element Web, chat in a browser"}
       - {name: glance.lab.home, type: http, url: "https://glance.lab.home/api/healthz", note: "the start page; every other path needs the login"}
       - {name: games.lab.home, type: http, url: "https://games.lab.blacklotus89898.ca/apple-touch-icon.png", note: "RomM; every other path needs the login"}
+      - {name: karaoke, type: http, url: "https://karaoke.lab.blacklotus89898.ca/apple-touch-icon.png", note: "Nightingale; every other path needs the login"}
       - {name: burrow.lab.home, type: http, url: "https://burrow.lab.blacklotus89898.ca/health"}
       - {name: warden.lab.home, type: http, url: "https://warden.lab.home/map"} # routed: /map(.json), /services(.json), /services/history.json, /console (authentik)
 

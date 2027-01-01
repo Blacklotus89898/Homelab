@@ -1,0 +1,26 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: karaoke
+  description: "Private Chinese karaoke and singing practice"
+  links:
+    - url: https://karaoke.lab.blacklotus89898.ca
+      title: Karaoke
+    - url: https://nightingale.cafe/docs/
+      title: Nightingale docs
+  annotations:
+    argocd/app-name: karaoke
+    backstage.io/kubernetes-namespace: karaoke
+    backstage.io/kubernetes-label-selector: 'app=karaoke'
+    backstage.io/techdocs-ref: url:https://github.com/Blacklotus89898/Homelab/tree/main/services/karaoke
+    homelab.io/image-pinned: "true"
+    homelab.io/has-slo: "true"
+    homelab.io/recovery: git
+  tags:
+    - self-hosted
+    - golden-path
+spec:
+  type: service
+  lifecycle: production
+  owner: user:blacklotus89898
+  system: homelab
