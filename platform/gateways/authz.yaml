@@ -135,6 +135,31 @@ spec:
             paths: ["/*"]
             notPaths: ["/outpost.goauthentik.io/*", "/apple-touch-icon.png"]
 ---
+# Login in front of Karaoke (services/karaoke, Nightingale). The app has no login at all, so
+# this policy is the only one: merge it before the service.
+# Outside the policy:
+#   /apple-touch-icon.png  a static icon, for the uptime probe.
+#   /outpost...            authentik's callback (karaoke-authentik-outpost in routes.yaml).
+# Direct pod access is closed by services/karaoke/networkpolicy.yaml.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: karaoke-login
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      istio: gateway
+  action: CUSTOM
+  provider:
+    name: authentik
+  rules:
+    - to:
+        - operation:
+            hosts: ["karaoke.lab.blacklotus89898.ca", "karaoke.lab.blacklotus89898.ca:*"]
+            paths: ["/*"]
+            notPaths: ["/outpost.goauthentik.io/*", "/apple-touch-icon.png"]
+---
 # Login in front of Koillection (services/koillection, favourites). It has its own account,
 # but it serves photos without one, and the first visitor could create the admin account.
 # Outside the policy:
