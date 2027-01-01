@@ -16,7 +16,9 @@ param(
     [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
-$audio = '.m4a', '.mp3', '.flac', '.wav', '.ogg', '.opus', '.aac'
+# What Nightingale 1.5.0 reads from a folder, plus its own song bundles (.nge).
+$audio = '.mp3', '.flac', '.ogg', '.opus', '.wav', '.m4a', '.aac', '.wma', '.aiff', '.aif',
+    '.mp4', '.mkv', '.avi', '.webm', '.mov', '.m4v', '.nge'
 
 $songs = @(foreach ($p in $Path) {
     $item = Get-Item -LiteralPath $p

@@ -32,6 +32,9 @@ tools\karaoke\add-songs.ps1 "$HOME\Downloads\晴天.m4a"                        
 tools\karaoke\add-songs.ps1 "$HOME\Music\Faye" -Collection mandarin          # a whole folder
 ```
 
+Formats: mp3, flac, ogg, opus, wav, m4a, aac, wma, aiff; video: mp4, mkv, avi, webm, mov, m4v.
+Copy-protected files (`.m4p`) don't work.
+
 Then in Nightingale: rescan, set the song's language to **Chinese**, and analyse one song at a time.
 
 ## Correct the lyrics
