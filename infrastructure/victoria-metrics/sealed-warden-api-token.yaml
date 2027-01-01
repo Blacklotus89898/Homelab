@@ -1,0 +1,16 @@
+# Alertmanager's copy of the Warden API token (same value as
+# services/warden/sealed-api-token.yaml), mounted by vmalertmanager spec.secrets
+# at /etc/vm/secrets/warden-api-token/token for the warden receiver.
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: warden-api-token
+  namespace: monitoring
+spec:
+  encryptedData:
+    token: AgBsgmL4KULje2D6/4ZmPvuMAvlScqjnWlldk8Ja1psBNfeiYSdRqKTSFhWtqRy59GxAxzHqUoasDpZnk+7esOJR/TSm80GKt4V/e2a7pLi01/Vn1vjAy3Cd/Uo9wevr4MAQqauZm1AAkrvgZzxgaxv/kbbFiEUSyzx0wWO0fB537pFFgD8lQnhg1cxDAsge+cy3YzQQNfzV7DRhGljlb4GiYCtQjTWtI/tsQjtGduTpsN3AxIHgxYOE1nbbI8v/uyz9sYGkNmV3XgluauoNabuNtkzWJTMcuzznWZH8XqqPxMZk5O0CEHHh2/HGCZCetrqYrPK37Fdc2aJt7Qna+GFj343RaT8khJyw6GlndUgoKlVfF2nBtVPjNXgsVuazbhvTj/OmQsimelEuGiHcFsY17wLXaQXV3oguY5FCe31mlUfeSCiFkfcvlGhFYU2cULCQjxHtjG3VGRrReKZHaAcMoB+I1VkhRlHsPJURfFH84MGE6a9YMXC5t7f++8dNcjufQEPgPik4E3+oEaU/feJY7+BD32MxPBrjJpRTxQgmrmeFI+hN0V/1Y2w0wWnep6QWtuRObJ/wAhAZ9swgsOYMOUFSL3zeB2gLVun2j3eEOpBqul8nckQUBIExQ7I3cFnA1Jaq0nnyZ/kgR4UKBXrP8WmJoPWVR0ejw4ROyn2nBdLE4O4A6iDvCbUzRg4UdPOr7PfvgjA3FVvSxz3x8qel2q6TRL+SFScfEfulWpo1DF4GGfOGBaRG62Fa2/JDkeiNw3aTcynwMFjgkersXzUDqg==
+  template:
+    metadata:
+      name: warden-api-token
+      namespace: monitoring
