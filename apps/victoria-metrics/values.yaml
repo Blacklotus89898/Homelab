@@ -142,6 +142,10 @@ alertmanager:
   # payload into a formatted notification — verified live on ntfy v2.28.0 before
   # this change; no bridge deployment needed. Subscribe from a phone: topic
   # "homelab-alerts" on https://ntfy.lab.blacklotus89898.ca.
+  spec:
+    # Mounted at /etc/vm/secrets/<name>/: the Warden API token for the warden
+    # receiver (infrastructure/victoria-metrics/sealed-warden-api-token.yaml).
+    secrets: [warden-api-token]
   config:
     route:
       receiver: ntfy
@@ -189,6 +193,12 @@ alertmanager:
           - url: "http://warden.warden.svc:8080/alerts"
             send_resolved: false # nothing to investigate on resolve
             max_alerts: 10
+            # Warden #41: POST /alerts needs this token once Warden sets
+            # WARDEN_API_TOKEN_FILE. Re-read on change, no restart.
+            http_config:
+              authorization:
+                type: Bearer
+                credentials_file: /etc/vm/secrets/warden-api-token/token
       - name: ntfy
         webhook_configs:
           - url: "http://ntfy.monitoring.svc/homelab-alerts?template=alertmanager"

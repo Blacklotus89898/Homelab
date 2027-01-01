@@ -1,0 +1,17 @@
+# Bearer token for POST /alerts and GET /investigations (Warden #41; threat model
+# section 2). The same value is sealed for ns monitoring in
+# infrastructure/victoria-metrics/sealed-warden-api-token.yaml (Alertmanager sends it).
+# Rotate: reseal both with a new value; both sides re-read the file, no restart.
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: warden-api-token
+  namespace: warden
+spec:
+  encryptedData:
+    token: AgAotH72J0M+YxnSpTKrsPk3JQijFYXsTFe7G4xh456juVYi78yp3X9SXM9RIkhOjXvZPku8o3CDvAGiy1atEMhcGnCJfaB05JiDYFRbXxw6zyNGoxAc2xZ5/dGgUl6Kp/ej7ruahWizkorDxFoVvZDJQeI8LplxPfjIaswydD2S25rqIXmOqE4vaDJpAz/PatkiAFuyLJE7sPnPI0ATLDB/HkaNm+ct9lsFe4SNwba4x/TcQocp/1gtz5tFdX1r8QF7OCwC1bFTsGSjomDOucM2q6M90MK/AKGnpQ60Yg3yr3zscvFnIYsjNcSV/R9g7NcpOdkUZLWctz+XXB6EVWGze0lf7FtynKAOJ+FGHtcCA1ue1llsHUveE43uPmm8eU+xCW2r39QW0J+HRF0RQ0LROy5xXFZqOOkuXJMJiuhplo6ZtMGHl1YimVczWbwHhWi2bLAJYmiHU0Dfw37DMiiJgngHVmRLXssvCLWuyzfi0rhUNpXPFZ7zRXhEC4JQvl9qqjiPMaHuotGFRPBYtc8KEJBrDZUnj7sFFmSidnYwvzQx67NRbr2yVa47mPHhCIv42FkCMB0pn8MJjpkR8gBgfSIXJ5li1j+duh+QmdGYnm6BevW1Yxp7sM+TgWIkx8yzxdkJMH91hroj/Gi6pE+SSr8z0qvk/c1rxiKE/G/6aIzsBXRidGZnILPrGwmuBVV65UlPzcfz9NYznCYB7dZI4LYEmo5tU3hWo3cPiNEsd1GvOjRBYBxg+yr7uRgkxm5mge2J+QJBVZiWqBEUcuM6Ew==
+  template:
+    metadata:
+      name: warden-api-token
+      namespace: warden
