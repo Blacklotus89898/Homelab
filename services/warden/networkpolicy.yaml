@@ -1,8 +1,8 @@
 # Only Alertmanager, the monitoring probes and the gateway may reach Warden
 # (Warden threat model, docs/security/threat-model.md, section 2). POST /alerts
-# and GET /investigations have no authentication of their own: without this
-# policy any pod in the cluster could inject a fake alert (and a real-looking
-# push) or read every journaled bundle.
+# and GET /investigations also need the API token (sealed-api-token.yaml); this
+# policy is the second layer, so a leaked token alone doesn't let any pod in
+# the cluster inject a fake alert or read every journaled bundle.
 #
 # Callers, from the repo (grep warden.warden.svc) and a week of ztunnel
 # connection metrics (destination_workload="warden"):
