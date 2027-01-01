@@ -302,3 +302,24 @@ so teams on Slack (or anything that takes a JSON POST) get the push.
   its status code.
 - **Reopen if** a notifier needs to read responses, take commands back
   (buttons that act), or reach more than one URL.
+
+## Amendment — 2027-01-01: console identity from any signing gateway
+
+Amendment 2026-11-24 (2) ties the console user to authentik's signed
+`X-Authentik-Jwt`. Outside the homelab the gateway may be oauth2-proxy,
+Pomerium, Cloudflare Access or Google IAP, each signing a JWT in its own header.
+
+- **Where the token is:** `WARDEN_AUTH_JWT_HEADER` names the header (default
+  `X-Authentik-Jwt`). `Authorization` means a `Bearer` token.
+- **Who the user is:** `WARDEN_AUTH_USER_CLAIM` names a string claim (default
+  `preferred_username`); empty or missing falls back to `sub`, and no value
+  refuses the sign-in.
+- **Checks unchanged:** RS256 or ES256 only, against one JWKS URL the operator
+  sets (`WARDEN_AUTH_JWKS_URL`); `exp` and `nbf` with 60 s skew; audience
+  required; issuer when set. A username header alone still counts for nothing.
+- **Still one fixed `GET`:** no `.well-known` discovery, because that is a
+  second fetch of a URL read from a response. Key rotation: the JWKS is cached
+  10 minutes, and an unknown key ID refetches at most once a minute.
+- **The homelab is unchanged:** authentik with the defaults.
+- **Reopen if** Warden has to run the OIDC login itself (redirects, sessions,
+  client secrets), or accept tokens from more than one issuer.
