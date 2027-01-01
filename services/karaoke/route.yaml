@@ -1,0 +1,28 @@
+# https://karaoke.lab.blacklotus89898.ca on the lab gateway (ADR 0009), listener https-public:
+# a Let's Encrypt certificate. Browsers allow the microphone only over trusted HTTPS.
+# Login: the karaoke-login rule in platform/gateways/authz.yaml, which names this host.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: karaoke
+  namespace: karaoke
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: lab
+      namespace: istio-system
+      sectionName: https-public # http-public is redirect-only (http-redirect.yaml)
+  hostnames:
+    - karaoke.lab.blacklotus89898.ca
+  rules:
+    - backendRefs:
+        - group: ""
+          kind: Service
+          name: karaoke-svc
+          port: 8080
+          weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /

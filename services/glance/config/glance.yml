@@ -223,6 +223,10 @@ pages:
                 url: https://games.lab.blacklotus89898.ca/
                 check-url: https://games.lab.blacklotus89898.ca/apple-touch-icon.png
                 icon: mdi:gamepad-variant
+              - title: Karaoke
+                url: https://karaoke.lab.blacklotus89898.ca/
+                check-url: https://karaoke.lab.blacklotus89898.ca/apple-touch-icon.png # every other path needs the login
+                icon: mdi:microphone-variant
               - title: Arcade
                 url: https://burrow.lab.blacklotus89898.ca/
                 check-url: https://burrow.lab.blacklotus89898.ca/health

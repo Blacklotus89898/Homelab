@@ -1,0 +1,135 @@
+# Nightingale: karaoke with pinyin, https://karaoke.lab.blacklotus89898.ca (docs/index.md).
+# The app has no login. The gateway's karaoke-login rule (platform/gateways/authz.yaml) and
+# networkpolicy.yaml are what keep it private.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karaoke
+  namespace: karaoke
+  labels:
+    app: karaoke
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: karaoke
+  strategy:
+    type: Recreate # one writer on the database
+  template:
+    metadata:
+      labels:
+        app: karaoke
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-01 # the media disk is mounted here
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101000 # owner of the media share
+        runAsGroup: 101000
+        fsGroup: 101000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # First start only: put the large folders on the media disk. Without this setting
+        # they go to /data, on the worker's small disk. The setup screen keeps it.
+        - name: folders
+          image: docker.io/razzaru/nightingale:1.5.0@sha256:ed2c5084e13dd528b877203a5d910880ac9b314ed47356382e580f9e2820c750
+          command: [/bin/bash, -ec]
+          args:
+            - |
+              mkdir -p /media/songs/{jay-chou,mandarin,cantonese,other}
+              if [ ! -s /data/config.json ]; then
+                echo '{"cache_paths":{"songs":"/media/cache","videos":"/media/videos","models":"/media/models","vendor":"/media/vendor"}}' > /data/config.json
+              fi
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 200m, memory: 64Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: media
+              mountPath: /media
+      containers:
+        - name: karaoke
+          image: docker.io/razzaru/nightingale:1.5.0@sha256:ed2c5084e13dd528b877203a5d910880ac9b314ed47356382e580f9e2820c750
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: HOME
+              value: /data
+            - name: NIGHTINGALE_DATA_PATH
+              value: /data
+            - name: NIGHTINGALE_LIBRARY_PATH
+              value: /media/songs
+            - name: NIGHTINGALE_REMOTE_URL
+              value: https://karaoke.lab.blacklotus89898.ca
+            # No GPU here. The normal PyTorch build for Linux brings gigabytes of NVIDIA files.
+            - name: UV_TORCH_BACKEND
+              value: cpu
+            # Same disk as the tools, so files are linked instead of copied, and never on /data.
+            - name: UV_CACHE_DIR
+              value: /media/uv-cache
+            - name: OMP_NUM_THREADS # match the CPU limit; the node has 8 cores
+              value: "6"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          # Idle is small. A song analysis uses all it can get, so the requests stay low
+          # (other services win when the CPU is busy) and the limits protect the node.
+          resources:
+            requests: {cpu: 100m, memory: 1Gi}
+            limits: {cpu: "6", memory: 10Gi}
+          startupProbe:
+            httpGet:
+              path: /apple-touch-icon.png
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe: # slow on purpose: an analysis must not get the app restarted
+            httpGet:
+              path: /apple-touch-icon.png
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 15
+            failureThreshold: 10
+          readinessProbe:
+            httpGet:
+              path: /apple-touch-icon.png
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: media
+              mountPath: /media
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: karaoke-data
+        - name: media
+          hostPath:
+            # This folder only, never the share's root. Type Directory: if the media disk is
+            # not mounted, the pod waits instead of filling the worker's disk.
+            path: /mnt/smb_storage/karaoke
+            type: Directory
+        - name: tmp # uncompressed audio during an analysis
+          emptyDir:
+            sizeLimit: 2Gi

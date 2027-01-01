@@ -1,0 +1,16 @@
+# On the worker's small disk; local-path does NOT enforce the size. It holds only the song
+# database, settings and scores (a few MB). Songs, models, Python tools and the analysis
+# cache are on the media disk (deployment.yaml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: karaoke-data
+  namespace: karaoke
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false # removing the app keeps the data
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi

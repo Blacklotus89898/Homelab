@@ -36,6 +36,7 @@ fleet-wide scorecard rollup; each service's own TechDocs page carries its detail
 | paste | commit-sha tag | yes | git | https://paste.lab.blacklotus89898.ca |
 | bashboard | commit-sha tag | yes | git (library not backed up) | https://bashboard.lab.blacklotus89898.ca |
 | petal | commit-sha tag | yes | git | :30990 |
+| karaoke | `1.5.0` + digest | yes | git (songs and scores not backed up) | https://karaoke.lab.blacklotus89898.ca |
 | romm | `5.5.2` + digest | yes | git + nightly copy of the saves on the media share | https://games.lab.blacklotus89898.ca |
 | sprout | commit-sha tag | yes | git | https://sprout.lab.home |
 | tulip | commit-sha tag | yes | git | https://tulip.lab.home |
