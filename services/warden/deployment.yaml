@@ -52,6 +52,11 @@ spec:
               value: "true"
             - name: WARDEN_DAILY_CAP
               value: "40"
+            # POST /alerts and GET /investigations need this Bearer token
+            # (Warden #41). Alertmanager sends the same one
+            # (sealed-api-token.yaml; infrastructure/victoria-metrics/).
+            - name: WARDEN_API_TOKEN_FILE
+              value: /var/run/warden-api/token
             # Journal retention (ADR 0011 amendment 2026-12-30): once a day, delete
             # routine events older than this. Diagnoses, fix records and their
             # investigations are always kept; "0" keeps everything.
@@ -149,6 +154,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: api-token
+              mountPath: /var/run/warden-api
+              readOnly: true
             - name: kb
               mountPath: /kb
               readOnly: true
@@ -213,6 +221,13 @@ spec:
             - name: tmp
               mountPath: /tmp
       volumes:
+        - name: api-token
+          secret:
+            secretName: warden-api-token
+            defaultMode: 0440
+            items:
+              - key: token
+                path: token
         # Fine-grained token for this repo only (Contents + Pull requests
         # read/write), created by the owner: optional, so the pod starts
         # without it.

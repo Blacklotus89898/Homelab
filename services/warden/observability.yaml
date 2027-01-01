@@ -58,7 +58,7 @@ spec:
             severity: warning
           annotations:
             summary: "Warden can't push investigation digests to ntfy"
-            description: "Bundles are still journaled (GET /investigations on warden.warden.svc:8080). Check ntfy in ns monitoring."
+            description: "Bundles are still journaled (GET /investigations on warden.warden.svc:8080, Bearer token from Secret warden-api-token). Check ntfy in ns monitoring."
             runbook_url: "kb://runbooks/warden.md"
         - alert: WardenSkippingAlerts
           expr: increase(warden_journal_events_total{kind="alert.skipped"}[1h]) > 5
